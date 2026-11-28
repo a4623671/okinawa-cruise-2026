@@ -1461,9 +1461,9 @@ var TXT=false;
 function legLine(C){
  if(!C)return '';
  if(C.km!=null&&C.km<0.05)return '';
- if(C.cross)return '　　⚠️ 此項不在本港・交通不估算';
- if(C.min==null)return '　　❓ 缺座標・交通未估算';
- return '　　→ '+(MODEI[C.mode]||'🚝')+' '+(MODEW[C.mode]||C.mode)+' '+fmtMin(C.min)+(C.km!=null?('（'+C.km.toFixed(1)+'km）'):'');
+ if(C.cross)return '  ⚠️ 此項不在本港・交通不估算';
+ if(C.min==null)return '  ❓ 缺座標・交通未估算';
+ return '  → '+(MODEI[C.mode]||'🚝')+' '+(MODEW[C.mode]||C.mode)+' '+fmtMin(C.min)+(C.km!=null?('（'+C.km.toFixed(1)+'km）'):'');
 }
 function buildTripText(){
  var L=[];
@@ -1493,26 +1493,32 @@ function buildTripText(){
    L.push(ln);}
   var t=cache.totals[d.k];
   if(t)L.push('⏱ 已排 '+fmtMin(t.used)+(t.cap!=null?('／可用 '+fmtMin(t.cap)+'（餘 '+fmtMin(Math.max(0,t.cap-t.used))+'）'):'（當日無固定時段上限）'));
-  var rows=TIMES[d.k]||[],n=0,prev=null,mx=null;
+  var rows=TIMES[d.k]||[],n=0,prev=null,mx=null,lastEnd=null;
   rows.forEach(function(x){
    var o=x.o,nm=String(o.t).replace(/✅/g,'').trim();
    if(o.gap){L.push('');L.push(x.skip?('⏭ '+nm+'（已跳過，不列入時間）'):('⏳ '+nm.replace(/^⏳\s*/,'')+'　'+hm2s(x.s)+'–'+hm2s(x.e)));return;}
    if(x.skip||o.skip){L.push('');L.push('⏭ '+nm+'（已跳過，不列入路線）');return;}
    L.push('');
-   var LL=legLine(cache.legs[d.k+':'+(prev==null?'in':prev)]);if(LL)L.push(LL);
+   if(prev==null){var IL=legLine(cache.legs[d.k+':in']);if(IL)L.push(IL);}
    n++;
-   L.push(hm2s(x.s)+'–'+hm2s(x.e)+'　'+n+'. '+nm);
+   L.push(hm2s(x.s)+'–'+hm2s(x.e)+'  '+n+'. '+nm);
    var meta=[];if(o.kind)meta.push(KINDN[o.kind]||o.kind);if(o.place)meta.push(placeName(o.place));
-   var ml=meta.length?('　　'+meta.join('・')):'';
-   if(o.from)ml+=(ml?'｜':'　　')+'🕙 '+o.from+(o.to?('–'+o.to):' 起');
-   if(ml)L.push(ml);
-   if(o.dishes&&o.dishes.length)L.push('　　🍴 '+o.dishes.map(function(d){return String(d);}).join('、'));
-   if(o.sub&&o.sub.length)L.push('　　🧭 週邊：'+o.sub.map(function(s){return String(s.t).replace(/✅/g,'').trim()+(s.min?('（'+s.min+'分）'):'');}).join('、'));
+   if(meta.length)L.push('  '+meta.join(' / '));
+   var nb=o.from||o.notBefore,nbmin=hm(nb),ss=hm2s(x.s),ee=hm2s(x.e);
+   if(nb&&(nb!==ss||(o.to&&o.to!==ee)))L.push('  🕙 開門／指定時段：'+nb+(o.to?('–'+o.to):' 起'));
+   if(nbmin!=null&&lastEnd!=null){
+    var legMin=(cache.legs[d.k+':'+prev]||{}).min||0;
+    if(nbmin>lastEnd+legMin+0.5)L.push('  ⏳ 等待 '+fmtMin(nbmin-lastEnd-legMin)+'（至 '+nb+' 開放入場）');
+   }
+   if(o.dishes&&o.dishes.length)L.push('  🍴 '+o.dishes.map(function(z){return String(z);}).join('、'));
+   if(o.sub&&o.sub.length)L.push('  🧭 週邊：'+o.sub.map(function(s){return String(s.t).replace(/✅/g,'').trim()+(s.min?('（'+s.min+'分）'):'');}).join('、'));
+   var NL=legLine(cache.legs[d.k+':'+x.k]);if(NL)L.push(NL);
    if(mx==null||x.e>mx)mx=x.e;
+   lastEnd=x.e;
    prev=x.k;
   });
   var out=cache.legs[d.k+':out'];
-  if(n&&by){L.push('');L.push(legLine(out));}
+  if(n&&by){var OL=legLine(out);L.push('');if(OL)L.push(OL);}
   var endT=null;
   if(n){endT=(mx||hm(off)||0)+(out&&out.min!=null?out.min:0);}
   else if(off!=null)endT=hm(off);
@@ -1533,7 +1539,7 @@ function buildTripText(){
   });
  }
  L.push('');L.push('※ 停留時間與交通為估算，出發前請複查船方公告；是否靠港由船長與港務局決定。');
- return L.filter(function(s){return s!==''||true;}).join('\n').replace(/\n{3,}/g,'\n\n').replace(/\n　　\n/g,'\n');
+ return L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
 }
 function toggleText(force){
  if(!PLAN){toast('排程資料載入中…請稍候再按');return;}
