@@ -261,9 +261,9 @@ body.dark .mined{background:#16212c;color:#9fc3ff}
 .txtbar button.mode{background:#0ea5e9;border-color:#0ea5e9;color:#062033;font-weight:800}
 #txtpre{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:8px 10px;font:13px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#1f2937;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:0}
 .txtline{margin:0;padding-left:3em;text-indent:-3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
-.txtline.withthumb,.txtline.thumbgap{padding-left:2em;text-indent:-2em;padding-right:54px}
-.txtthumb{position:absolute;right:0;top:0;width:48px;height:32px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;background:#e2e8f0}
-body.dark .txtthumb{border-color:#2c3a49;background:#1b2733}
+.txtline.withthumb,.txtline.thumbgap{padding-left:2em;text-indent:-2em;padding-right:84px}
+.txtthumb{position:absolute;right:0;top:0;width:72px;height:48px;object-fit:contain;border-radius:6px;border:1px solid #cbd5e1;background:#fff}
+body.dark .txtthumb{border-color:#2c3a49;background:#fff}
 .txtrule{height:0;border-top:2px solid #94a3b8;margin:2px 0}
 .txtrule.dash{border-top:1px solid #94a3b8}
 .txtblank{height:1px;line-height:0}
@@ -1683,7 +1683,13 @@ async function textCanvas(withImgs){
    var maxW=r.right-pr.left-(parseFloat(s.paddingRight)||0)-x;
    if(maxW>0)ctx.fillText(fit(s,text,maxW),x,y);
   }
-  if(withImgs&&im&&im._canvasImg&&box)ctx.drawImage(im._canvasImg,box.left-pr.left,box.top-pr.top,box.width,box.height);
+  if(withImgs&&im&&im._canvasImg&&box){
+   var ix=im._canvasImg.naturalWidth||im._canvasImg.width,iy=im._canvasImg.naturalHeight||im._canvasImg.height;
+   var k=Math.min(box.width/ix,box.height/iy),dw=ix*k,dh=iy*k;
+   var dx=box.left-pr.left+(box.width-dw)/2,dy=box.top-pr.top+(box.height-dh)/2;
+   ctx.fillStyle='#fff';ctx.fillRect(box.left-pr.left,box.top-pr.top,box.width,box.height);
+   ctx.drawImage(im._canvasImg,dx,dy,dw,dh);
+  }
  });
  return cv;
 }
