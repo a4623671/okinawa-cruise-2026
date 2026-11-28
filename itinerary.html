@@ -1623,7 +1623,7 @@ function renderTripText(){
   var body=ind?esc(s.slice(ind).replace(/^ +/,'')):esc(s);
   var cls='txtline',thumb='';
   var sm=s.match(/^【[^】]+】\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}｜(.+)$/);
-  if(sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" data-src="'+esc(src)+'" alt="">';}}
+  if(sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(src)+'" data-src="'+esc(src)+'" alt="">';}}
   return '<div class="'+cls+'"'+(ind?' style="padding-left:'+(ind+3)+'em"':'')+'>'+body+thumb+'</div>';
  });
  document.getElementById('txtpre').innerHTML=lines.join('');
