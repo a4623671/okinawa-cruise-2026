@@ -187,8 +187,14 @@ body.locked .ops,body.locked .mv,body.locked #addBtn{display:none!important}
 .xbtn{border:1px solid #d8d0bd;background:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;line-height:1;cursor:pointer;flex:none;color:#4a5b6c}
 @media print{.topbar,.days,.bar,.status,.ops,.hnd,.tabs,button{display:none!important}.slot,.leg{break-inside:avoid}}
 </style>
+<script src="trip-data.js"></script>
+<script src="trip-timing.js"></script>
 </head>
 <body>
+<div style="padding:.4rem .75rem;text-align:center">
+ <span id="planSaveStatus" role="status">正在讀取共用排程…</span>
+ <button id="planDraftDownload" type="button" onclick="downloadDraft()" hidden>下載未同步草稿</button>
+</div>
 <div class="topbar">
   <div class="logo">🗓 排程板</div>
   <a href="index.html">‹ 入口</a>
@@ -247,8 +253,6 @@ function fmtMin(m){m=Math.round(m||0);if(m<=0)return '0分';return (m>=60?Math.f
 function hm(s){var p=String(s||'').split(':');return p.length===2?((+p[0])*60+(+p[1])):null;}
 function hm2s(m){m=Math.round(m||0);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 
-var _p1='Z2l0aHViX3BhdF8xMUFISU5ORVEwV1JKV05mNFNvWHZCXzNtTUJVTWRaa0hDQV',_p2='hNbHA3QUFublh0bmNhTDN3NXZYd0tGbXlsYnlacmdVV0dFUTNSVm5KaXVMS1VW';
-var GH_TOKEN=atob(_p1+_p2);
 var REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/';
 var API_P=REPO+'plan.json';
 var P_SHA=null, GEO_SHA=null;
@@ -274,7 +278,8 @@ var PORT={
 };
 
 /* ================= 狀態 ================= */
-var PLAN=null, curDay='2026-12-17', CATALOG=[], geo={}, VOTES={};
+var requestedDay=new URLSearchParams(location.search).get('day');
+var PLAN=null, curDay=DAYS.some(function(d){return d.k===requestedDay;})?requestedDay:'2026-12-17', CATALOG=[], geo={}, VOTES={};
 var cache={legs:{},totals:{}},legMenuRequest=0;
 
 function blankDay(){var o={slots:{},legs:{},mealMin:null};SLOTS.forEach(function(s){o.slots[s[0]]=[];});o.legs={};return o;}
@@ -297,41 +302,72 @@ function frozen(){return !planLoaded||!!(PLAN&&PLAN.finalized)||Date.now()>planD
 function guard(){if(!planLoaded){toast('共用排程尚未成功載入');return true;}if(PLAN&&PLAN.finalized){toast('已定案，唯讀');return true;}if(Date.now()>planDeadline()){toast('已過定案截止（唯讀）');return true;}return false;}
 
 /* ================= GitHub 讀寫 ================= */
-function ghH(){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN};}
-function loadPlan(){return fetch(API_P+'?t='+Date.now(),{headers:ghH(),cache:'no-store'})
+function ghH(){return {'Accept':'application/vnd.github+json'};}
+function loadPlan(){return TripData.read(API_P+'?t='+Date.now(),{headers:ghH(),cache:'no-store'})
  .then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error('get '+r.status);return r.json();})
- .then(function(j){if(!j)return null;P_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return null;}});}
-var SAVE_Q=Promise.resolve(),planLoaded=false;
+ .then(function(j){
+  if(!j)return {plan:null,sha:null};
+  var plan=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
+  if(!j.sha||!plan||!plan.items)throw new Error('共用排程格式不正確');
+  return {plan:plan,sha:j.sha};
+ });}
+var SAVE_Q=Promise.resolve(),saveConflict=false,planLoaded=false;
+var DRAFT_KEY='okinawa_plan_pending_v1',pendingDraft=null;
+try{pendingDraft=localStorage.getItem(DRAFT_KEY);}catch(e){}
+function saveStatus(message){
+ document.getElementById('planSaveStatus').textContent=message;
+ document.getElementById('planDraftDownload').hidden=!pendingDraft;
+}
+function keepDraft(content){
+ pendingDraft=content;
+ try{
+  if(content)localStorage.setItem(DRAFT_KEY,content);else localStorage.removeItem(DRAFT_KEY);
+ }catch(e){}
+ document.getElementById('planDraftDownload').hidden=!pendingDraft;
+}
+function downloadDraft(){
+ if(!pendingDraft)return;
+ var url=URL.createObjectURL(new Blob([pendingDraft],{type:'application/json'}));
+ var a=document.createElement('a');a.href=url;a.download='okinawa-unsaved-plan.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
 function savePlan(){
+ if(!planLoaded)return Promise.reject(new Error('先載入共用排程才能儲存'));
  PLAN.updated=new Date().toISOString();
- var content=btoa(unescape(encodeURIComponent(JSON.stringify(PLAN))));
- var msg='plan '+new Date().toISOString();
- function put(sha){var b={message:msg,content:content};if(sha)b.sha=sha;
-  return fetch(API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(b)});}
- function getSha(){return fetch(API_P+'?t='+Date.now(),{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){return j?j.sha:null;});}
- function attempt(sha,k){
-  return put(sha).then(function(r){
-   if(r.status===409||r.status===422){if(k<=0)throw new Error('conflict（請重試）');return getSha().then(function(s){return attempt(s,k-1);});}
-   if(!r.ok)throw new Error('put '+r.status);
-   return r.json().then(function(j){if(j&&j.content&&j.content.sha)P_SHA=j.content.sha;return true;});
+ var draft=JSON.stringify(PLAN);
+ keepDraft(draft);
+ var send=function(){
+  if(saveConflict)throw new Error('遠端排程已修改，請先下載未同步草稿，再重新載入');
+  var body={message:'plan '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(draft)))};
+  if(P_SHA)body.sha=P_SHA;
+  return TripData.write(API_P,{body:JSON.stringify(body)}).then(function(r){
+   if(r.status===409||r.status===422){
+    saveConflict=true;
+    throw new Error('遠端排程已修改，請先下載未同步草稿，再重新載入');
+   }
+   return r.json().catch(function(){return {};}).then(function(result){
+    if(!r.ok||!result.content||!result.content.sha)throw new Error(result.message||('HTTP '+r.status));
+    P_SHA=result.content.sha;
+    if(pendingDraft===draft)keepDraft(null);
+    saveStatus(pendingDraft?'仍有變更等待同步':'已同步');
+    return true;
+   });
   });
- }
- SAVE_Q=SAVE_Q.then(function(){return attempt(P_SHA,2);},function(){return attempt(P_SHA,2);});
+ };
+ saveStatus('等待同步…');
+ SAVE_Q=SAVE_Q.then(send,send).catch(function(error){
+  saveStatus('尚未同步：'+error.message);
+  throw error;
+ });
  return SAVE_Q;
 }
-function saveQuiet(){return savePlan().catch(function(e){toast('同步失敗：'+(e.message||e));return false;});}
-function reload(){toast('重新載入…');boot();}
+function saveQuiet(){return savePlan().catch(function(e){toast('同步失敗：'+e.message);return false;});}
+function reload(){
+ if(pendingDraft&&!confirm('目前有未同步的變更。重新載入後，原變更可由「下載未同步草稿」取回。確定重新載入？'))return;
+ SAVE_Q.catch(function(){}).then(boot);
+}
 
 /* ================= 交通估計 ================= */
-function hav(a,b){var R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLn=(b[1]-a[1])*Math.PI/180;
- var s=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLn/2)*Math.sin(dLn/2);
- return 2*R*Math.asin(Math.sqrt(s));}
-function estMode(mode,km,drive){
- function pack(wait,ride,kms,src){return {wait:wait,ride:ride,min:ride+wait,km:kms,src:src};}
- if(mode==='walk'){var wd=(drive&&drive.km<km*2.5);var wk=wd?drive.km:km*1.35;return pack(0,wk/4.5*60,wk,wd?'OSRM距離+步速':'估算');}
- if(mode==='taxi'){var w=2;if(drive)return pack(w,drive.min,drive.km,'OSRM實測');return pack(w,km*1.3/28*60,km*1.3,'估算');}
- if(mode==='bus')return pack(6,km*1.4/16*60,km*1.4,'等車6分+車速估');
- return pack(5,km*1.25/28*60,km*1.25,'等車5分+車速估');}
+var hav=TripTiming.hav, estMode=TripTiming.estMode;
 var DRIVE={};
 function queryDrive(a,b){var key=a[0].toFixed(4)+','+a[1].toFixed(4)+'>'+b[0].toFixed(4)+','+b[1].toFixed(4);
  if(DRIVE[key])return Promise.resolve(DRIVE[key]);
@@ -440,9 +476,9 @@ function autoLocate(){
  }
  step();}
 function saveGeo(){var body={message:'geo cache',content:btoa(unescape(encodeURIComponent(JSON.stringify(geo))))};
- var put=function(sha){if(sha)body.sha=sha;return fetch(REPO+'geo.json',{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});};
+ var put=function(sha){if(sha)body.sha=sha;return TripData.write(REPO+'geo.json',{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});};
  if(GEO_SHA){put(GEO_SHA).catch(function(){});return;}
- fetch(REPO+'geo.json',{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+ TripData.read(REPO+'geo.json',{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
   .then(function(j){GEO_SHA=j?j.sha:null;return put(GEO_SHA);}).catch(function(){});}
 
 /* ================= 重算 ================= */
@@ -647,8 +683,8 @@ function saveSnapshot(){
  if(!PLAN){toast('尚未載入');return;}
  var url=REPO+'history/plan-latest.json';
  var body={message:'plan snapshot '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(PLAN))))};
- var put=function(sha){if(sha)body.sha=sha;return fetch(url,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});};
- fetch(url,{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+ var put=function(sha){if(sha)body.sha=sha;return TripData.write(url,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});};
+ TripData.read(url,{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
   .then(function(j){return put(j?j.sha:null);})
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);toast('💾 已存檔（可隨時按「📥 還原」回復）');})
   .catch(function(e){toast('存檔失敗：'+(e.message||e));});
@@ -656,7 +692,7 @@ function saveSnapshot(){
 function restoreSnapshot(){
  if(!PLAN){toast('尚未載入');return;}
  if(guard())return;
- fetch(REPO+'history/plan-latest.json',{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+ TripData.read(REPO+'history/plan-latest.json',{headers:ghH(),cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
   .then(function(j){
    if(!j||!j.content){toast('還沒有存檔（先按「💾 存檔」）');return;}
    var snap=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
@@ -856,11 +892,18 @@ function finalizePlan(){
 function boot(){
  document.getElementById('who').textContent=me()?('👤 '+me()):'';
  planLoaded=false;
- loadPlan().then(function(p){PLAN=p;ensure();planLoaded=true;undoStack=[];lastSnap=JSON.stringify(PLAN);
+ saveStatus('正在讀取共用排程…');
+ loadPlan().then(function(result){
+  PLAN=result.plan;P_SHA=result.sha;saveConflict=false;planLoaded=true;ensure();
+  undoStack=[];lastSnap=JSON.stringify(PLAN);
+  saveStatus(pendingDraft?'保留上次未同步草稿，可下載取回':'已載入共用排程');
   DAYS.forEach(function(d){if(!d.plan)return;PLAN.items[d.k]&&SLOTS.forEach(function(s){(PLAN.items[d.k].slots[s[0]]||[]).forEach(function(o){if(o.lat==null&&geo[o.id]&&geo[o.id].lat!=null){o.lat=geo[o.id].lat;o.lng=geo[o.id].lng;}});});});
   return computeAll();})
  .then(function(){renderDays();renderBoard();autoLocate();})
- .catch(function(e){planLoaded=false;ensure();renderDays();renderBoard();toast('讀取失敗：'+(e.message||e));});
+ .catch(function(e){
+  planLoaded=false;ensure();renderDays();renderBoard();
+  saveStatus('讀取共用排程失敗：'+(e.message||e));
+ });
 }
 fetch('guide.html',{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){CATALOG=parseCatalog(h);}).catch(function(){});
 var _geoP=fetch('https://raw.githubusercontent.com/a4623671/cruise-votes/main/geo.json?t='+Date.now(),{cache:'no-store'})

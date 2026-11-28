@@ -268,6 +268,7 @@ body.lv #statsBtn{bottom:calc(86px + env(safe-area-inset-bottom))}
 #rkDetail .ipanel{background:#fff;border-radius:18px 18px 0 0;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));position:relative}
 #rkDetail .ix{position:absolute;top:10px;right:16px;font-size:18px;cursor:pointer;background:#f0ece2;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#4a5b6c}
 </style>
+<script src="trip-data.js"></script>
 <script src="trip-catalog-locations.js?v=20261117-ports-r8"></script>
 </head>
 <body class="lv">
@@ -2324,12 +2325,10 @@ function initOv(){
 }
 function buildVoteUI(){PLACES.forEach(function(s){var cards=document.querySelectorAll('#'+s[0]+' .card');cards.forEach(function(c,i){if(c.querySelector('.vote'))return;var d=document.createElement('div');d.className='vote';d.innerHTML='<button>👍 投票</button><span class="cnt">0票</span>';c.appendChild(d);var btn=d.querySelector('button');btn.onclick=(function(id){return function(){toggle(id);};})(s[0]+'#'+i);var cid=s[0]+'#'+i;var h3t=c.querySelector('h3');if(h3t&&!c.querySelector('a.revw')){var rv=document.createElement('a');rv.className='map revw';rv.target='_blank';rv.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(cleanT(h3t.textContent));rv.textContent='💬 評論';rv.style.marginLeft='6px';var mp0=c.querySelector('a.map');if(mp0)mp0.after(rv);else h3t.after(rv);}if(!c.querySelector('.cmt')){var cm=document.createElement('div');cm.className='cmt';cm.setAttribute('data-id',cid);cm.innerHTML='<button class="cbtn" onclick="toggleCmt(this)">💬 留言</button><div class="thread" style="display:none"><div class="msgs"></div><div class="crow"><input maxlength="140" placeholder="寫下建議…"><button>送出</button></div></div>';c.appendChild(cm);var inp=cm.querySelector('input'),snd=cm.querySelector('.crow button');snd.onclick=(function(id2,in2,s2){return function(){sendComment(id2,in2,s2);};})(cid,inp,snd);inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();snd.click();}});}});});}
 var GH_API='https://api.github.com/repos/a4623671/cruise-votes/contents/votes.json';
-var _p1='Z2l0aHViX3BhdF8xMUFISU5ORVEwV1JKV05mNFNvWHZCXzNtTUJVTWRaa0hDQV',_p2='hNbHA3QUFublh0bmNhTDN3NXZYd0tGbXlsYnlacmdVV0dFUTNSVm5KaXVMS1VW';
-var GH_TOKEN=atob(_p1+_p2);
 var GH_SHA=null,GH_BUSY=false,GH_UPKEY='gh_uploaded_v1',GH_DIRTY='gh_dirty_v1';
 var IM_API='https://api.github.com/repos/a4623671/cruise-votes/contents/images.json';var IM_SHA=null;
-function imGet(){return fetch(IM_API+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(r.status===404)return {};if(!r.ok)throw new Error('imget '+r.status);return r.json();}).then(function(j){IM_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {};}}).catch(function(){return {};});}
-function imPut(o){var body={message:'images '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(o))))};if(IM_SHA)body.sha=IM_SHA;return fetch(IM_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('put '+r.status);return r.json();}).then(function(j){IM_SHA=j.content.sha;return o;});}
+function imGet(){return TripData.read(IM_API+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(r.status===404)return {};if(!r.ok)throw new Error('imget '+r.status);return r.json();}).then(function(j){IM_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {};}}).catch(function(){return {};});}
+function imPut(o){var body={message:'images '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(o))))};if(IM_SHA)body.sha=IM_SHA;return TripData.write(IM_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('put '+r.status);return r.json();}).then(function(j){IM_SHA=j.content.sha;return o;});}
 function cardByCid(cid){var p=String(cid).split('#');var cs=document.querySelectorAll('#'+p[0]+' .card');return cs[+p[1]]||null;}
 function cardImg(c){return c.querySelector('.gal .trk img.ph')||c.querySelector('img.ph');}
 function cidOf(card){if(!card)return null;var s=card.closest('.sect');if(!s)return null;var cs=[].slice.call(s.querySelectorAll('.card'));var i=cs.indexOf(card);return i<0?null:s.id+'#'+i;}
@@ -2338,25 +2337,45 @@ function applyImg(cid,url,by){var c=cardByCid(cid);if(!c||!url)return;var im=car
 function loadImgs(){return imGet().then(function(m){window._IMG=m||{};Object.keys(window._IMG).forEach(function(k){var v=window._IMG[k]||{};applyImg(k,v.url||v,v.by||'');});});}
 function changeImg(cid,c){if(!me()){alert('請先填名字再換圖');return;}var im=cardImg(c),cur=((window._IMG||{})[cid]||{}).url||'';if(!cur&&im)cur=im.getAttribute('data-s')||im.src;var u=prompt('貼上新圖片網址（https://…）\n目前：'+(cur||'（無）'),cur||'');if(u===null)return;u=u.trim();if(!/^https?:\/\//i.test(u)){alert('請輸入 http(s) 開頭的圖片網址');return;}var by=me(),m=window._IMG||{},prev=((m[cid]||{}).url)||'';m[cid]={url:u,by:by,ts:new Date().toISOString(),prev:prev};imPut(m).then(function(){window._IMG=m;applyImg(cid,u,by);alert('✅ 圖片已更新（'+by+'）');}).catch(function(e){alert('更新失敗：'+(e&&e.message?e.message:'網路錯誤'));});}
 
-function ghHeaders(){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN};}
-function ghGet(){return fetch(GH_API+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('get '+r.status);return r.json();}).then(function(j){GH_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {};}});}
-function ghPut(v,sha){return fetch(GH_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({message:'votes '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(v)))),sha:sha})}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('put '+r.status);return r.json();}).then(function(j){GH_SHA=j.content.sha;return v;});}
+function ghHeaders(){return {'Accept':'application/vnd.github+json'};}
+function ghGet(){return TripData.read(GH_API+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('get '+r.status);return r.json();}).then(function(j){GH_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {};}});}
+function ghPut(v,sha){return TripData.write(GH_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'votes '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(v)))),sha:sha})}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('put '+r.status);return r.json();}).then(function(j){GH_SHA=j.content.sha;return v;});}
 function unionVotes(a,b){var o={};Object.keys(a).forEach(function(k){o[k]=a[k].slice();});Object.keys(b).forEach(function(k){var cur=o[k]||[];b[k].forEach(function(n){if(cur.indexOf(n)<0)cur.push(n);});if(cur.length)o[k]=cur;});return o;}
-function setMode(m){var el=document.getElementById('syncStat');if(el)el.textContent=m==='online'?'🟢 自動同步中':'🟠 離線模式（僅存本機，連網後自動上傳）';}
-function syncFromRemote(silent){return ghGet().then(function(remote){var local=loadV();var dirty=localStorage.getItem(GH_DIRTY)||!localStorage.getItem(GH_UPKEY);if(dirty){var merged=unionVotes(remote,local);localStorage.setItem(GH_UPKEY,'1');localStorage.removeItem(GH_DIRTY);if(JSON.stringify(merged)!==JSON.stringify(remote))return ghPut(merged,GH_SHA).then(function(v){saveV(v);return syncCmt();});}saveV(remote);return syncCmt();}).then(function(){setMode('online');refreshVotes();}).catch(function(e){setMode('offline');if(!silent)refreshVotes();});}
+function setMode(m){
+ var el=document.getElementById('syncStat');
+ if(el)el.textContent=m==='online'?'🟢 自動同步中':(TripData.canWrite()?'🟠 同步暫停，保留本機變更':'🟠 未啟用共用寫入，投票暫存本機');
+}
+function syncFromRemote(silent){
+ if(GH_BUSY)return Promise.resolve();
+ GH_BUSY=true;
+ return ghGet().then(function(remote){
+  var local=loadV();
+  var dirty=localStorage.getItem(GH_DIRTY)||!localStorage.getItem(GH_UPKEY);
+  if(!dirty){saveV(remote);return syncCmt();}
+  var merged=unionVotes(remote,local);
+  var send=JSON.stringify(merged)===JSON.stringify(remote)?Promise.resolve(remote):ghPut(merged,GH_SHA);
+  return send.then(function(v){
+   saveV(v);localStorage.setItem(GH_UPKEY,'1');localStorage.removeItem(GH_DIRTY);
+   return syncCmt();
+  });
+ }).then(function(){setMode(TripData.canWrite()?'online':'offline');refreshVotes();})
+   .catch(function(){setMode('offline');if(!silent)refreshVotes();})
+   .finally(function(){GH_BUSY=false;});
+}
+window.addEventListener('trip-sync-settings-changed',function(){syncFromRemote(false);});
 function syncCmt(){return chGet().then(function(c){CMT=c;saveCmt(c);}).catch(function(e){CMT=loadCmt();});}
 var GH_API_C='https://api.github.com/repos/a4623671/cruise-votes/contents/comments.json';
 var CMT_SHA=null,CMT_KEY='discuss_cmt_v1',CMT_BUSY=false;
 var CMT=loadCmt();
 function loadCmt(){try{return JSON.parse(localStorage.getItem(CMT_KEY)||'{}');}catch(e){return {};}}
 function saveCmt(c){try{localStorage.setItem(CMT_KEY,JSON.stringify(c));}catch(e){}}
-function chGet(){return fetch(GH_API_C+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('cget '+r.status);return r.json();}).then(function(j){CMT_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {};}});}
-function chPut(c,sha){return fetch(GH_API_C,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({message:'comments '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(c)))),sha:sha})}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('cput '+r.status);return r.json();}).then(function(j){CMT_SHA=j.content.sha;return c;});}
+function chGet(){return TripData.read(GH_API_C+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('cget '+r.status);return r.json();}).then(function(j){CMT_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {};}});}
+function chPut(c,sha){return TripData.write(GH_API_C,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'comments '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(c)))),sha:sha})}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('cput '+r.status);return r.json();}).then(function(j){CMT_SHA=j.content.sha;return c;});}
 function fmtTs(ts){try{var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return '';}}
 var GH_API_P='https://api.github.com/repos/a4623671/cruise-votes/contents/proposals.json';
 var PH_SHA=null,PH_KEY='prop_ts_v1';
-function phGet(){return fetch(GH_API_P+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(r.status===404)return [];if(!r.ok)throw new Error('pget '+r.status);return r.json();}).then(function(j){if(Array.isArray(j))return j;PH_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return [];}});}
-function phPut(list,sha){var body={message:'proposal '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(sha)body.sha=sha;return fetch(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('pput '+r.status);return r.json();});}
+function phGet(){return TripData.read(GH_API_P+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(r.status===404)return [];if(!r.ok)throw new Error('pget '+r.status);return r.json();}).then(function(j){if(Array.isArray(j))return j;PH_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return [];}});}
+function phPut(list,sha){var body={message:'proposal '+new Date().toISOString(),content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(sha)body.sha=sha;return TripData.write(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===409||r.status===422)throw new Error('conflict');if(!r.ok)throw new Error('pput '+r.status);return r.json();});}
 var CHAT_URL='https://cruise-chat.fan-saxon-bot.workers.dev';
 var CHAT_SESS='',CHAT_HIST=[],CHAT_TID='';
 function chatThreads(){var k='chat_threads_'+(me()||'guest');try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return [];}}
@@ -2518,7 +2537,7 @@ function placeName(pid){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===pid)re
 function paintRanks(){PLACES.forEach(function(s){paintRank(s[0],'food');paintRank(s[0],'goods');paintRank(s[0],'sauce');});}
 function refreshRanks(){var v=loadV(),n=me();document.querySelectorAll('tr.srow').forEach(function(r){var id=r.getAttribute('data-id'),arr=v[id]||[];var b=r.querySelector('.svote'),c=r.querySelector('.scnt2'),m=r.querySelector('.scmt');if(b){b.textContent='👍';b.classList.toggle('voted',arr.indexOf(n)>=0);}if(c)c.textContent=arr.length;if(m){var cc=(CMT[id]||[]).length;m.textContent='💬'+(cc?' '+cc:'');}var rk=r.closest('.rankcard');if(rk){var k=SOUV_SORT[rk.getAttribute('data-place')+rk.getAttribute('data-kind')]||'hot';var sc=r.querySelector('.sscore');if(sc){if(k==='vote')sc.textContent=arr.length+'票';}}});}
 function toggle(id){var n=me();if(!n){document.getElementById('gate').classList.remove('hide');return;}if(GH_BUSY)return;GH_BUSY=true;
-ghGet().then(function(remote){var arr=remote[id]||[];var want=arr.indexOf(n)<0;function attempt(t){if(want){if(arr.indexOf(n)<0)arr.push(n);}else{var ix=arr.indexOf(n);if(ix>=0)arr.splice(ix,1);}if(!arr.length)delete remote[id];else remote[id]=arr;return ghPut(remote,GH_SHA).catch(function(e){if(t<=0)throw e;return ghGet().then(function(r2){remote=r2;arr=remote[id]||[];return attempt(t-1);});});}return attempt(2);}).then(function(v){saveV(v);setMode('online');refreshVotes();GH_BUSY=false;}).catch(function(e){GH_BUSY=false;setMode('offline');try{localStorage.setItem(GH_DIRTY,'1');}catch(x){}var v=loadV();var arr=v[id]||[];var ix=arr.indexOf(n);if(ix>=0)arr.splice(ix,1);else arr.push(n);if(!arr.length)delete v[id];else v[id]=arr;saveV(v);refreshVotes();alert('連線失敗，已暫存本機，連網後自動上傳');});}
+ghGet().then(function(remote){var arr=remote[id]||[];var want=arr.indexOf(n)<0;function attempt(t){if(want){if(arr.indexOf(n)<0)arr.push(n);}else{var ix=arr.indexOf(n);if(ix>=0)arr.splice(ix,1);}if(!arr.length)delete remote[id];else remote[id]=arr;return ghPut(remote,GH_SHA).catch(function(e){if(t<=0)throw e;return ghGet().then(function(r2){remote=r2;arr=remote[id]||[];return attempt(t-1);});});}return attempt(2);}).then(function(v){saveV(v);setMode('online');refreshVotes();GH_BUSY=false;}).catch(function(e){GH_BUSY=false;setMode('offline');try{localStorage.setItem(GH_DIRTY,'1');}catch(x){}var v=loadV();var arr=v[id]||[];var ix=arr.indexOf(n);if(ix>=0)arr.splice(ix,1);else arr.push(n);if(!arr.length)delete v[id];else v[id]=arr;saveV(v);refreshVotes();alert(TripData.canWrite()?'同步未完成，已暫存本機':'共用寫入尚未啟用，已暫存本機');});}
 
 /* ===== 清單模式（勾選伴手禮／美妝／電器）===== */
 var LVS={port:'all',kind:'souv',cat:'all',store:'all',mine:false,q:''};

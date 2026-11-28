@@ -24,6 +24,7 @@ h1{font-size:20px;margin-bottom:2px}.sub{font-size:13px;color:#888;margin-bottom
 #msg{text-align:center;font-size:13px;color:#0e6e5a;min-height:20px;margin:6px 0}
 .note{font-size:12px;color:#999;text-align:center;padding:12px 0 40px}
 </style>
+<script src="trip-data.js"></script>
 </head>
 <body>
 <div class="topbar"><a href="index.html">‹ 返回入口</a></div>
@@ -44,8 +45,6 @@ h1{font-size:20px;margin-bottom:2px}.sub{font-size:13px;color:#888;margin-bottom
 <div class="note">管理者專用・版本 20261017-as</div>
 </div>
 <script>
-var _p1='Z2l0aHViX3BhdF8xMUFISU5ORVEwV1JKV05mNFNvWHZCXzNtTUJVTWRaa0hDQV',_p2='hNbHA3QUFublh0bmNhTDN3NXZYd0tGbXlsYnlacmdVV0dFUTNSVm5KaXVMS1VW';
-var GH_TOKEN=atob(_p1+_p2);
 var GH_API_P='https://api.github.com/repos/a4623671/cruise-votes/contents/proposals.json';
 var PH_SHA=null;
 var KINDN={food:'🍜 餐廳',spot:'📷 景點',shop:'🛍 購物',souv:'🎁 伴手禮',conv:'🏪 超商',del:'🗑 建議刪除'};
@@ -53,7 +52,7 @@ var PN={naha:'🌺 那霸',miyako:'🏝 宮古島',ishigaki:'🪨 石垣島'};
 var STN={pending:'待分流',confirmed:'待審核',approved:'已批准', 'needs-review':'需要審核', applied:'已套用', 'applied-deleted':'已刪除', duplicate:'重複', invalid:'無效', 'await-admin':'待審(舊)'};
 function esc(s){return String(s||'').replace(/</g,'&lt;');}
 function say(t){document.getElementById('msg').textContent=t;}
-function loadQ(){say('讀取中…');fetch(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.message&&j.message.indexOf('Not Found')>=0)return [];PH_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return [];}}).then(paint).catch(function(){say('讀取失敗');});}
+function loadQ(){say('讀取中…');TripData.read(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(j.message&&j.message.indexOf('Not Found')>=0)return [];PH_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return [];}}).then(paint).catch(function(){say('讀取失敗');});}
 function paint(list){window._Q=list;var open=list.filter(function(p){return ['pending','confirmed','needs-review','await-admin'].indexOf(p.status)>=0;});
 var appr=list.filter(function(p){return p.status==='approved';});
 var done=list.filter(function(p){return open.indexOf(p)<0&&appr.indexOf(p)<0;});
@@ -111,14 +110,14 @@ function workerGeoA(q,place){
   .catch(function(){return null;});}
 function _geoPut(cid,lat,lng,src){
  var api='https://api.github.com/repos/a4623671/cruise-votes/contents/geo.json';
- var H={'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'};
- return fetch(api+'?t='+Date.now(),{headers:H,cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+ var H={'Accept':'application/vnd.github+json','Content-Type':'application/json'};
+ return TripData.read(api+'?t='+Date.now(),{headers:H,cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
   .then(function(j){
    var geo={},sha=null;
    if(j&&j.content){sha=j.sha;try{geo=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}}
    geo[cid]={lat:lat,lng:lng,src:src||'proposal'};
    var body={message:'geo: '+cid,content:btoa(unescape(encodeURIComponent(JSON.stringify(geo))))};if(sha)body.sha=sha;
-   return fetch(api,{method:'PUT',headers:H,body:JSON.stringify(body)});
+   return TripData.write(api,{method:'PUT',headers:H,body:JSON.stringify(body)});
   }).then(function(r){return !!(r&&r.ok);});}
 function applyProposal(id){
  var p=(window._Q||[]).filter(function(x){return x.id===id;})[0];if(!p){say('找不到提案');return;}
@@ -137,20 +136,20 @@ function applyProposal(id){
   else{cards=_card(p.title,intro,where,p.img||'',by);kinds=[kind];}
   var pg=(p.lat!=null)?Promise.resolve():workerGeoA(p.title,p.place).then(function(g){if(g){p.lat=g.lat;p.lng=g.lng;p.geo_src=g.src;}});
   return pg.then(function(){say('寫入 guide.html…');
-  return fetch(DEP_API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  return TripData.read(DEP_API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
    DEP_SHA=j.sha;var g;try{g=decodeURIComponent(escape(atob(j.content.replace(/\s/g,''))));}catch(e){throw new Error('guide 解碼失敗');}
    var ins=_insertGuide(g,'s-'+p.place,cards,kinds);g=ins.g;window._lastIdx=ins.idx;
    var body={message:'apply proposal '+id+' ('+p.title+')',content:btoa(unescape(encodeURIComponent(g)))};if(DEP_SHA)body.sha=DEP_SHA;
-   return fetch(DEP_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   return TripData.write(DEP_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
   }).then(function(r){if(!r||!r.ok)throw new Error('guide 寫入失敗 '+((r&&r.status)||''));return true;});
   });
  }).then(function(){
   say('更新提案狀態…');
-  return fetch(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){PH_SHA=j.sha;var list=[];try{list=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}
+  return TripData.read(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){PH_SHA=j.sha;var list=[];try{list=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}
    var hit=false;list.forEach(function(x){if(x.id===id){x.status='applied';x.kind=p.kind;if(p.img)x.img=p.img;x.appliedAt=new Date().toISOString();hit=true;}});
    if(!hit)throw new Error('提案已不在清單');
    var body={message:'apply proposal '+id,content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(PH_SHA)body.sha=PH_SHA;
-   return fetch(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});});
+   return TripData.write(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});});
  }).then(function(r){
   if(!r||!r.ok)throw new Error('提案狀態寫入失敗');
   var cid='s-'+p.place+'#'+(window._lastIdx!=null?window._lastIdx:0);
@@ -162,13 +161,13 @@ function applyProposal(id){
  .catch(function(e){say('套用失敗：'+(e&&e.message?e.message:e)+'（仍保留待套用）');});}
 function approveApply(id){say('通過並套用…');applyProposal(id);}
 /* ==== APPLY HELPERS (end) ==== */
-function saveImg(id){var u=(window._imgSug||{})[id];if(!u){say('沒有可存的圖片');return;}say('寫入圖片…');fetch(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){PH_SHA=j.sha;var list=[];try{list=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}var hit=false;list.forEach(function(p){if(p.id===id){p.img=u;hit=true;}});if(!hit){say('找不到該提案');return null;}var body={message:'admin img '+id,content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(PH_SHA)body.sha=PH_SHA;return fetch(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});}).then(function(r){if(!r)return;if(!r.ok){say('寫入失敗（HTTP '+r.status+'）');return;}say('✅ 圖片已存入提案');loadQ();}).catch(function(e){say('寫入失敗：'+(e&&e.message?e.message:'網路錯誤'));});}
-function decide(id,st){say('寫入中…');fetch(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){PH_SHA=j.sha;var list=[];try{list=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}var hit=false;list.forEach(function(p){if(p.id===id){p.status=st;var ks=document.getElementById('kind-'+id);if(ks)p.kind=ks.value;var im=document.getElementById('img-'+id);if(im&&im.value.trim())p.img=im.value.trim();hit=true;}});if(!hit){say('該提案已不在佇列');return null;}var body={message:'admin '+st+' '+id,content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(PH_SHA)body.sha=PH_SHA;
-return fetch(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});}).then(function(r){if(!r)return;if(r.status===409){say('有人同時修改，已重新載入，請再按一次');loadQ();return;}if(!r.ok){say('寫入失敗（HTTP '+r.status+'）；token 可能失效');return;}say(st==='approved'?'✅ 已批准（待套用）：'+((function(){var p=(window._Q||[]).filter(function(x){return x.id===id;})[0];return p?p.title:id;})()):'⏸ 已標記需要審核');loadQ();}).catch(function(e){say('寫入失敗：'+(e&&e.message?e.message:'網路錯誤'));});}
+function saveImg(id){var u=(window._imgSug||{})[id];if(!u){say('沒有可存的圖片');return;}say('寫入圖片…');TripData.read(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){PH_SHA=j.sha;var list=[];try{list=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}var hit=false;list.forEach(function(p){if(p.id===id){p.img=u;hit=true;}});if(!hit){say('找不到該提案');return null;}var body={message:'admin img '+id,content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(PH_SHA)body.sha=PH_SHA;return TripData.write(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});}).then(function(r){if(!r)return;if(!r.ok){say('寫入失敗（HTTP '+r.status+'）');return;}say('✅ 圖片已存入提案');loadQ();}).catch(function(e){say('寫入失敗：'+(e&&e.message?e.message:'網路錯誤'));});}
+function decide(id,st){say('寫入中…');TripData.read(GH_API_P+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){PH_SHA=j.sha;var list=[];try{list=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){}var hit=false;list.forEach(function(p){if(p.id===id){p.status=st;var ks=document.getElementById('kind-'+id);if(ks)p.kind=ks.value;var im=document.getElementById('img-'+id);if(im&&im.value.trim())p.img=im.value.trim();hit=true;}});if(!hit){say('該提案已不在佇列');return null;}var body={message:'admin '+st+' '+id,content:btoa(unescape(encodeURIComponent(JSON.stringify(list))))};if(PH_SHA)body.sha=PH_SHA;
+return TripData.write(GH_API_P,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});}).then(function(r){if(!r)return;if(r.status===409){say('有人同時修改，已重新載入，請再按一次');loadQ();return;}if(!r.ok){say('寫入失敗（HTTP '+r.status+'）；請檢查寫入服務或管理通行碼');return;}say(st==='approved'?'✅ 已批准（待套用）：'+((function(){var p=(window._Q||[]).filter(function(x){return x.id===id;})[0];return p?p.title:id;})()):'⏸ 已標記需要審核');loadQ();}).catch(function(e){say('寫入失敗：'+(e&&e.message?e.message:'網路錯誤'));});}
 var CFG_API='https://api.github.com/repos/a4623671/cruise-votes/contents/admin-cfg.json';
 var CFG_SHA=null;
-function loadMode(){fetch(CFG_API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404)return {auto:false};return r.json();}).then(function(j){if(j.auto!==undefined)return j;CFG_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {auto:false};}}).then(function(c){document.getElementById('modeTxt').textContent=c.auto?'開（確認後免審直改）':'關（每筆都要按通過）';document.getElementById('modeBtn').textContent=c.auto?'關閉自動通過':'開啟自動通過';}).catch(function(){});}
-function flipMode(){say('切換中…');fetch(CFG_API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404)return {cfg:{auto:false},sha:null};return r.json().then(function(j){CFG_SHA=j.sha;try{return {cfg:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,''))))),sha:j.sha};}catch(e){return {cfg:{auto:false},sha:j.sha};}});}).then(function(o){var nu={auto:!o.cfg.auto};var body={message:'admin auto='+nu.auto,content:btoa(unescape(encodeURIComponent(JSON.stringify(nu))))};if(o.sha)body.sha=o.sha;return fetch(CFG_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});}).then(function(r){if(!r.ok){say('切換失敗');return;}say('已切換');loadMode();loadQ();}).catch(function(){say('切換失敗');});}
+function loadMode(){TripData.read(CFG_API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404)return {auto:false};return r.json();}).then(function(j){if(j.auto!==undefined)return j;CFG_SHA=j.sha;try{return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}catch(e){return {auto:false};}}).then(function(c){document.getElementById('modeTxt').textContent=c.auto?'開（確認後免審直改）':'關（每筆都要按通過）';document.getElementById('modeBtn').textContent=c.auto?'關閉自動通過':'開啟自動通過';}).catch(function(){});}
+function flipMode(){say('切換中…');TripData.read(CFG_API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404)return {cfg:{auto:false},sha:null};return r.json().then(function(j){CFG_SHA=j.sha;try{return {cfg:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,''))))),sha:j.sha};}catch(e){return {cfg:{auto:false},sha:j.sha};}});}).then(function(o){var nu={auto:!o.cfg.auto};var body={message:'admin auto='+nu.auto,content:btoa(unescape(encodeURIComponent(JSON.stringify(nu))))};if(o.sha)body.sha=o.sha;return TripData.write(CFG_API,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});}).then(function(r){if(!r.ok){say('切換失敗');return;}say('已切換');loadMode();loadQ();}).catch(function(){say('切換失敗');});}
 function loadUse(){fetch('https://cruise-chat.fan-saxon-bot.workers.dev/api/logs?limit=100').then(function(r){return r.json();}).then(function(j){paintUse(j.logs||[]);}).catch(function(){document.getElementById('useStat').textContent='讀取失敗';});}
 function paintUse(logs){document.getElementById('useCnt').textContent='（'+logs.length+'則）';
 var by={};logs.forEach(function(l){by[l.by||'?']=(by[l.by||'?']||0)+1;});
