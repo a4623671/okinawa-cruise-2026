@@ -1605,6 +1605,22 @@ function buildTripText(){
    L.push('');L.push('※ 時間交通為估算，出發前請複查船方公告。');
   return L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
 }
+var WIKI_THUMB={
+ 'Ryukyu%20Glass%201.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ryukyu_Glass_1.jpg/960px-Ryukyu_Glass_1.jpg',
+ 'Nankotsu%20soba%20(Okinawa%20soba).jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Nankotsu_soba_%28Okinawa_soba%29.jpg/960px-Nankotsu_soba_%28Okinawa_soba%29.jpg',
+ 'Miyako%20sunayama%20beach%201.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Miyako_sunayama_beach_1.jpg/960px-Miyako_sunayama_beach_1.jpg',
+ 'SAN-A%20URASOE%20WEST%20COAST%20PARCO%20CITY.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg/960px-SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg',
+ 'Naha%20City%20First%20Makishi%20Public%20Market%20new%20building.JPG':'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Naha_City_First_Makishi_Public_Market_new_building.JPG/960px-Naha_City_First_Makishi_Public_Market_new_building.JPG',
+ 'Sata_andagi_001.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Sata_andagi_001.jpg/960px-Sata_andagi_001.jpg',
+ 'Ishigaki%20euglena%20mall%202012.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Ishigaki_euglena_mall_2012.jpg/960px-Ishigaki_euglena_mall_2012.jpg',
+ 'Ishigaki%20beef%20sushi%20(20586849502).jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Ishigaki_beef_sushi_%2820586849502%29.jpg/960px-Ishigaki_beef_sushi_%2820586849502%29.jpg',
+ 'Ishigaki%20Stalactite%20Cave%2011.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ishigaki_Stalactite_Cave_11.jpg/960px-Ishigaki_Stalactite_Cave_11.jpg'
+};
+function corsThumb(src){
+ if(!src)return src;
+ var m=String(src).match(/^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?]+)/);
+ return (m&&WIKI_THUMB[m[1]])||src;
+}
 function stopImgMap(){
  var m={};
  [].slice.call(document.querySelectorAll('#content .stop')).forEach(function(st){
@@ -1645,8 +1661,8 @@ function renderTripText(){
   var body=ind?esc(s.slice(ind).replace(/^ +/,'')):esc(s);
   var cls='txtline',thumb='';
   var sm=s.match(/^【[^】]+】\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}｜(.+)$/);
-  if(TXT_COMPACT&&sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(src)+'" data-src="'+esc(src)+'" crossorigin="anonymous" alt="">';tail=2;}}
-  else if(TXT_COMPACT){var sbm=s.match(/週邊(?:\s*\d+\/\d+)?：(.+?)（\d+分）/);if(sbm){var ssrc=smap[shortName(sbm[1].trim())];if(ssrc){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(ssrc)+'" data-src="'+esc(ssrc)+'" crossorigin="anonymous" alt="">';tail=2;}}}
+  if(TXT_COMPACT&&sm){var src=map[shortName(sm[1].trim())];if(src){var tsrc=corsThumb(src);cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(tsrc)+'" data-src="'+esc(tsrc)+'" crossorigin="anonymous" alt="">';tail=2;}}
+  else if(TXT_COMPACT){var sbm=s.match(/週邊(?:\s*\d+\/\d+)?：(.+?)（\d+分）/);if(sbm){var ssrc=smap[shortName(sbm[1].trim())];if(ssrc){var tsrc=corsThumb(ssrc);cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(tsrc)+'" data-src="'+esc(tsrc)+'" crossorigin="anonymous" alt="">';tail=2;}}}
   if(!thumb&&tail>0){cls+=' thumbgap';tail--;}
   var pad=ind?ind+(tail>0?2:3):((cls.indexOf('withthumb')>=0||tail>0)?2:3);
   lines.push('<div class="'+cls+'" style="padding-left:'+pad+'em">'+(thumb?'<span class="txtbody">'+body+'</span>'+thumb:body)+'</div>');
