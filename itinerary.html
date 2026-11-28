@@ -260,10 +260,11 @@ body.dark .mined{background:#16212c;color:#9fc3ff}
 #textview{max-width:880px;margin:14px auto;padding:0 12px}
 .txtbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .txtbar button{padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#1f2937}
-#txtpre{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:10px 12px;font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:#1f2937;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:0}
-.txtrule{height:0;border-top:2px solid #94a3b8;margin:3px 0}
+#txtpre{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:8px 10px;font:13px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#1f2937;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:0}
+.txtline{margin:0;padding-left:3em;text-indent:-3em}
+.txtrule{height:0;border-top:2px solid #94a3b8;margin:2px 0}
 .txtrule.dash{border-top:1px solid #94a3b8}
-.txtblank{height:2px;line-height:0}
+.txtblank{height:1px;line-height:0}
 body.dark .txtrule{border-color:#64748b}
 body.dark .txtbar button{background:#1b2733;color:#dbe4ec;border-color:#2c3a49}
 body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
@@ -1564,9 +1565,11 @@ function renderTripText(){
   if(s===SEP_EQ)return '<div class="txtrule"></div>';
   if(s===SEP_DASH)return '<div class="txtrule dash"></div>';
   if(s==='')return '<div class="txtblank"></div>';
-  return esc(s);
+  var m=s.match(/^(　+)/),ind=m?m[1].length:0;
+  var body=ind?esc(s.slice(ind).replace(/^ +/,'')):esc(s);
+  return '<div class="txtline"'+(ind?' style="padding-left:'+(ind+3)+'em"':'')+'>'+body+'</div>';
  });
- document.getElementById('txtpre').innerHTML=lines.join('\n');
+ document.getElementById('txtpre').innerHTML=lines.join('');
 }
 function toggleText(force){
  if(!PLAN){toast('排程資料載入中…請稍候再按');return;}
