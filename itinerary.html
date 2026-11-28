@@ -1614,7 +1614,8 @@ var WIKI_THUMB={
  'Sata_andagi_001.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Sata_andagi_001.jpg/960px-Sata_andagi_001.jpg',
  'Ishigaki%20euglena%20mall%202012.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Ishigaki_euglena_mall_2012.jpg/960px-Ishigaki_euglena_mall_2012.jpg',
  'Ishigaki%20beef%20sushi%20(20586849502).jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Ishigaki_beef_sushi_%2820586849502%29.jpg/960px-Ishigaki_beef_sushi_%2820586849502%29.jpg',
- 'Ishigaki%20Stalactite%20Cave%2011.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ishigaki_Stalactite_Cave_11.jpg/960px-Ishigaki_Stalactite_Cave_11.jpg'
+ 'Ishigaki%20Stalactite%20Cave%2011.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ishigaki_Stalactite_Cave_11.jpg/960px-Ishigaki_Stalactite_Cave_11.jpg',
+  'Ishigaki%20Island%20minsa.jpg':'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Ishigaki_Island_minsa.jpg/960px-Ishigaki_Island_minsa.jpg'
 };
 function corsThumb(src){
  if(!src)return src;
@@ -1652,9 +1653,20 @@ function subImgMap(){
  });
  return m;
 }
+function souvImgMap(){
+ var m={};
+ CATALOG.forEach(function(c){
+  if(c.kind!=='souv'||!votesOf(c.id).length)return;
+  var nm=shortName(c.t||'');
+  if(!nm||m[nm])return;
+  var src=(c.imgs&&c.imgs[0])||c.img||'';
+  if(src)m[nm]=src;
+ });
+ return m;
+}
 function renderTripText(){
  var raw=buildTripText();TXT_RAW=raw;
- var map=stopImgMap(),smap=subImgMap(),tail=0,lines=[];
+ var map=stopImgMap(),smap=subImgMap(),gmap=souvImgMap(),tail=0,lines=[];
  raw.split('\n').forEach(function(s){
   if(s===SEP_EQ||s===SEP_DASH||s===''){tail=0;lines.push(s===SEP_EQ?'<div class="txtrule"></div>':s===SEP_DASH?'<div class="txtrule dash"></div>':'<div class="txtblank"></div>');return;}
   var m=s.match(/^(　+)/),ind=m?m[1].length:0;
@@ -1663,6 +1675,7 @@ function renderTripText(){
   var sm=s.match(/^【[^】]+】\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}｜(.+)$/);
   if(TXT_COMPACT&&sm){var src=map[shortName(sm[1].trim())];if(src){var tsrc=corsThumb(src);cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(tsrc)+'" data-src="'+esc(tsrc)+'" crossorigin="anonymous" alt="">';tail=2;}}
   else if(TXT_COMPACT){var sbm=s.match(/週邊(?:\s*\d+\/\d+)?：(.+?)（\d+分）/);if(sbm){var ssrc=smap[shortName(sbm[1].trim())];if(ssrc){var tsrc=corsThumb(ssrc);cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(tsrc)+'" data-src="'+esc(tsrc)+'" crossorigin="anonymous" alt="">';tail=2;}}}
+  if(TXT_COMPACT&&!thumb){var gm=s.match(/^-\s+(.+)$/);if(gm){var gname=gm[1].split(/[¥￥]/)[0].replace(/・.*$/,'').trim();var gsrc=gmap[shortName(gname)];if(gsrc){var tsrc=corsThumb(gsrc);cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(tsrc)+'" data-src="'+esc(tsrc)+'" crossorigin="anonymous" alt="">';tail=1;}}}
   if(!thumb&&tail>0){cls+=' thumbgap';tail--;}
   var pad=ind?ind+(tail>0?2:3):((cls.indexOf('withthumb')>=0||tail>0)?2:3);
   lines.push('<div class="'+cls+'" style="padding-left:'+pad+'em">'+(thumb?'<span class="txtbody">'+body+'</span>'+thumb:body)+'</div>');
