@@ -16,8 +16,6 @@ body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei"
 .trip-actions::-webkit-scrollbar{display:none}
 .topbar a,.topbar button{flex:none;white-space:nowrap;font-size:13px;font-weight:700;text-decoration:none;color:#10293f}
 .trip-actions a,.trip-actions button{border:1px solid #d8e0ea;background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer}
-.trip-actions #offline-download{background:#146052;border-color:#146052;color:#fff}
-.trip-actions #offline-download:disabled{opacity:.55}
 .hero{background:linear-gradient(135deg,#0e3a5d,#146b8c);color:#fff;padding:16px 14px 12px}
 .hero h1{font-size:19px;margin-bottom:4px}
 .hero .meta{font-size:13px;opacity:.92}
@@ -269,6 +267,17 @@ body.dark .mined{background:#16212c;color:#9fc3ff}
 body.dark .txtrule{border-color:#64748b}
 body.dark .txtbar button{background:#1b2733;color:#dbe4ec;border-color:#2c3a49}
 body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
+.dlgask{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px}
+.dlgask[hidden]{display:none}
+.dlgask-card{width:min(360px,100%);background:#fff;border-radius:16px;padding:18px;box-shadow:0 18px 50px rgba(15,23,42,.25);color:#1f2937}
+.dlgask-title{font-size:17px;font-weight:800;margin:0 0 6px}
+.dlgask-card p{margin:0 0 14px;font-size:14px;opacity:.85}
+.dlgask-btns{display:flex;flex-direction:column;gap:8px}
+.dlgask-btns button{min-height:44px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#1f2937}
+.dlgask-btns button.primary{background:#0ea5e9;border-color:#0ea5e9;color:#062033;font-weight:800}
+body.dark .dlgask-card{background:#1b2733;color:#dbe4ec}
+body.dark .dlgask-btns button{background:#16212c;color:#dbe4ec;border-color:#2c3a49}
+body.dark .dlgask-btns button.primary{background:#0ea5e9;color:#062033;border-color:#0ea5e9}
 .printonly{display:none}
 @media print{
  @page{size:A4;margin:10mm}
@@ -314,7 +323,6 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 <h1>喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
 </div>
 <div class="trip-actions" aria-label="行程工具">
-<button id="offline-download" type="button" hidden disabled>📄 精美 PDF</button>
 <button onclick="toggleText()" id="btnTxt">📄 文字版</button>
 <button onclick="locateNow()">⏱ 目前行程</button>
 <a href="plan.html">排程</a>
@@ -358,8 +366,19 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 <div id="content"></div>
 <div id="printgifts" class="printonly"></div>
 <div id="textview" style="display:none">
-<div class="txtbar"><button onclick="copyText()">📋 複製</button><button onclick="downloadText()">⬇️ 下載</button><button id="btnCompact" class="mode" onclick="toggleCompact()">✂️ 精簡版</button></div>
+<div class="txtbar"><button onclick="copyText()">📋 複製</button><button onclick="askDownload()">⬇️ 下載</button><button id="btnCompact" class="mode" onclick="toggleCompact()">✂️ 精簡版</button></div>
 <pre id="txtpre"></pre>
+</div>
+<div id="dlgAsk" class="dlgask" hidden>
+<div class="dlgask-card" role="dialog" aria-modal="true" aria-labelledby="dlgAskTitle">
+<div class="dlgask-title" id="dlgAskTitle">下載行程</div>
+<p>這份要怎麼存？</p>
+<div class="dlgask-btns">
+<button type="button" class="primary" id="askWithImgs">🖼️＋📸 文字＋行程圖</button>
+<button type="button" id="askTextOnly">🖼️ 只要文字圖</button>
+<button type="button" id="askCancel">取消</button>
+</div>
+</div>
 </div>
 <div class="fab">
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span></button>
@@ -1638,12 +1657,85 @@ function textCanvas(){
  });
  return cv;
 }
+function askDownload(){var d=document.getElementById('dlgAsk');if(d)d.hidden=false;}
+function closeAsk(){var d=document.getElementById('dlgAsk');if(d)d.hidden=true;}
+function saveCanvas(cv,name){
+ var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=name;
+ document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},800);
+}
 function downloadText(){
  var cv=textCanvas();if(!cv){toast('文字版尚未載入');return;}
- var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='沖繩文字行程.png';
- document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},800);
- toast('已下載文字版圖片（PNG）');
+ saveCanvas(cv,'沖繩文字行程.png');toast('已下載文字版圖片（PNG）');
 }
+function loadTripImage(src){
+ return new Promise(function(res){
+  if(!src){res(null);return;}
+  if(src.indexOf('data:')===0){
+   var d=new Image();d.onload=function(){res(d);};d.onerror=function(){res(null);};d.src=src;return;
+  }
+  var timer=setTimeout(function(){res(null);},8000);
+  fetch(src,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.blob();}).then(function(b){
+   var u=URL.createObjectURL(b),im=new Image();
+   im.onload=function(){clearTimeout(timer);im._u=u;res(im);};
+   im.onerror=function(){clearTimeout(timer);URL.revokeObjectURL(u);res(null);};
+   im.src=u;
+  }).catch(function(){clearTimeout(timer);res(null);});
+ });
+}
+function tripImageEntries(){
+ var seen={},out=[];
+ [].slice.call(document.querySelectorAll('#content .stop img')).forEach(function(im){
+  var src=im.currentSrc||im.src||im.getAttribute('src');if(!src||seen[src])return;seen[src]=1;
+  var stop=im.closest('.stop'),h=stop?stop.querySelector('h3'):null;
+  var title=h?shortName(String(h.textContent).replace(/✅/g,'').trim()):'';
+  out.push({src:src,title:title||'行程'});
+ });
+ return out;
+}
+async function buildTripImage(){
+ var txt=textCanvas();if(!txt)return null;
+ var entries=tripImageEntries();
+ var loaded=await Promise.all(entries.map(function(e){return loadTripImage(e.src);}));
+ var S=2,pad=16*S,capH=24*S,gap=12*S,W=txt.width,blocks=[];
+ loaded.forEach(function(im,i){
+  if(!im||!im.naturalWidth)return;
+  var h=Math.round((W-2*pad)*im.naturalHeight/im.naturalWidth);
+  if(!h||h>8000)return;
+  blocks.push({im:im,title:entries[i].title,h:h});
+ });
+ if(!blocks.length)return txt;
+ var total=txt.height+pad;
+ blocks.forEach(function(b){total+=b.h+capH+gap;});
+ total+=pad;
+ var out=document.createElement('canvas');out.width=W;out.height=Math.ceil(total);
+ var c=out.getContext('2d'),dark=document.body.classList.contains('dark');
+ c.fillStyle=dark?'#0f172a':'#ffffff';c.fillRect(0,0,out.width,out.height);
+ c.drawImage(txt,0,0);
+ var y=txt.height+pad;
+ blocks.forEach(function(b){
+  c.drawImage(b.im,pad,y,W-2*pad,b.h);y+=b.h;
+  c.fillStyle=dark?'#dbe4ec':'#1f2937';
+  c.font='bold '+(13*S)+'px -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif';
+  c.fillText(b.title,pad,y+17*S);y+=capH+gap;
+  if(b.im._u)URL.revokeObjectURL(b.im._u);
+ });
+ return out;
+}
+function downloadWithImages(){
+ buildTripImage().then(function(cv){
+  if(!cv){toast('行程圖片尚未載入');return;}
+  try{saveCanvas(cv,'沖繩行程_文字與圖片.png');toast('已下載文字＋行程圖片（PNG）');}
+  catch(e){downloadText();toast('部分圖片無法併入，已改存文字圖');}
+ }).catch(function(){toast('行程圖片產生失敗，已改存文字圖');downloadText();});
+}
+(function(){
+ var d=document.getElementById('dlgAsk');if(!d)return;
+ function bind(id,fn){var b=document.getElementById(id);if(b)b.onclick=fn;}
+ bind('askWithImgs',function(){closeAsk();downloadWithImages();});
+ bind('askTextOnly',function(){closeAsk();downloadText();});
+ bind('askCancel',closeAsk);
+ d.addEventListener('click',function(e){if(e.target===d)closeAsk();});
+})();
 /* ================= 顯示設定 ================= */
 function cycleFs(){FSI=(FSI+1)%FS.length;document.body.style.zoom=FS[FSI];try{localStorage.setItem('ok_it_fs',FSI);}catch(e){}}
 function toggleDark(){document.body.classList.toggle('dark');try{localStorage.setItem('ok_it_dark',document.body.classList.contains('dark')?'1':'0');}catch(e){}}
