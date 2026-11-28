@@ -259,9 +259,10 @@ body.dark .edrow .save{background:#0ea5e9;color:#062033}
 body.dark .mined{background:#16212c;color:#9fc3ff}
 #textview{max-width:880px;margin:14px auto;padding:0 12px}
 .txtbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.txtbar button{padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#1f2937}
+.txtbar button{flex:1;min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#1f2937}
+.txtbar button.mode{background:#0ea5e9;border-color:#0ea5e9;color:#062033;font-weight:800}
 #txtpre{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:8px 10px;font:13px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#1f2937;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:0}
-.txtline{margin:0;padding-left:3em;text-indent:-3em}
+.txtline{margin:0;padding-left:3em;text-indent:-3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txtrule{height:0;border-top:2px solid #94a3b8;margin:2px 0}
 .txtrule.dash{border-top:1px solid #94a3b8}
 .txtblank{height:1px;line-height:0}
@@ -355,7 +356,7 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 <div id="content"></div>
 <div id="printgifts" class="printonly"></div>
 <div id="textview" style="display:none">
-<div class="txtbar"><button onclick="copyText()">📋 複製全部</button><button onclick="downloadText()">⬇️ 下載 TXT</button><button onclick="toggleText(false)">🗂 回卡片版</button></div>
+<div class="txtbar"><button onclick="copyText()">📋 複製</button><button onclick="downloadText()">⬇️ 下載</button><button id="btnCompact" class="mode" onclick="toggleCompact()">✂️ 精簡版</button><button onclick="toggleText(false)">🗂 卡片版</button></div>
 <pre id="txtpre"></pre>
 </div>
 <div class="fab">
@@ -1462,7 +1463,8 @@ function printPDF(){prepPrint().then(function(){window.print();}).catch(function
 window.addEventListener('afterprint',function(){document.body.classList.remove('printing');});
 
 /* ================= 文字版 ================= */
-var TXT=false,TXT_RAW='';
+var TXT=false,TXT_RAW='',TXT_COMPACT=true;
+try{TXT_COMPACT=localStorage.getItem('ok_txt_compact')!=='0';}catch(e){}
 var SEP_EQ='════════════════════════════';
 var SEP_DASH='────────────────────────────';
 var TXTMODEI={walk:'🚶',taxi:'🚕',bus:'🚌',mono:'🚝'};
@@ -1470,6 +1472,12 @@ var TXTKINDI={spot:'⛩️',food:'🍜',shop:'🛍️',souv:'🎁',feat:'💡'};
 var TXTRISK={ok:'靠港良好',yellow:'風浪偏大',orange:'靠港風險偏高',red:'可能取消靠港'};
 function fwNum(n){return String(n).replace(/[0-9]/g,function(d){return String.fromCharCode(0xFF10+Number(d));});}
 function fmtTextMin(m){m=Math.round(m||0);var h=Math.floor(m/60),r=m%60,s='';if(h)s+=h+' 時';if(r)s+=(s?' ':'')+r+' 分';return s||'0 分';}
+function txtStrip(s){return String(s||'').replace(/（([^）]*)）/g,function(m,c){if(/[⚠❗!！]/.test(c)||/^(?:跳過|不列入|重建|公休|暫停|限)/.test(c))return m;return '';}).trim();}
+function shortName(s){return txtStrip(String(s||'').replace(/✅/g,'').trim());}
+function shortList(a,max,per){var b=(a||[]).map(function(z){var v=txtStrip(String(z||''));if(per&&v.length>per)v=v.slice(0,per)+'…';return v;}).filter(function(z){return z;});return b.length>max?b.slice(0,max).join('、')+'…':b.join('、');}
+function fmtMinTight(m){return fmtTextMin(m).replace(/ /g,'');}
+function compactBtn(){var b=document.getElementById('btnCompact');if(b){b.textContent=TXT_COMPACT?'✂️ 精簡版':'📜 完整版';b.classList.toggle('mode',TXT_COMPACT);}}
+function toggleCompact(){TXT_COMPACT=!TXT_COMPACT;try{localStorage.setItem('ok_txt_compact',TXT_COMPACT?'1':'0');}catch(e){}compactBtn();if(TXT)renderTripText();}
 function legLine(C){
  if(!C)return '';
  if(C.km!=null&&C.km<0.05)return '';
@@ -1488,7 +1496,7 @@ function buildTripText(){
    if(d.k==='2026-12-20'){
     L.push('');
     L.push('🚢 '+(d.arr||'07:00')+' 返抵基隆｜入境通關後解散');
-    L.push('　 └ 🚫 回台禁帶：肉類製品、生鮮蔬果、活體動植物（詳見網頁版）');
+    L.push(TXT_COMPACT?'　 └ 🚫 禁帶：肉類、生鮮、活體':'　 └ 🚫 回台禁帶：肉類製品、生鮮蔬果、活體動植物（詳見網頁版）');
     return;
    }
    if(!PLAN||!PLAN.items[d.k]||!(TIMES[d.k]||[]).length)return;
@@ -1510,13 +1518,16 @@ function buildTripText(){
     L.push(ln);
    }
    var t=cache.totals[d.k];
-   if(t)L.push('【時間】已排 '+fmtTextMin(t.used)+(t.cap!=null?(' ／ 可用 '+fmtTextMin(t.cap)+'（餘 '+fmtTextMin(Math.max(0,t.cap-t.used))+'）'):'（當日無固定時段上限）'));
+   if(t){
+    if(TXT_COMPACT)L.push('【時間】已排'+fmtMinTight(t.used)+(t.cap!=null?('/可用'+fmtMinTight(t.cap)+'（餘'+fmtMinTight(Math.max(0,t.cap-t.used))+'）'):''));
+    else L.push('【時間】已排 '+fmtTextMin(t.used)+(t.cap!=null?(' ／ 可用 '+fmtTextMin(t.cap)+'（餘 '+fmtTextMin(Math.max(0,t.cap-t.used))+'）'):'（當日無固定時段上限）'));
+   }
    L.push(SEP_DASH);
    var rows=TIMES[d.k]||[],n=0,prev=null,mx=null,lastEnd=null;
    rows.forEach(function(x){
-    var o=x.o,nm=String(o.t).replace(/✅/g,'').trim();
-    if(o.gap){L.push('');L.push(x.skip?('　 ⏭ 跳過：'+nm+'（不列入時間）'):('　 ⏳ '+nm.replace(/^⏳\s*/,'')+'　'+hm2s(x.s)+'–'+hm2s(x.e)));return;}
-    if(x.skip||o.skip){L.push('');L.push('　 ⏭ 跳過：'+nm+'（不列入路線）');return;}
+    var o=x.o,nm=TXT_COMPACT?shortName(o.t):String(o.t).replace(/✅/g,'').trim();
+    if(o.gap){L.push('');L.push(x.skip?('　 ⏭ 跳過：'+nm+(TXT_COMPACT?'':'（不列入時間）')):('　 ⏳ '+nm.replace(/^⏳\s*/,'')+'　'+hm2s(x.s)+'–'+hm2s(x.e)));return;}
+    if(x.skip||o.skip){L.push('');L.push('　 ⏭ 跳過：'+nm+(TXT_COMPACT?'':'（不列入路線）'));return;}
     L.push('');
     if(prev==null){var IL=legLine(cache.legs[d.k+':in']);if(IL){L.push(IL);L.push('');}}
     n++;
@@ -1524,13 +1535,13 @@ function buildTripText(){
     var meta=[];if(o.kind)meta.push(KINDN[o.kind]||o.kind);if(o.place)meta.push(placeName(o.place));
     if(meta.length)L.push('　 └ '+(TXTKINDI[o.kind]||'📍')+' '+meta.join('・'));
     var nb=o.from||o.notBefore,nbmin=hm(nb),ss=hm2s(x.s),ee=hm2s(x.e);
-    if(nb&&(nb!==ss||(o.to&&o.to!==ee)))L.push('　 🕙 開門／指定時段：'+nb+(o.to?('–'+o.to):' 起'));
+    if(nb&&(nb!==ss||(o.to&&o.to!==ee)))L.push(TXT_COMPACT?('　 🕙 時段：'+nb+(o.to?('–'+o.to):' 起')):('　 🕙 開門／指定時段：'+nb+(o.to?('–'+o.to):' 起')));
     if(nbmin!=null&&lastEnd!=null){
      var legMin=(cache.legs[d.k+':'+prev]||{}).min||0;
-     if(nbmin>lastEnd+legMin+0.5)L.push('　 ⏳ 等待 '+fmtTextMin(nbmin-lastEnd-legMin)+'（至 '+nb+' 開放入場）');
+     if(nbmin>lastEnd+legMin+0.5){var wm=nbmin-lastEnd-legMin;L.push(TXT_COMPACT?('　 ⏳ 等 '+fmtMinTight(wm)+'（'+nb+' 開）'):('　 ⏳ 等待 '+fmtTextMin(wm)+'（至 '+nb+' 開放入場）'));}
     }
-    if(o.dishes&&o.dishes.length)L.push('　 └ 💡 招牌：'+o.dishes.map(function(z){return String(z);}).join('、'));
-    if(o.sub&&o.sub.length)L.push('　 └ 🧭 週邊：'+o.sub.map(function(s){return String(s.t).replace(/✅/g,'').trim()+(s.min?('（'+s.min+'分）'):'');}).join('、'));
+    if(o.dishes&&o.dishes.length)L.push(TXT_COMPACT?('　 └ 💡 招牌：'+shortList(o.dishes,2)):('　 └ 💡 招牌：'+o.dishes.map(function(z){return String(z);}).join('、')));
+    if(o.sub&&o.sub.length)L.push(TXT_COMPACT?('　 └ 🧭 週邊：'+shortList(o.sub.map(function(s){return s.t;}),2,5)+(o.sub.length>2?o.sub.length+'處':'')):('　 └ 🧭 週邊：'+o.sub.map(function(s){return String(s.t).replace(/✅/g,'').trim()+(s.min?('（'+s.min+'分）'):'');}).join('、')));
     var NL=legLine(cache.legs[d.k+':'+x.k]);if(NL){L.push('');L.push(NL);}
     if(mx==null||x.e>mx)mx=x.e;
     lastEnd=x.e;
@@ -1542,21 +1553,24 @@ function buildTripText(){
    if(n){endT=(mx||hm(off)||0)+(out&&out.min!=null?out.min:0);}
    else if(off!=null)endT=hm(off);
    var bt=by?hm(by):null;
-   if(by)L.push('🚢 上船 '+by+(endT!=null?('｜預估返抵碼頭 '+hm2s(endT)+'（緩衝 '+fmtTextMin(Math.max(0,bt-endT))+(endT>bt?'・⚠️ 已超過':'')+'）'):''));
+   if(by)L.push(TXT_COMPACT?('🚢 '+by+' 上船'+(endT!=null?('｜'+hm2s(endT)+' 返抵（緩衝'+fmtMinTight(Math.max(0,bt-endT))+(endT>bt?'・⚠️超標':'')+'）'):'')):('🚢 上船 '+by+(endT!=null?('｜預估返抵碼頭 '+hm2s(endT)+'（緩衝 '+fmtTextMin(Math.max(0,bt-endT))+(endT>bt?'・⚠️ 已超過':'')+'）'):'')));
   });
   L.push('');
   L.push(SEP_EQ);
-  L.push('🎁 已勾選伴手禮（討論區勾選）');
+  L.push(TXT_COMPACT?'🎁 已勾選伴手禮':'🎁 已勾選伴手禮（討論區勾選）');
   var gsel=CATALOG.filter(function(c){return c.kind==='souv'&&votesOf(c.id).length>0;});
   if(!gsel.length)L.push('（尚未勾選）');
   else{
    var gstore={};gsel.forEach(function(c){var s=c.store||'其他店';(gstore[s]=gstore[s]||[]).push(c);});
    Object.keys(gstore).forEach(function(s){
     L.push('【'+s+'】');
-    gstore[s].forEach(function(c){L.push('- '+String(c.t).replace(/✅/g,'').trim()+(c.price?('（'+c.price+'）'):'')+'・'+votesOf(c.id).join('、'));});
+    gstore[s].forEach(function(c){
+     if(TXT_COMPACT){var cn=shortName(c.t),pr=c.price?txtStrip(c.price).split('・')[0].replace(/約|起/g,'').trim():'';L.push('- '+cn+(pr?(' '+pr):'')+'・'+votesOf(c.id).join('、'));}
+     else L.push('- '+String(c.t).replace(/✅/g,'').trim()+(c.price?('（'+c.price+'）'):'')+'・'+votesOf(c.id).join('、'));
+    });
    });
   }
-  L.push('');L.push('※ 停留時間與交通為估算，出發前請複查船方公告；是否靠港由船長與港務局決定。');
+  L.push('');L.push(TXT_COMPACT?'※ 時間交通為估算，出發前請複查船方公告。':'※ 停留時間與交通為估算，出發前請複查船方公告；是否靠港由船長與港務局決定。');
   return L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
 }
 function renderTripText(){
@@ -1578,6 +1592,7 @@ function toggleText(force){
  document.getElementById('content').style.display=TXT?'none':'';
  document.getElementById('days').style.display=TXT?'none':'';
  var b=document.getElementById('btnTxt');if(b)b.textContent=TXT?'🗂 卡片版':'📄 文字版';
+ compactBtn();
  if(TXT){renderTripText();try{document.getElementById('days').scrollTop=0;}catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});}
 }
@@ -1613,6 +1628,7 @@ loadPlan().then(function(p){
  return computeAll();
 }).then(function(){
  renderAll();
+ compactBtn();
  return wxLoad();
 }).then(function(){
  wxPaint();
