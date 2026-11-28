@@ -260,7 +260,10 @@ body.dark .mined{background:#16212c;color:#9fc3ff}
 .txtbar button{flex:1;min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#1f2937}
 .txtbar button.mode{background:#0ea5e9;border-color:#0ea5e9;color:#062033;font-weight:800}
 #txtpre{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:8px 10px;font:13px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#1f2937;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:0}
-.txtline{margin:0;padding-left:3em;text-indent:-3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txtline{margin:0;padding-left:3em;text-indent:-3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.txtline.withthumb{padding-right:72px}
+.txtthumb{position:absolute;right:0;top:0;width:66px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;background:#e2e8f0}
+body.dark .txtthumb{border-color:#2c3a49;background:#1b2733}
 .txtrule{height:0;border-top:2px solid #94a3b8;margin:2px 0}
 .txtrule.dash{border-top:1px solid #94a3b8}
 .txtblank{height:1px;line-height:0}
@@ -270,7 +273,9 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 .dlgask{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px}
 .dlgask[hidden]{display:none}
 .dlgask-card{width:min(360px,100%);background:#fff;border-radius:16px;padding:18px;box-shadow:0 18px 50px rgba(15,23,42,.25);color:#1f2937}
-.dlgask-title{font-size:17px;font-weight:800;margin:0 0 6px}
+.dlgask-title{font-size:17px;font-weight:800;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between}
+.dlgask-x{border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:#64748b;padding:2px 6px}
+body.dark .dlgask-x{color:#94a3b8}
 .dlgask-card p{margin:0 0 14px;font-size:14px;opacity:.85}
 .dlgask-btns{display:flex;flex-direction:column;gap:8px}
 .dlgask-btns button{min-height:44px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#1f2937}
@@ -371,12 +376,11 @@ body.dark .dlgask-btns button.primary{background:#0ea5e9;color:#062033;border-co
 </div>
 <div id="dlgAsk" class="dlgask" hidden>
 <div class="dlgask-card" role="dialog" aria-modal="true" aria-labelledby="dlgAskTitle">
-<div class="dlgask-title" id="dlgAskTitle">下載行程</div>
+<div class="dlgask-title" id="dlgAskTitle">下載行程<button type="button" id="askCancel" class="dlgask-x" aria-label="關閉">✕</button></div>
 <p>這份要怎麼存？</p>
 <div class="dlgask-btns">
 <button type="button" class="primary" id="askWithImgs">🖼️＋📸 文字＋行程圖</button>
 <button type="button" id="askTextOnly">🖼️ 只要文字圖</button>
-<button type="button" id="askCancel">取消</button>
 </div>
 </div>
 </div>
@@ -1596,15 +1600,31 @@ function buildTripText(){
   L.push('');L.push(TXT_COMPACT?'※ 時間交通為估算，出發前請複查船方公告。':'※ 停留時間與交通為估算，出發前請複查船方公告；是否靠港由船長與港務局決定。');
   return L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
 }
+function stopImgMap(){
+ var m={};
+ [].slice.call(document.querySelectorAll('#content .stop')).forEach(function(st){
+  var h=st.querySelector('h3');if(!h)return;
+  var nm=shortName(String(h.textContent).replace(/✅/g,'').replace(/^\d+\.\s*/,'').trim());
+  if(!nm||m[nm])return;
+  var im=st.querySelector('.picwrap .pics img')||st.querySelector('img');
+  var src=im?(im.currentSrc||im.src||im.getAttribute('src')):null;
+  if(src)m[nm]=src;
+ });
+ return m;
+}
 function renderTripText(){
  var raw=buildTripText();TXT_RAW=raw;
+ var map=stopImgMap();
  var lines=raw.split('\n').map(function(s){
   if(s===SEP_EQ)return '<div class="txtrule"></div>';
   if(s===SEP_DASH)return '<div class="txtrule dash"></div>';
   if(s==='')return '<div class="txtblank"></div>';
   var m=s.match(/^(　+)/),ind=m?m[1].length:0;
   var body=ind?esc(s.slice(ind).replace(/^ +/,'')):esc(s);
-  return '<div class="txtline"'+(ind?' style="padding-left:'+(ind+3)+'em"':'')+'>'+body+'</div>';
+  var cls='txtline',thumb='';
+  var sm=s.match(/^【[^】]+】\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}｜(.+)$/);
+  if(sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" data-src="'+esc(src)+'" alt="">';}}
+  return '<div class="'+cls+'"'+(ind?' style="padding-left:'+(ind+3)+'em"':'')+'>'+body+thumb+'</div>';
  });
  document.getElementById('txtpre').innerHTML=lines.join('');
 }
@@ -1626,9 +1646,14 @@ function copyText(){
   try{document.execCommand('copy');ok();}catch(e){toast('複製失敗，請長按全選');}document.body.removeChild(ta);}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb);}else fb();
 }
-function textCanvas(){
+async function textCanvas(withImgs){
  var pre=document.getElementById('txtpre');if(!pre)return null;
  var pr=pre.getBoundingClientRect();if(!pr.width||!pr.height)return null;
+ var thumbs=withImgs?[].slice.call(pre.querySelectorAll('.txtthumb')):[];
+ if(withImgs){await Promise.all(thumbs.map(function(el){
+  if(el._canvasImg)return;
+  return loadTripImage(el.getAttribute('data-src')).then(function(im){if(im)el._canvasImg=im;});
+ }));}
  var scale=2,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
  cv.width=Math.ceil(pr.width*scale);cv.height=Math.ceil(pr.height*scale);
  ctx.scale(scale,scale);
@@ -1648,12 +1673,17 @@ function textCanvas(){
    ctx.beginPath();ctx.moveTo(r.left-pr.left,r.top-pr.top+lw/2);ctx.lineTo(r.right-pr.left,r.top-pr.top+lw/2);ctx.stroke();return;
   }
   if(!el.classList.contains('txtline'))return;
-  var text=el.textContent||'';if(!text)return;
-  ctx.font=fontOf(s);ctx.fillStyle=s.color||(dark?'#e2e8f0':'#0f172a');
-  var x=r.left-pr.left+(parseFloat(s.paddingLeft)||0)+(parseFloat(s.textIndent)||0);
-  var y=r.top-pr.top+(parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.25)/2+(parseFloat(s.fontSize)||13)*0.35;
-  var maxW=r.right-pr.left-x;
-  if(maxW>0)ctx.fillText(fit(s,text,maxW),x,y);
+  var im=withImgs?el.querySelector('.txtthumb'):null;
+  var box=im?im.getBoundingClientRect():null;
+  var text=el.textContent||'';
+  if(text){
+   ctx.font=fontOf(s);ctx.fillStyle=s.color||(dark?'#e2e8f0':'#0f172a');
+   var x=r.left-pr.left+(parseFloat(s.paddingLeft)||0)+(parseFloat(s.textIndent)||0);
+   var y=r.top-pr.top+(parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.25)/2+(parseFloat(s.fontSize)||13)*0.35;
+   var maxW=r.right-pr.left-(parseFloat(s.paddingRight)||0)-x;
+   if(maxW>0)ctx.fillText(fit(s,text,maxW),x,y);
+  }
+  if(withImgs&&im&&im._canvasImg&&box)ctx.drawImage(im._canvasImg,box.left-pr.left,box.top-pr.top,box.width,box.height);
  });
  return cv;
 }
@@ -1663,8 +1693,8 @@ function saveCanvas(cv,name){
  var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=name;
  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},800);
 }
-function downloadText(){
- var cv=textCanvas();if(!cv){toast('文字版尚未載入');return;}
+async function downloadText(){
+ var cv=await textCanvas(false);if(!cv){toast('文字版尚未載入');return;}
  saveCanvas(cv,'沖繩文字行程.png');toast('已下載文字版圖片（PNG）');
 }
 function loadTripImage(src){
@@ -1693,33 +1723,7 @@ function tripImageEntries(){
  return out;
 }
 async function buildTripImage(){
- var txt=textCanvas();if(!txt)return null;
- var entries=tripImageEntries();
- var loaded=await Promise.all(entries.map(function(e){return loadTripImage(e.src);}));
- var S=2,pad=16*S,capH=24*S,gap=12*S,W=txt.width,blocks=[];
- loaded.forEach(function(im,i){
-  if(!im||!im.naturalWidth)return;
-  var h=Math.round((W-2*pad)*im.naturalHeight/im.naturalWidth);
-  if(!h||h>8000)return;
-  blocks.push({im:im,title:entries[i].title,h:h});
- });
- if(!blocks.length)return txt;
- var total=txt.height+pad;
- blocks.forEach(function(b){total+=b.h+capH+gap;});
- total+=pad;
- var out=document.createElement('canvas');out.width=W;out.height=Math.ceil(total);
- var c=out.getContext('2d'),dark=document.body.classList.contains('dark');
- c.fillStyle=dark?'#0f172a':'#ffffff';c.fillRect(0,0,out.width,out.height);
- c.drawImage(txt,0,0);
- var y=txt.height+pad;
- blocks.forEach(function(b){
-  c.drawImage(b.im,pad,y,W-2*pad,b.h);y+=b.h;
-  c.fillStyle=dark?'#dbe4ec':'#1f2937';
-  c.font='bold '+(13*S)+'px -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif';
-  c.fillText(b.title,pad,y+17*S);y+=capH+gap;
-  if(b.im._u)URL.revokeObjectURL(b.im._u);
- });
- return out;
+ return await textCanvas(true);
 }
 function downloadWithImages(){
  buildTripImage().then(function(cv){
