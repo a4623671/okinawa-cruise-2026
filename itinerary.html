@@ -294,6 +294,8 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
  .picwrap .pics{display:block;overflow:visible}
  .picwrap .pics img{display:none}
  .picwrap .pics img:first-child{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:8px}
+ .subbody{display:block!important;break-inside:avoid}
+ .stop.skip .skipfull{display:block!important}
  #printgifts{break-before:page}
  #printgifts h2{font-size:15pt;margin:0 0 6px;color:#10293f}
  #printgifts h3{font-size:12pt;margin:10px 0 3px;color:#7a1f2b}
@@ -312,7 +314,7 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 <h1>喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
 </div>
 <div class="trip-actions" aria-label="行程工具">
-<button id="offline-download" type="button" hidden disabled>下載離線行程</button>
+<button id="offline-download" type="button" hidden disabled>📄 精美 PDF</button>
 <button onclick="toggleText()" id="btnTxt">📄 文字版</button>
 <button onclick="locateNow()">⏱ 目前行程</button>
 <a href="plan.html">排程</a>
@@ -356,7 +358,7 @@ body.dark #txtpre{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 <div id="content"></div>
 <div id="printgifts" class="printonly"></div>
 <div id="textview" style="display:none">
-<div class="txtbar"><button onclick="copyText()">📋 複製</button><button onclick="downloadText()">⬇️ 下載</button><button id="btnCompact" class="mode" onclick="toggleCompact()">✂️ 精簡版</button><button onclick="toggleText(false)">🗂 卡片版</button></div>
+<div class="txtbar"><button onclick="copyText()">📋 複製</button><button onclick="downloadText()">⬇️ 下載</button><button id="btnCompact" class="mode" onclick="toggleCompact()">✂️ 精簡版</button></div>
 <pre id="txtpre"></pre>
 </div>
 <div class="fab">
@@ -1447,6 +1449,8 @@ function printAppendix(){
 async function prepPrint(){
  if(TXT)toggleText(false);
  document.querySelectorAll('details').forEach(function(d){d.open=true;});
+ document.querySelectorAll('.stop').forEach(function(s){if(s.querySelector('.subbody'))s.classList.add('subopen');});
+ document.querySelectorAll('.stop.skip').forEach(function(s){s.classList.add('skipopen');});
  var pm=document.getElementById('printmeta');
  if(pm)pm.textContent='離線版・匯出 '+new Date().toLocaleString('zh-TW',{hour12:false})+'・'+String(VER).split('（')[0];
  for(var i=0;i<10&&!(CATALOG&&CATALOG.length);i++){await new Promise(function(r){setTimeout(r,200);});}
@@ -1603,12 +1607,42 @@ function copyText(){
   try{document.execCommand('copy');ok();}catch(e){toast('複製失敗，請長按全選');}document.body.removeChild(ta);}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb);}else fb();
 }
+function textCanvas(){
+ var pre=document.getElementById('txtpre');if(!pre)return null;
+ var pr=pre.getBoundingClientRect();if(!pr.width||!pr.height)return null;
+ var scale=2,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ cv.width=Math.ceil(pr.width*scale);cv.height=Math.ceil(pr.height*scale);
+ ctx.scale(scale,scale);
+ var dark=document.body.classList.contains('dark');
+ ctx.fillStyle=dark?'#0f172a':'#ffffff';ctx.fillRect(0,0,pr.width,pr.height);
+ function fontOf(s){return s.font||(s.fontStyle+' '+s.fontWeight+' '+s.fontSize+'/'+s.lineHeight+' '+s.fontFamily);}
+ function fit(s,text,maxW){
+  if(ctx.measureText(text).width<=maxW)return text;
+  var out='';for(var i=0;i<text.length;i++){var t=text.slice(0,i+1)+'…';if(ctx.measureText(t).width>maxW)break;out=text.slice(0,i+1);}
+  return out+'…';
+ }
+ [].slice.call(pre.children).forEach(function(el){
+  var r=el.getBoundingClientRect(),s=getComputedStyle(el);
+  if(el.classList.contains('txtrule')){
+   var lw=parseFloat(s.borderTopWidth)||1;
+   ctx.strokeStyle=s.borderTopColor||(dark?'#64748b':'#94a3b8');ctx.lineWidth=lw;
+   ctx.beginPath();ctx.moveTo(r.left-pr.left,r.top-pr.top+lw/2);ctx.lineTo(r.right-pr.left,r.top-pr.top+lw/2);ctx.stroke();return;
+  }
+  if(!el.classList.contains('txtline'))return;
+  var text=el.textContent||'';if(!text)return;
+  ctx.font=fontOf(s);ctx.fillStyle=s.color||(dark?'#e2e8f0':'#0f172a');
+  var x=r.left-pr.left+(parseFloat(s.paddingLeft)||0)+(parseFloat(s.textIndent)||0);
+  var y=r.top-pr.top+(parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.25)/2+(parseFloat(s.fontSize)||13)*0.35;
+  var maxW=r.right-pr.left-x;
+  if(maxW>0)ctx.fillText(fit(s,text,maxW),x,y);
+ });
+ return cv;
+}
 function downloadText(){
- var t=TXT_RAW||document.getElementById('txtpre').textContent;
- var blob=new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='沖繩定稿_20261216.txt';
- document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
- toast('已下載 TXT');
+ var cv=textCanvas();if(!cv){toast('文字版尚未載入');return;}
+ var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='沖繩文字行程.png';
+ document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},800);
+ toast('已下載文字版圖片（PNG）');
 }
 /* ================= 顯示設定 ================= */
 function cycleFs(){FSI=(FSI+1)%FS.length;document.body.style.zoom=FS[FSI];try{localStorage.setItem('ok_it_fs',FSI);}catch(e){}}

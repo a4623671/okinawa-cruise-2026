@@ -5,8 +5,14 @@ function bindDownload(page) {
 
   const snapshot = () => OfflineTrip.snapshot(frame.contentWindow.PLAN, frame.contentWindow.DAYS);
   download.hidden = false;
+  download.textContent = "📄 精美 PDF";
   download.addEventListener("click", () => {
+    const child = frame.contentWindow;
     const trip = snapshot();
+    if (trip && typeof child.printPDF === "function") {
+      child.printPDF();
+      return;
+    }
     const link = document.createElement("a");
     if (!trip) {
       link.href = "offline.html?v=20261119-ishigaki-lunch";
