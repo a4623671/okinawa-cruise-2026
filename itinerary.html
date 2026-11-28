@@ -261,8 +261,8 @@ body.dark .mined{background:#16212c;color:#9fc3ff}
 .txtbar button.mode{background:#0ea5e9;border-color:#0ea5e9;color:#062033;font-weight:800}
 #txtpre{background:#fff;border:1px solid #dbe4ec;border-radius:14px;padding:8px 10px;font:13px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#1f2937;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:0}
 .txtline{margin:0;padding-left:3em;text-indent:-3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
-.txtline.withthumb{padding-right:72px}
-.txtthumb{position:absolute;right:0;top:0;width:66px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;background:#e2e8f0}
+.txtline.withthumb,.txtline.thumbgap{padding-left:2em;text-indent:-2em;padding-right:54px}
+.txtthumb{position:absolute;right:0;top:0;width:48px;height:32px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;background:#e2e8f0}
 body.dark .txtthumb{border-color:#2c3a49;background:#1b2733}
 .txtrule{height:0;border-top:2px solid #94a3b8;margin:2px 0}
 .txtrule.dash{border-top:1px solid #94a3b8}
@@ -1614,17 +1614,17 @@ function stopImgMap(){
 }
 function renderTripText(){
  var raw=buildTripText();TXT_RAW=raw;
- var map=stopImgMap();
- var lines=raw.split('\n').map(function(s){
-  if(s===SEP_EQ)return '<div class="txtrule"></div>';
-  if(s===SEP_DASH)return '<div class="txtrule dash"></div>';
-  if(s==='')return '<div class="txtblank"></div>';
+ var map=stopImgMap(),tail=0,lines=[];
+ raw.split('\n').forEach(function(s){
+  if(s===SEP_EQ||s===SEP_DASH||s===''){tail=0;lines.push(s===SEP_EQ?'<div class="txtrule"></div>':s===SEP_DASH?'<div class="txtrule dash"></div>':'<div class="txtblank"></div>');return;}
   var m=s.match(/^(　+)/),ind=m?m[1].length:0;
   var body=ind?esc(s.slice(ind).replace(/^ +/,'')):esc(s);
   var cls='txtline',thumb='';
   var sm=s.match(/^【[^】]+】\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}｜(.+)$/);
-  if(sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(src)+'" data-src="'+esc(src)+'" alt="">';}}
-  return '<div class="'+cls+'"'+(ind?' style="padding-left:'+(ind+3)+'em"':'')+'>'+body+thumb+'</div>';
+  if(sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(src)+'" data-src="'+esc(src)+'" alt="">';tail=2;}}
+  else if(tail>0){cls+=' thumbgap';tail--;}
+  var pad=ind?ind+(tail>0?2:3):((cls.indexOf('withthumb')>=0||tail>0)?2:3);
+  lines.push('<div class="'+cls+'" style="padding-left:'+pad+'em">'+body+thumb+'</div>');
  });
  document.getElementById('txtpre').innerHTML=lines.join('');
 }
