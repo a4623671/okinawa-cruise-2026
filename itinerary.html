@@ -1458,88 +1458,101 @@ window.addEventListener('afterprint',function(){document.body.classList.remove('
 
 /* ================= 文字版 ================= */
 var TXT=false;
+var SEP_EQ='════════════════════════════';
+var SEP_DASH='────────────────────────────';
+var TXTMODEI={walk:'🚶',taxi:'🚕',bus:'🚌',mono:'🚝'};
+var TXTKINDI={spot:'⛩️',food:'🍜',shop:'🛍️',souv:'🎁',feat:'💡'};
+var TXTRISK={ok:'靠港良好',yellow:'風浪偏大',orange:'靠港風險偏高',red:'可能取消靠港'};
+function fwNum(n){return String(n).replace(/[0-9]/g,function(d){return String.fromCharCode(0xFF10+Number(d));});}
+function fmtTextMin(m){m=Math.round(m||0);var h=Math.floor(m/60),r=m%60,s='';if(h)s+=h+' 時';if(r)s+=(s?' ':'')+r+' 分';return s||'0 分';}
 function legLine(C){
  if(!C)return '';
  if(C.km!=null&&C.km<0.05)return '';
- if(C.cross)return '  ⚠️ 此項不在本港・交通不估算';
- if(C.min==null)return '  ❓ 缺座標・交通未估算';
- return '  → '+(MODEI[C.mode]||'🚝')+' '+(MODEW[C.mode]||C.mode)+' '+fmtMin(C.min)+(C.km!=null?('（'+C.km.toFixed(1)+'km）'):'');
+ if(C.cross)return '　 ⚠️ 此項不在本港・交通不估算';
+ if(C.min==null)return '　 ❓ 缺座標・交通未估算';
+ return '　 ⇣ '+(TXTMODEI[C.mode]||'🚝')+' '+(MODEW[C.mode]||C.mode)+' '+Math.round(C.min||0)+' 分'+(C.km!=null?('（'+C.km.toFixed(1)+' km）'):'');
 }
 function buildTripText(){
- var L=[];
- L.push('MSC榮耀號・沖繩5日｜岸上觀光定稿（文字版）');
- L.push('2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆');
- if(PLAN&&PLAN.updated){try{L.push('資料更新：'+new Date(PLAN.updated).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}));}catch(e){}}
- var WK='日一二三四五六';
- DAYS.forEach(function(d,di){
-  var wd=(function(){try{var p=d.k.split('-');return WK[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getDay()];}catch(e){return '';}})();
-  L.push('');L.push('━━━━━━━━━━━━━━━━━━━━');
-  L.push('■ '+d.t+'（'+wd+'）'+d.port+(d.port==='基隆'?(d.arr?'・返程日':'・登船日'):''));
-  L.push('━━━━━━━━━━━━━━━━━━━━');
-  if(!d.plan){
-   if(d.k==='2026-12-16'){L.push('18:00 啟航｜建議 14:00 前抵達基隆港務大樓報到（15:00 前完成手續）');L.push('上午可逛廟口／正濱彩色屋／基隆塔；行李先寄港務大樓或車站置物櫃');}
-   else{L.push('07:00 返抵基隆｜入境通關後解散');L.push('※ 回台禁帶：肉類製品、生鮮蔬果、活體動植物（詳見網頁版「回台禁帶提醒」）');}
-   return;
-  }
-  var off=dayOff(d),by=dayBoard(d);
-  if(d.arr)L.push('到港 '+d.arr+'｜下船 '+off+(by?('｜上船 '+by):'')+(d.dep?('｜離港 '+d.dep):''));
-  else L.push('集合 '+off+(by?('｜登船 '+by):'')+(d.dep?('｜離港 '+d.dep):''));
-  var pn=(PORT[d.port]||{}).n;if(pn)L.push((d.arr?'碼頭：':'集合點：')+pn);
-  var w=(function(){try{return wxDayInfo(d.port,d.k,di);}catch(e){return null;}})();
-  if(w){var ic=wxIcon(w.code),rk=portRisk(w);
-   var ln='天氣：'+ic[0]+' '+ic[1]+(w.max!=null?(' '+Math.round(w.min)+'–'+Math.round(w.max)+'°C'):'');
-   if(w.wave!=null)ln+='｜浪高 '+(''+w.wave).replace(/^$/,'—')+'m';
-   if(rk)ln+='｜'+RISKN[rk.lvl];
-   L.push(ln);}
-  var t=cache.totals[d.k];
-  if(t)L.push('⏱ 已排 '+fmtMin(t.used)+(t.cap!=null?('／可用 '+fmtMin(t.cap)+'（餘 '+fmtMin(Math.max(0,t.cap-t.used))+'）'):'（當日無固定時段上限）'));
-  var rows=TIMES[d.k]||[],n=0,prev=null,mx=null,lastEnd=null;
-  rows.forEach(function(x){
-   var o=x.o,nm=String(o.t).replace(/✅/g,'').trim();
-   if(o.gap){L.push('');L.push(x.skip?('⏭ '+nm+'（已跳過，不列入時間）'):('⏳ '+nm.replace(/^⏳\s*/,'')+'　'+hm2s(x.s)+'–'+hm2s(x.e)));return;}
-   if(x.skip||o.skip){L.push('');L.push('⏭ '+nm+'（已跳過，不列入路線）');return;}
-   L.push('');
-   if(prev==null){var IL=legLine(cache.legs[d.k+':in']);if(IL)L.push(IL);}
-   n++;
-   L.push(hm2s(x.s)+'–'+hm2s(x.e)+'  '+n+'. '+nm);
-   var meta=[];if(o.kind)meta.push(KINDN[o.kind]||o.kind);if(o.place)meta.push(placeName(o.place));
-   if(meta.length)L.push('  '+meta.join(' / '));
-   var nb=o.from||o.notBefore,nbmin=hm(nb),ss=hm2s(x.s),ee=hm2s(x.e);
-   if(nb&&(nb!==ss||(o.to&&o.to!==ee)))L.push('  🕙 開門／指定時段：'+nb+(o.to?('–'+o.to):' 起'));
-   if(nbmin!=null&&lastEnd!=null){
-    var legMin=(cache.legs[d.k+':'+prev]||{}).min||0;
-    if(nbmin>lastEnd+legMin+0.5)L.push('  ⏳ 等待 '+fmtMin(nbmin-lastEnd-legMin)+'（至 '+nb+' 開放入場）');
+  var L=[];
+  var WK='日一二三四五六';
+  DAYS.forEach(function(d,di){
+   if(d.k==='2026-12-16'){
+    L.push('🚢 '+(d.dep||'18:00')+' 啟航｜登船後自由活動');
+    return;
    }
-   if(o.dishes&&o.dishes.length)L.push('  🍴 '+o.dishes.map(function(z){return String(z);}).join('、'));
-   if(o.sub&&o.sub.length)L.push('  🧭 週邊：'+o.sub.map(function(s){return String(s.t).replace(/✅/g,'').trim()+(s.min?('（'+s.min+'分）'):'');}).join('、'));
-   var NL=legLine(cache.legs[d.k+':'+x.k]);if(NL)L.push(NL);
-   if(mx==null||x.e>mx)mx=x.e;
-   lastEnd=x.e;
-   prev=x.k;
+   if(d.k==='2026-12-20'){
+    L.push('');
+    L.push('🚢 '+(d.arr||'07:00')+' 返抵基隆｜入境通關後解散');
+    L.push('　 └ 🚫 回台禁帶：肉類製品、生鮮蔬果、活體動植物（詳見網頁版）');
+    return;
+   }
+   if(!PLAN||!PLAN.items[d.k]||!(TIMES[d.k]||[]).length)return;
+   L.push('');
+   L.push(SEP_EQ);
+   var wd=(function(){try{var p=d.k.split('-');return WK[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getDay()];}catch(e){return '';}})();
+   L.push('📅 '+d.t+' ('+wd+') '+d.port);
+   L.push(SEP_EQ);
+   var pn=(PORT[d.port]||{}).n;if(pn)L.push('【碼頭】'+pn);
+   var off=dayOff(d),by=dayBoard(d);
+   L.push('【港口】'+(d.arr?(d.arr+' 到港'):'')+' ／ '+(off?(off+' 下船'):''));
+   L.push('　　　　'+(by?(by+' 上船'):'')+' ／ '+(d.dep?(d.dep+' 離港'):''));
+   var w=(function(){try{return wxDayInfo(d.port,d.k,di);}catch(e){return null;}})();
+   if(w){
+    var ic=wxIcon(w.code),rk=portRisk(w);
+    var ln='【天氣】'+ic[1];
+    if(w.min!=null&&w.max!=null)ln+=' '+Math.round(w.min)+'-'+Math.round(w.max)+'°C';
+    if(rk&&TXTRISK[rk.lvl])ln+='（'+TXTRISK[rk.lvl]+'）';
+    L.push(ln);
+   }
+   var t=cache.totals[d.k];
+   if(t)L.push('【時間】已排 '+fmtTextMin(t.used)+(t.cap!=null?(' ／ 可用 '+fmtTextMin(t.cap)+'（餘 '+fmtTextMin(Math.max(0,t.cap-t.used))+'）'):'（當日無固定時段上限）'));
+   L.push(SEP_DASH);
+   var rows=TIMES[d.k]||[],n=0,prev=null,mx=null,lastEnd=null;
+   rows.forEach(function(x){
+    var o=x.o,nm=String(o.t).replace(/✅/g,'').trim();
+    if(o.gap){L.push('');L.push(x.skip?('　 ⏭ 跳過：'+nm+'（不列入時間）'):('　 ⏳ '+nm.replace(/^⏳\s*/,'')+'　'+hm2s(x.s)+'–'+hm2s(x.e)));return;}
+    if(x.skip||o.skip){L.push('');L.push('　 ⏭ 跳過：'+nm+'（不列入路線）');return;}
+    L.push('');
+    if(prev==null){var IL=legLine(cache.legs[d.k+':in']);if(IL){L.push(IL);L.push('');}}
+    n++;
+    L.push('【'+fwNum(n)+'】'+hm2s(x.s)+' - '+hm2s(x.e)+'｜'+nm);
+    var meta=[];if(o.kind)meta.push(KINDN[o.kind]||o.kind);if(o.place)meta.push(placeName(o.place));
+    if(meta.length)L.push('　 └ '+(TXTKINDI[o.kind]||'📍')+' '+meta.join('・'));
+    var nb=o.from||o.notBefore,nbmin=hm(nb),ss=hm2s(x.s),ee=hm2s(x.e);
+    if(nb&&(nb!==ss||(o.to&&o.to!==ee)))L.push('　 🕙 開門／指定時段：'+nb+(o.to?('–'+o.to):' 起'));
+    if(nbmin!=null&&lastEnd!=null){
+     var legMin=(cache.legs[d.k+':'+prev]||{}).min||0;
+     if(nbmin>lastEnd+legMin+0.5)L.push('　 ⏳ 等待 '+fmtTextMin(nbmin-lastEnd-legMin)+'（至 '+nb+' 開放入場）');
+    }
+    if(o.dishes&&o.dishes.length)L.push('　 └ 💡 招牌：'+o.dishes.map(function(z){return String(z);}).join('、'));
+    if(o.sub&&o.sub.length)L.push('　 └ 🧭 週邊：'+o.sub.map(function(s){return String(s.t).replace(/✅/g,'').trim()+(s.min?('（'+s.min+'分）'):'');}).join('、'));
+    var NL=legLine(cache.legs[d.k+':'+x.k]);if(NL){L.push('');L.push(NL);}
+    if(mx==null||x.e>mx)mx=x.e;
+    lastEnd=x.e;
+    prev=x.k;
+   });
+   var out=cache.legs[d.k+':out'];
+   if(n&&by){var OL=legLine(out);if(OL){L.push('');L.push(OL);L.push('');}else L.push('');}
+   var endT=null;
+   if(n){endT=(mx||hm(off)||0)+(out&&out.min!=null?out.min:0);}
+   else if(off!=null)endT=hm(off);
+   var bt=by?hm(by):null;
+   if(by)L.push('🚢 上船 '+by+(endT!=null?('｜預估返抵碼頭 '+hm2s(endT)+'（緩衝 '+fmtTextMin(Math.max(0,bt-endT))+(endT>bt?'・⚠️ 已超過':'')+'）'):''));
   });
-  var out=cache.legs[d.k+':out'];
-  if(n&&by){var OL=legLine(out);L.push('');if(OL)L.push(OL);}
-  var endT=null;
-  if(n){endT=(mx||hm(off)||0)+(out&&out.min!=null?out.min:0);}
-  else if(off!=null)endT=hm(off);
-  var bt=by?hm(by):null;
-  if(by)L.push('🚢 上船 '+by+(endT!=null?('｜預估返抵碼頭 '+hm2s(endT)+'（緩衝 '+fmtMin(Math.max(0,bt-endT))+(endT>bt?'・⚠️ 已超過':'')+'）'):''));
-  else if(d.dep){L.push('');L.push('🚢 啟航 '+d.dep+'・登船後自由活動');}
- });
- L.push('');
- L.push('━━━━━━━━━━━━━━━━━━━━');
- L.push('🎁 已勾選伴手禮（討論區勾選）');
- var gsel=CATALOG.filter(function(c){return c.kind==='souv'&&votesOf(c.id).length>0;});
- if(!gsel.length)L.push('（尚未勾選）');
- else{
-  var gstore={};gsel.forEach(function(c){var s=c.store||'其他店';(gstore[s]=gstore[s]||[]).push(c);});
-  Object.keys(gstore).forEach(function(s){
-   L.push('【'+s+'】');
-   gstore[s].forEach(function(c){L.push('- '+String(c.t).replace(/✅/g,'').trim()+(c.price?('（'+c.price+'）'):'')+'・'+votesOf(c.id).join('、'));});
-  });
- }
- L.push('');L.push('※ 停留時間與交通為估算，出發前請複查船方公告；是否靠港由船長與港務局決定。');
- return L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
+  L.push('');
+  L.push(SEP_EQ);
+  L.push('🎁 已勾選伴手禮（討論區勾選）');
+  var gsel=CATALOG.filter(function(c){return c.kind==='souv'&&votesOf(c.id).length>0;});
+  if(!gsel.length)L.push('（尚未勾選）');
+  else{
+   var gstore={};gsel.forEach(function(c){var s=c.store||'其他店';(gstore[s]=gstore[s]||[]).push(c);});
+   Object.keys(gstore).forEach(function(s){
+    L.push('【'+s+'】');
+    gstore[s].forEach(function(c){L.push('- '+String(c.t).replace(/✅/g,'').trim()+(c.price?('（'+c.price+'）'):'')+'・'+votesOf(c.id).join('、'));});
+   });
+  }
+  L.push('');L.push('※ 停留時間與交通為估算，出發前請複查船方公告；是否靠港由船長與港務局決定。');
+  return L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
 }
 function toggleText(force){
  if(!PLAN){toast('排程資料載入中…請稍候再按');return;}
