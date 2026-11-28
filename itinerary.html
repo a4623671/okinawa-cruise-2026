@@ -1645,8 +1645,8 @@ function renderTripText(){
   var body=ind?esc(s.slice(ind).replace(/^ +/,'')):esc(s);
   var cls='txtline',thumb='';
   var sm=s.match(/^【[^】]+】\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}｜(.+)$/);
-  if(TXT_COMPACT&&sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(src)+'" data-src="'+esc(src)+'" alt="">';tail=2;}}
-  else if(TXT_COMPACT){var sbm=s.match(/週邊(?:\s*\d+\/\d+)?：(.+?)（\d+分）/);if(sbm){var ssrc=smap[shortName(sbm[1].trim())];if(ssrc){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(ssrc)+'" data-src="'+esc(ssrc)+'" alt="">';tail=2;}}}
+  if(TXT_COMPACT&&sm){var src=map[shortName(sm[1].trim())];if(src){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(src)+'" data-src="'+esc(src)+'" crossorigin="anonymous" alt="">';tail=2;}}
+  else if(TXT_COMPACT){var sbm=s.match(/週邊(?:\s*\d+\/\d+)?：(.+?)（\d+分）/);if(sbm){var ssrc=smap[shortName(sbm[1].trim())];if(ssrc){cls+=' withthumb';thumb='<img class="txtthumb" src="'+esc(ssrc)+'" data-src="'+esc(ssrc)+'" crossorigin="anonymous" alt="">';tail=2;}}}
   if(!thumb&&tail>0){cls+=' thumbgap';tail--;}
   var pad=ind?ind+(tail>0?2:3):((cls.indexOf('withthumb')>=0||tail>0)?2:3);
   lines.push('<div class="'+cls+'" style="padding-left:'+pad+'em">'+(thumb?'<span class="txtbody">'+body+'</span>'+thumb:body)+'</div>');
@@ -1676,8 +1676,17 @@ async function textCanvas(withImgs){
  var pr=pre.getBoundingClientRect();if(!pr.width||!pr.height)return null;
  var thumbs=withImgs?[].slice.call(pre.querySelectorAll('.txtthumb')):[];
  if(withImgs){await Promise.all(thumbs.map(function(el){
-  if(el._canvasImg)return;
-  return loadTripImage(el.getAttribute('data-src')).then(function(im){if(im)el._canvasImg=im;});
+  if(el._canvasImg)return Promise.resolve();
+  if(el.complete&&el.naturalWidth>0){el._canvasImg=el;return Promise.resolve();}
+  return new Promise(function(res){
+   var done=false;
+   function finish(){if(done)return;done=true;res();}
+   function fallback(){loadTripImage(el.getAttribute('data-src')).then(function(im){if(im)el._canvasImg=im;finish();});}
+   if(el.complete&&!el.naturalWidth){fallback();return;}
+   el.addEventListener('load',function(){if(el.naturalWidth>0)el._canvasImg=el;finish();},{once:true});
+   el.addEventListener('error',fallback,{once:true});
+   setTimeout(function(){if(!el._canvasImg)fallback();else finish();},5000);
+  });
  }));}
  var scale=2,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
  cv.width=Math.ceil(pr.width*scale);cv.height=Math.ceil(pr.height*scale);
