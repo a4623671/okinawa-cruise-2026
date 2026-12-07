@@ -342,9 +342,9 @@ body.printing #printtips{font-size:11px;margin-bottom:6px}
 body.printing #printtips h2{font-size:15px;margin:2px 0 4px;color:#10293f}
 body.printing #printgifts{font-size:11px;margin-top:6px}
 body.printing #printgifts h2{font-size:15px;margin:0 0 4px;color:#10293f}
-body.printing #printgifts h3{font-size:12.5px;margin:8px 0 2px;color:#7a1f2b}
-body.printing #printgifts h4{font-size:11px;margin:4px 0 1px;color:#334155}
-body.printing #printgifts ul{margin:0 0 4px 16px;line-height:1.45;column-count:2;column-gap:6mm}
+body.printing #printgifts h3{font-size:12px;margin:5px 0 1px;color:#7a1f2b}
+body.printing #printgifts h4{font-size:10.5px;margin:3px 0 1px;color:#334155}
+body.printing #printgifts ul{margin:0 0 3px 14px;line-height:1.35;column-count:3;column-gap:5mm;font-size:10px}
 body.printing #printgifts li{break-inside:avoid}
 body.printing #printgifts .pgv{color:#0f7b4d;font-weight:700}
 body.printing #printtips .customs{margin:0 0 6px;padding:6px 10px;font-size:11px;break-inside:avoid}
@@ -1554,7 +1554,7 @@ async function prepPrint(){
 }
 /* 列印自動排頁：出發提醒在第 1 頁；每天不切開，太短的區塊併進前一頁，每頁再縮放填滿。
    A4 扣 10mm 邊界＝190×277mm（96dpi 約 718×1047px）。 */
-var PRINT_PAGE_PX=1035,PRINT_MAX_ZOOM=1.4,PRINT_MIN_MERGE_ZOOM=0.85;
+var PRINT_PAGE_PX=1035,PRINT_MAX_ZOOM=1.4,PRINT_MIN_MERGE_ZOOM=0.85,PRINT_TAIL_MERGE_ZOOM=0.7;
 function printSections(){
  var head=['hero','printmeta','printtips'].map(function(id){return id==='hero'?document.querySelector('.hero'):document.getElementById(id);}).filter(Boolean);
  var out=[head];
@@ -1569,7 +1569,9 @@ function fitPrintPages(){
  var pages=[];
  secs.forEach(function(sec){
   var last=pages[pages.length-1];
-  if(last&&printSpan(last.concat(sec))<=PRINT_PAGE_PX/PRINT_MIN_MERGE_ZOOM)pages[pages.length-1]=last.concat(sec);
+  // 附錄（伴手禮）單獨一頁會不到六成滿時，允許前一頁多縮一點把它併進去
+  var tail=sec[0].id==='printgifts'&&printSpan(sec)<PRINT_PAGE_PX*0.6;
+  if(last&&printSpan(last.concat(sec))<=PRINT_PAGE_PX/(tail?PRINT_TAIL_MERGE_ZOOM:PRINT_MIN_MERGE_ZOOM))pages[pages.length-1]=last.concat(sec);
   else pages.push(sec.slice());
  });
  pages.forEach(function(els,i){
