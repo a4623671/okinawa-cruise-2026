@@ -1,9 +1,16 @@
 const OkinawaRankView = ((onRender, catalogPhoto) => {
-  const { groups, sources, youtube, tags = {} } = OkinawaShoppingRanks;
-  const tagIcons = { ok: "✅", caution: "⚠️", no: "❌", other: "ℹ️", unknown: "❔", meat: "🍖" };
+  const { groups: allGroups, sources, youtube, tags = {} } = OkinawaShoppingRanks;
+  // hidden 的分類不顯示在排行，資料仍供「我的採買」辨認舊品項
+  const groups = allGroups.filter(entry => !entry.hidden);
+  const tagIcons = { ok: "✅", caution: "⚠️", no: "❌", other: "ℹ️", unknown: "❔", meat: "🍖", drink: "🥤", ice: "🍨", candy: "🍬", cake: "🍰", cookie: "🍪" };
   const groupMenu = document.getElementById("rank-groups");
   const sourceMenu = document.getElementById("rank-sources");
   const list = document.getElementById("rank-list");
+  const zoneMenu = document.getElementById("rank-zones");
+  const zoneNote = document.getElementById("rank-zone-note");
+  // 電器依電壓標籤分兩區；沒有標籤的一律歸到有疑慮
+  const zoneOf = ([title]) => ["ok", "other"].includes(tags[title]?.[0]) ? "direct" : "check";
+  let zone = "direct";
   let group = groups.find(entry => entry.id === new URLSearchParams(location.search).get("category")) || groups[0];
   let source = "video";
 
@@ -45,7 +52,19 @@ const OkinawaRankView = ((onRender, catalogPhoto) => {
     for (const button of groupMenu.children) button.setAttribute("aria-pressed", String(button.dataset.group === group.id));
     for (const button of sourceMenu.children) button.setAttribute("aria-pressed", String(button.dataset.source === source));
     document.getElementById("rank-focus").textContent = group.focus;
-    list.replaceChildren(...group[source].map(([title, key, detail, note]) => {
+    const split = group.id === "electronics";
+    let entries = group[source];
+    zoneMenu.hidden = !split;
+    zoneNote.hidden = !split || zone !== "check";
+    if (split) {
+      for (const button of zoneMenu.children) {
+        button.setAttribute("aria-pressed", String(button.dataset.zone === zone));
+        button.querySelector("span").textContent = "（" + entries.filter(entry => zoneOf(entry) === button.dataset.zone).length + "）";
+      }
+      entries = entries.filter(entry => zoneOf(entry) === zone);
+    }
+    list.setAttribute("aria-label", "推薦排行 " + entries.length + " 項");
+    list.replaceChildren(...entries.map(([title, key, detail, note]) => {
       const item = document.createElement("li");
       const name = document.createElement("h2");
       name.textContent = title;
@@ -135,6 +154,12 @@ const OkinawaRankView = ((onRender, catalogPhoto) => {
     const button = event.target.closest("[data-source]");
     if (!button) return;
     source = button.dataset.source;
+    render();
+  });
+  zoneMenu.addEventListener("click", event => {
+    const button = event.target.closest("[data-zone]");
+    if (!button) return;
+    zone = button.dataset.zone;
     render();
   });
   render();

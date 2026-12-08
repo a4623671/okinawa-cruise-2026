@@ -268,9 +268,15 @@ textarea { resize: vertical; }
 
 .ranks-page { max-width: 680px; padding-block: 18px 28px; }
 .ranks-page h1 { font-size: 1.55rem; margin-bottom: 12px; }
-.rank-groups { gap: 6px; margin-bottom: 10px; }
-.rank-groups button { flex: 1 0 auto; padding-inline: 10px; white-space: nowrap; }
-.rank-sources { margin-bottom: 8px; }
+.rank-panel { margin-bottom: 10px; padding: 8px 10px 10px; border: 1px solid #cadbd2; border-radius: 14px; background: var(--soft); }
+.rank-panel .rank-step { margin: 2px 0 6px; color: var(--teal); font-size: .8rem; font-weight: 800; }
+.rank-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.rank-groups button { min-width: 0; padding-inline: 2px; border-radius: 10px; white-space: nowrap; }
+.rank-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 4px; border: 1px solid #cadbd2; border-radius: 12px; background: var(--white); }
+.rank-sources button { border: 0; border-radius: 9px; }
+.rank-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 8px; }
+.rank-zones button { border-radius: 10px; padding-inline: 6px; line-height: 1.3; }
+.rank-zone-note { font-size: .82rem; margin-bottom: 8px; }
 .rank-list { padding: 0; list-style: none; counter-reset: shopping-rank; }
 .rank-list li { position: relative; counter-increment: shopping-rank; margin-bottom: 8px; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; padding: 10px 12px 5px 38px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); overflow-wrap: anywhere; }
 .rank-list li::before { content: counter(shopping-rank); position: absolute; top: 10px; left: 6px; display: grid; place-items: center; width: 24px; height: 27px; border-radius: 8px; background: var(--soft); color: var(--teal); font-weight: 800; }

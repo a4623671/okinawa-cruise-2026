@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>沖繩郵輪｜三港行程與討論</title>
-  <link rel="stylesheet" href="naha.css?v=20261208-rank9">
+  <link rel="stylesheet" href="naha.css?v=20261208-zone">
   <link id="board-style" rel="stylesheet" href="trip-board.css?v=20261117-ports-r12">
   <script src="trip-data.js" defer></script>
   <script src="trip-timing.js" defer></script>
@@ -13,14 +13,14 @@
   <script src="naha-content.js?v=20261116-ports-r5" defer></script>
   <script src="naha-shopping-names.js?v=20261116-ports-r4" defer></script>
   <script src="trip-catalog-locations.js?v=20261117-ports-r8" defer></script>
-  <script src="shopping-photos.js?v=20261208-rank9" defer></script>
-  <script src="shopping-ranks-data.js?v=20261208-rank9" defer></script>
-  <script src="naha-catalog.js?v=20261208-rank9" defer></script>
+  <script src="shopping-photos.js?v=20261208-zone" defer></script>
+  <script src="shopping-ranks-data.js?v=20261208-zone" defer></script>
+  <script src="naha-catalog.js?v=20261208-zone" defer></script>
   <script src="trip-board-ui.js?v=20261117-ports-r12" defer></script>
-  <script src="shopping-ranks.js?v=20261208-rank9" defer></script>
+  <script src="shopping-ranks.js?v=20261208-zone" defer></script>
   <script src="shopping-price-list.js?v=20261118-price-coverage" defer></script>
-  <script src="shopping-prices.js?v=20261208-rank9" defer></script>
-  <script src="naha.js?v=20261208-rank9" defer></script>
+  <script src="shopping-prices.js?v=20261208-zone" defer></script>
+  <script src="naha.js?v=20261208-zone" defer></script>
 </head>
 <body>
   <header class="top">
@@ -137,13 +137,21 @@
     <section id="ranks" class="pane ranks-page" aria-labelledby="ranks-heading" hidden>
       <h1 id="ranks-heading">採買推薦排行</h1>
       <p id="ranks-load-status" class="muted" role="status" hidden></p>
-      <button id="ranks-retry" class="button secondary" type="button" hidden>重新讀取</button>
-      <div class="filters rank-groups" id="rank-groups" role="group" aria-label="商品分類"></div>
-      <div class="filters rank-sources" id="rank-sources" role="group" aria-label="榜單來源">
-        <button type="button" data-source="video" aria-pressed="true">YouTuber 推薦</button>
-        <button type="button" data-source="taiwan" aria-pressed="false">網友推薦</button>
+      <div class="rank-panel">
+        <p class="rank-step">① 想買什麼</p>
+        <div class="filters rank-groups" id="rank-groups" role="group" aria-label="商品分類"></div>
+        <p class="rank-step">② 看誰的推薦</p>
+        <div class="filters rank-sources" id="rank-sources" role="group" aria-label="榜單來源">
+          <button type="button" data-source="video" aria-pressed="true">YouTuber 推薦</button>
+          <button type="button" data-source="taiwan" aria-pressed="false">網友推薦</button>
+        </div>
       </div>
       <p class="muted" id="rank-focus"></p>
+      <div class="filters rank-zones" id="rank-zones" role="group" aria-label="台灣電壓分區" hidden>
+        <button type="button" data-zone="direct" aria-pressed="true">✅ 可直接用<span></span></button>
+        <button type="button" data-zone="check" aria-pressed="false">⚠️ 需變壓器／有疑慮<span></span></button>
+      </div>
+      <p class="muted rank-zone-note" id="rank-zone-note" hidden>❌ 不建議帶回；⚠️ 要接降壓器，容量須大於電器瓦數；❔ 規格查不到，買前看盒上標示。</p>
       <ol id="rank-list" class="rank-list" aria-label="推薦排行前 30 名"></ol>
       <details class="ranks-method">
         <summary>榜單怎麼整理</summary>

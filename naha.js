@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewLinks = document.querySelectorAll(".views [data-view]");
   const params = new URLSearchParams(location.search);
   const market = params.get("area") === "shopping" || location.hash === "#shopping";
-  const groupNames = { all: "全部", ...NahaCatalog.categories, ...(market && { beauty: "藥妝", supplements: "保健品", cosmetics: "美妝", gift: "名產伴手禮", snacks: "超市零食", liquor: "酒類", conbini: "超商", smallGoods: "小物" }) };
+  const groupNames = { all: "全部", ...NahaCatalog.categories, ...(market && { beauty: "藥妝", supplements: "保健品", cosmetics: "美妝", gift: "伴手禮", liquor: "酒類", conbini: "超商", smallGoods: "小物" }) };
   document.body.classList.toggle("market", market);
   document.body.classList.toggle("shopping-embedded", market && params.get("embed") === "1");
   document.querySelector(".market-nav").hidden = !market;
@@ -392,7 +392,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       for (const item of NahaCatalog.coldProducts()) products.set(item.id, item);
       const ranked = NahaCatalog.withShoppingRanks(products);
-      portCatalog = ranked.items;
+      // 超市零食分類已併回伴手禮；比對完才改，已儲存的採買 ID 不變
+      portCatalog = ranked.items.map(item => item.group === "snacks" ? { ...item, group: "gift", category: "伴手禮" } : item);
       rankedIds = ranked.rankedIds;
       portCatalog.sort((a, b) => Number(Boolean(b.videos[0]?.taiwan)) - Number(Boolean(a.videos[0]?.taiwan)));
     } else {
@@ -426,7 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `<button type="button" data-catalog-filter="${e(group)}" aria-pressed="false">${e(groupNames[group])}</button>`
     ).join("");
     $("catalog-places").innerHTML = filters(NahaCatalog.placeGroups);
-    $("catalog-products").innerHTML = filters(market ? ["all", "beauty", "supplements", "cosmetics", "electronics", "gift", "snacks", "liquor", "conbini", "smallGoods"] : ["gift"]);
+    $("catalog-products").innerHTML = filters(market ? ["all", "beauty", "supplements", "cosmetics", "electronics", "gift", "liquor", "conbini", "smallGoods"] : ["gift"]);
     updatePortCatalog();
     refreshRanks?.();
     renderCatalog();
@@ -814,8 +815,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (market) {
       const status = $("ranks-load-status");
       status.hidden = catalogState === "ready";
-      status.textContent = catalogState === "error" ? "暫時無法讀取採買資料。" : "正在載入採買資料…";
-      $("ranks-retry").hidden = catalogState !== "error";
+      status.textContent = catalogState === "error" ? "暫時不能加入採買，稍後重新整理頁面。" : "正在載入採買資料…";
       for (const button of $("rank-list").querySelectorAll("[data-rank-title]")) {
         const id = rankedIds.get(button.dataset.rankTitle);
         button.disabled = catalogState !== "ready" || !id;
@@ -1312,7 +1312,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $(id).addEventListener("change", () => { catalogPage = 0; renderCatalog(); });
   }
   $("catalog-retry").addEventListener("click", () => void loadCatalog());
-  $("ranks-retry").addEventListener("click", () => void loadCatalog());
   for (const [id, offset] of [["catalog-prev", -1], ["catalog-next", 1]]) {
     $(id).addEventListener("click", () => {
       catalogPage += offset;
