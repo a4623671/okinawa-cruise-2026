@@ -117,7 +117,7 @@ const OkinawaShoppingPrices = (() => {
     const offers = [...entries.values()];
     const sellerCount = new Set(offers.filter(([, , kind]) => kind === "store" || kind === "online")
       .map(([store]) => retailerGroup(store))).size;
-    const drug = ["beauty", "cosmetics"].includes(item.group);
+    const drug = ["beauty", "supplements", "cosmetics"].includes(item.group);
     const stores = item.group === "electronics" ? electronicsStores :
       drug ? drugStores : [];
     const term = encodeURIComponent((original || item.title).split(/[|｜]/)[0].trim());

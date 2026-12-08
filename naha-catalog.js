@@ -322,13 +322,19 @@ const NahaCatalog = (() => {
         return;
       }
 
-      const id = "rank-" + group + "-" + encodeURIComponent(formerTitles.get(title) || title);
+      // 2026-12 拆出的分類沿用原分類前綴（保健品←藥妝；超市零食、酒類←伴手禮），已加入採買的品項 ID 不變。
+      const idGroup = { supplements: "beauty", snacks: "gift", liquor: "gift" }[group] || group;
+      const id = "rank-" + idGroup + "-" + encodeURIComponent(formerTitles.get(title) || title);
       const type = group === "smallGoods" && title.startsWith("3COINS") ? "生活小物" :
         group === "cosmetics" ? (/面膜/.test(title) ? "面膜" : "彩妝保養") :
         group === "electronics" ? kindRules.electronics.find(([, pattern]) => pattern.test(title))?.[0] || "其他電器" :
         group === "beauty" ? beautyType({ title, group }, title) :
+        group === "supplements" ? "保健品" :
+        group === "liquor" ? "酒類" :
+        group === "conbini" ? "超商" :
+        group === "snacks" ? kindRules.gift.find(([, pattern]) => pattern.test(title))?.[0] || "超市零食" :
         group === "gift" ? catalogType({ title, group }, title) : "沖繩紀念品";
-      const category = { gift: "伴手禮", electronics: "電器", cosmetics: "美妝", beauty: "藥妝", smallGoods: "小物" }[group];
+      const category = { gift: "伴手禮", electronics: "電器", cosmetics: "美妝", beauty: "藥妝", supplements: "保健品", snacks: "超市零食", liquor: "酒類", conbini: "超商", smallGoods: "小物" }[group];
       products.set(id, { id, title, group, category, catalogType: type, shopping: true, shoppingNote: note, rankSource: source, image: photo?.url || "", photo,
         store: title.startsWith("3COINS") ? "3COINS" : "",
         videos: video ? [video] : [], search: searchable([title, category, type, video?.author].join(" ")) });

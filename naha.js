@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const viewLinks = document.querySelectorAll(".views [data-view]");
   const params = new URLSearchParams(location.search);
   const market = params.get("area") === "shopping" || location.hash === "#shopping";
-  const groupNames = { all: "全部", ...NahaCatalog.categories, ...(market && { beauty: "藥妝", cosmetics: "美妝", gift: "伴手禮", smallGoods: "小物" }) };
+  const groupNames = { all: "全部", ...NahaCatalog.categories, ...(market && { beauty: "藥妝", supplements: "保健品", cosmetics: "美妝", gift: "名產伴手禮", snacks: "超市零食", liquor: "酒類", conbini: "超商", smallGoods: "小物" }) };
   document.body.classList.toggle("market", market);
   document.body.classList.toggle("shopping-embedded", market && params.get("embed") === "1");
   document.querySelector(".market-nav").hidden = !market;
@@ -383,7 +383,11 @@ document.addEventListener("DOMContentLoaded", () => {
           const cosmetics = ["防曬", "面膜", "清潔保養", "彩妝"].includes(item.catalogType);
           const smallGoods = item.group === "gift" && (["3COINS", "紀念品"].includes(item.category) ||
             ["生活小物", "旅行・收納", "紀念品・工藝"].includes(item.catalogType));
-          products.set(item.id, { ...item, group: cosmetics ? "cosmetics" : smallGoods ? "smallGoods" : item.group });
+          const supplements = item.group === "beauty" && item.catalogType === "保健品";
+          const liquor = item.group === "gift" && item.catalogType === "酒類";
+          const snacks = item.group === "gift" && ["鹹味零食", "調味・食材"].includes(item.catalogType);
+          products.set(item.id, { ...item, group: cosmetics ? "cosmetics" : supplements ? "supplements" : smallGoods ? "smallGoods" :
+            liquor ? "liquor" : snacks ? "snacks" : item.group });
         }
       }
       for (const item of NahaCatalog.coldProducts()) products.set(item.id, item);
@@ -422,7 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `<button type="button" data-catalog-filter="${e(group)}" aria-pressed="false">${e(groupNames[group])}</button>`
     ).join("");
     $("catalog-places").innerHTML = filters(NahaCatalog.placeGroups);
-    $("catalog-products").innerHTML = filters(market ? ["all", "beauty", "cosmetics", "electronics", "gift", "smallGoods"] : ["gift"]);
+    $("catalog-products").innerHTML = filters(market ? ["all", "beauty", "supplements", "cosmetics", "electronics", "gift", "snacks", "liquor", "conbini", "smallGoods"] : ["gift"]);
     updatePortCatalog();
     refreshRanks?.();
     renderCatalog();

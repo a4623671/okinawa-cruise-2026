@@ -1,5 +1,6 @@
 const OkinawaRankView = ((onRender, catalogPhoto) => {
-  const { groups, sources, youtube } = OkinawaShoppingRanks;
+  const { groups, sources, youtube, tags = {} } = OkinawaShoppingRanks;
+  const tagIcons = { ok: "✅", caution: "⚠️", no: "❌", other: "ℹ️", unknown: "❔", meat: "🍖" };
   const groupMenu = document.getElementById("rank-groups");
   const sourceMenu = document.getElementById("rank-sources");
   const list = document.getElementById("rank-list");
@@ -109,7 +110,15 @@ const OkinawaRankView = ((onRender, catalogPhoto) => {
       save.disabled = true;
       save.textContent = "＋ 加入採買";
       const info = document.createElement("div");
-      info.append(name, description, link, save);
+      info.append(name);
+      const tag = tags[title];
+      if (tag) {
+        const badge = document.createElement("p");
+        badge.className = "rank-tag rank-tag-" + tag[0];
+        badge.textContent = tagIcons[tag[0]] + " " + tag[1];
+        info.append(badge);
+      }
+      info.append(description, link, save);
       item.append(media, info);
       return item;
     }));

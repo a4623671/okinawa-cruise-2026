@@ -12,7 +12,7 @@ const { groups, photos } = vm.runInNewContext(
 );
 
 test("沖繩採買排行榜每一筆都有本機商品照片", () => {
-  assert.equal(groups.length, 5);
+  assert.equal(groups.length, 9);
   const failures = [];
   const checked = new Map();
   for (const group of groups) {

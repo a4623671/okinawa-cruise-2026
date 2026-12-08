@@ -268,8 +268,8 @@ textarea { resize: vertical; }
 
 .ranks-page { max-width: 680px; padding-block: 18px 28px; }
 .ranks-page h1 { font-size: 1.55rem; margin-bottom: 12px; }
-.rank-groups { display: grid; grid-template-columns: 1.8fr repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
-.rank-groups button { padding-inline: 2px; white-space: nowrap; }
+.rank-groups { gap: 6px; margin-bottom: 10px; }
+.rank-groups button { flex: 1 0 auto; padding-inline: 10px; white-space: nowrap; }
 .rank-sources { margin-bottom: 8px; }
 .rank-list { padding: 0; list-style: none; counter-reset: shopping-rank; }
 .rank-list li { position: relative; counter-increment: shopping-rank; margin-bottom: 8px; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; padding: 10px 12px 5px 38px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); overflow-wrap: anywhere; }
@@ -296,6 +296,9 @@ textarea { resize: vertical; }
 
 
 #ranks { margin-inline: auto; }
+.rank-list .rank-tag { margin-block: 2px 3px; padding: 2px 6px; border-radius: 6px; font-size: .8rem; font-weight: 650; color: #31443d; background: #eef4f1; width: fit-content; }
+.rank-list .rank-tag-no, .rank-list .rank-tag-meat { color: #8a2a1d; background: #fbebe7; }
+.rank-list .rank-tag-caution, .rank-list .rank-tag-unknown { color: #7a5200; background: #fdf3dc; }
 .rank-save { display: block; width: 100%; margin-block: 3px 5px; }
 
 .trip-navigation { position: sticky; top: 0; z-index: 2; padding-top: 2px; background: var(--paper); }
