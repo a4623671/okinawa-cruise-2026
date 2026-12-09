@@ -1161,6 +1161,8 @@ function dayHTML(d,di){
    else if(mc&&mc.img)addPic(mc.img);
    if(x.o.img)addPic(x.o.img);
   }
+  if(!pics.length){var FP='https://commons.wikimedia.org/wiki/Special:FilePath/',SP=[[/基隆車站/,'North Entrance, TRA Keelung Station 20150705.jpg'],[/港務大樓|報到/,'Keelung Harbour Building, Feb 2025.jpg'],[/榮耀號|登船/,'MSC Bellissima docked.jpg']];
+   SP.forEach(function(a){if(a[0].test(x.o.t||''))addPic(FP+encodeURIComponent(a[1])+'?width=960');});}
   var hasSub=!!(x.o.sub&&x.o.sub.length);
   var body=''
    +'<div class="stopright">'+(c?('<button class="pinbtn" title="在地圖看" onclick="event.stopPropagation();switchDay('+di+');openMap()">📌</button>'):'')+'<span class="wxchip" data-di="'+di+'" data-k="'+k+'"></span></div>'
