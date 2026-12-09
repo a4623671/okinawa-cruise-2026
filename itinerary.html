@@ -375,6 +375,21 @@ body.printing #printtips .customs ul{column-count:1}
 .dbgst.on{border-color:#e05307;background:#fff3ea}.dbgst.on b{background:#e05307}
 .dbgp input[type=range]{width:100%;accent-color:#e05307}
 .dbgrow{display:flex;gap:6px;margin-top:8px}.dbgrow button{flex:1;border:1px solid #d5dde8;background:#f4f7fb;border-radius:10px;padding:7px 0;font-weight:700;font-size:13px}#dbgReal.on{background:#14294a;color:#fff}
+.trip-actions{display:flex;align-items:center;gap:6px}
+.trip-actions .ta-main{background:#14294a;color:#fff;border-color:#14294a;font-weight:700}
+.trip-actions .ta-ic{width:36px;padding:6px 0;text-align:center}
+.ta-sep{flex:none;width:1px;height:22px;background:#d8e0ea;margin:0 2px}
+.dlmenu{position:fixed;z-index:60;width:220px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,34,58,.25);padding:6px;display:flex;flex-direction:column}
+.dlmenu[hidden]{display:none}
+.dlmenu button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.dlmenu button:hover{background:#f2f5f9}.dlmenu small{display:block;font-weight:400;font-size:12px;color:#6b7a8c;margin-top:1px}
+#tour{position:fixed;inset:0;z-index:100}
+#tour[hidden]{display:none}
+.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,20,35,.62);outline:3px solid #ffb547;transition:all .25s ease;pointer-events:none}
+.tcard{position:fixed;background:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 12px 34px rgba(0,0,0,.3);transition:top .25s,left .25s}
+.tstep{font-size:12px;color:#e05307;font-weight:800}.tcard h4{margin:2px 0 4px;font-size:17px}.tcard p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#33475b}
+.tbtns{display:flex;align-items:center;gap:6px}.tbtns span{flex:1}.tbtns button{border:1px solid #d5dde8;background:#f4f7fb;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+.tbtns .tnext{background:#14294a;color:#fff;border-color:#14294a}.tbtns .tskip{border:0;background:none;color:#6b7a8c}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -387,20 +402,24 @@ body.printing #printtips .customs ul{column-count:1}
 <h1>喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
 </div>
 <div class="trip-actions" aria-label="行程工具">
+<button onclick="locateNow()" class="ta-main">⏱ 目前行程</button>
 <button onclick="toggleText()" id="btnTxt">📄 文字版</button>
-<button onclick="locateNow()">⏱ 目前行程</button>
-<a href="plan.html">排程</a>
-<button onclick="cycleFs()">A</button>
-<button onclick="toggleDark()">🌙</button>
-<button onclick="printPDF()" title="列印或儲存為 PDF">📄 PDF</button>
-<button onclick="location.href='admin.html'">« 管理</button>
+<button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false">⬇ 下載</button>
+<span class="ta-sep" aria-hidden="true"></span>
+<button onclick="startTour()" class="ta-ic" title="使用說明" aria-label="使用說明">❓</button>
+<button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小">A</button>
+<button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式">🌙</button>
+</div>
+<div id="dlMenu" class="dlmenu" role="menu" hidden>
+<button role="menuitem" onclick="hideDl();document.getElementById('offline-dl').click()">📱 離線行程檔<small>沒網路也能開</small></button>
+<button role="menuitem" onclick="hideDl();printPDF()">🖨 PDF<small>列印或另存 PDF，每天一頁</small></button>
 </div>
 </div>
 <div class="hero">
 <div class="meta" id="herometa">2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆</div>
 <div class="nowline" id="nowline">⌛ 讀取排程板…</div>
 <div class="meline" id="meline"></div>
-<div class="meta"><a id="offline-dl" style="color:inherit" href="offline.html" download="沖繩離線行程.html" onclick="return downloadOffline()">下載離線行程檔</a></div>
+<a id="offline-dl" hidden href="offline.html" download="沖繩離線行程.html" onclick="return downloadOffline()"></a>
 </div>
 <div id="printmeta" class="printonly"></div>
 <div id="printtips" class="printonly"></div>
@@ -483,7 +502,7 @@ body.printing #printtips .customs ul{column-count:1}
  <div class="edrow"><button onclick="closeMinEdit()">取消</button><button class="save" onclick="saveMinEdit()">儲存</button></div>
 </div></div></div>
 <div id="nowtoast"></div>
-<div class="ver" id="ver"></div>
+<div class="ver" id="ver"></div><div class="ver"><a href="admin.html" style="color:inherit">管理</a></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ================= 常數 ================= */
@@ -2038,6 +2057,40 @@ function downloadWithImages(){
  d.addEventListener('click',function(e){if(e.target===d)closeAsk();});
 })();
 /* ================= 顯示設定 ================= */
+function toggleDl(ev){ev.stopPropagation();var m=document.getElementById('dlMenu'),b=document.getElementById('btnDl');if(!m.hidden){hideDl();return;}var r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-228))+'px';m.hidden=false;b.setAttribute('aria-expanded','true');}
+function hideDl(){var m=document.getElementById('dlMenu');if(m)m.hidden=true;var b=document.getElementById('btnDl');if(b)b.setAttribute('aria-expanded','false');}
+document.addEventListener('click',function(e){if(!e.target.closest('#dlMenu'))hideDl();});
+var TOUR=[
+ ['.trip-actions .ta-main','⏱ 目前行程','行程當天按這裡，自動跳到現在正在進行或下一站的卡片。'],
+ ['#btnTxt','📄 文字版','整趟行程變成純文字，方便複製貼到 LINE。'],
+ ['#btnDl','⬇ 下載','離線行程檔（沒網路也能開）或 PDF。出發前先存一份到手機。'],
+ ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
+ ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車、公車或單軌，時間會跟著重算。'],
+ ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按「調整」可改停留時間，大家同步看到；按「導航」開 Google 地圖。'],
+ ['#fabPress','時間壓力','左條＝回船扣打剩多少，右條＝離最後登船還有多久；數字是扣打剩幾分。點開看詳情。'],
+ ['#fabDbg','🐞 模擬時間','測試用：選某天某站、拖時間，看延誤後行程怎麼順延。'],
+ ['#btnGift','🎁 我的採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
+ ['#fabMe','📍 我的位置','在地圖上顯示你現在在哪。'],
+ ['#fabMap','🗺 當日地圖','當天所有站點與路線畫在地圖上。']
+];
+var TI=0,TSTEPS=[];
+function tourVis(sel){var el=document.querySelector(sel);if(!el||el.hidden)return null;var r=el.getBoundingClientRect();return (r.width||r.height)?el:null;}
+function startTour(){TSTEPS=TOUR.filter(function(t){return tourVis(t[0]);});if(!TSTEPS.length)return;TI=0;
+ var o=document.getElementById('tour');if(!o){o=document.createElement('div');o.id='tour';o.innerHTML='<div class="tspot"></div><div class="tcard" role="dialog" aria-live="polite"><div class="tstep"></div><h4></h4><p></p><div class="tbtns"><button class="tskip" onclick="endTour()">略過</button><span></span><button class="tprev" onclick="tourGo(-1)">上一步</button><button class="tnext" onclick="tourGo(1)">下一步</button></div></div>';o.addEventListener('click',function(e){if(e.target===o)tourGo(1);});document.body.appendChild(o);}
+ o.hidden=false;document.body.classList.add('touring');tourShow();}
+function tourGo(n){TI+=n;if(TI>=TSTEPS.length){endTour();return;}if(TI<0)TI=0;tourShow();}
+function endTour(){var o=document.getElementById('tour');if(o)o.hidden=true;document.body.classList.remove('touring');try{localStorage.setItem('itinTourSeen','1');}catch(e){}}
+function tourShow(){var t=TSTEPS[TI],el=document.querySelector(t[0]),o=document.getElementById('tour');
+ var fixed=getComputedStyle(el).position==='fixed'||el.closest('.fab,.topbar');
+ if(!fixed){if(el.getBoundingClientRect().height>innerHeight*.4){el.scrollIntoView({block:'start'});scrollBy(0,-130);}else el.scrollIntoView({block:'center'});}
+ setTimeout(function(){var r=el.getBoundingClientRect(),pad=6,sp=o.querySelector('.tspot'),c=o.querySelector('.tcard');
+  sp.style.cssText='top:'+(r.top-pad)+'px;left:'+(r.left-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+Math.min(r.height+pad*2,innerHeight*.6)+'px';
+  o.querySelector('.tstep').textContent=(TI+1)+' / '+TSTEPS.length;o.querySelector('h4').textContent=t[1];o.querySelector('p').textContent=t[2];
+  o.querySelector('.tprev').style.visibility=TI?'visible':'hidden';o.querySelector('.tnext').textContent=TI===TSTEPS.length-1?'完成':'下一步';
+  var cw=Math.min(320,innerWidth-24);c.style.width=cw+'px';var below=r.top+Math.min(r.height,innerHeight*.6)/1+pad+12;
+  var ch=c.offsetHeight||150;var top=(below+ch<innerHeight-8)?below:Math.max(8,r.top-pad-12-ch);
+  var left=Math.max(12,Math.min(r.left+r.width/2-cw/2,innerWidth-cw-12));if(el.closest('.fab'))left=Math.max(12,r.left-cw-14),top=Math.max(8,Math.min(r.top-20,innerHeight-ch-8));
+  c.style.top=top+'px';c.style.left=left+'px';},fixed?0:350);}
 function cycleFs(){FSI=(FSI+1)%FS.length;document.body.style.zoom=FS[FSI];try{localStorage.setItem('ok_it_fs',FSI);}catch(e){}}
 function toggleDark(){document.body.classList.toggle('dark');try{localStorage.setItem('ok_it_dark',document.body.classList.contains('dark')?'1':'0');}catch(e){}}
 try{
