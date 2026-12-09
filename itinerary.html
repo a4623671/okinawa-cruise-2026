@@ -185,7 +185,7 @@ button.map-route-main{flex:1;min-height:44px;padding:0;border:0;background:trans
 .shopping-dialog::backdrop{background:rgba(0,0,0,.45)}
 .shopping-dialog .movhead form{margin-left:auto}
 .shopping-frame{flex:1;width:100%;min-height:0;border:0}
-#nowtoast{position:fixed;left:12px;right:12px;bottom:80px;z-index:60;display:none;background:#10293f;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+#nowtoast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);top:calc(env(safe-area-inset-top) + 10px);z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.28);display:none;background:#10293f;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
 .ver{text-align:center;font-size:11.5px;color:#98a4b3;padding:8px 0 20px}
 body.dark{background:#0f1720;color:#dbe4ec}
 body.dark .topbar,body.dark .days{background:#16212c;border-color:#24313f}
@@ -397,6 +397,17 @@ body.printing #printtips .customs ul{column-count:1}
 .tips .customs{margin:0;padding:6px 12px;border-radius:18px;flex:0 0 auto}
 .tips .customs[open]{flex-basis:100%;border-radius:12px;padding:8px 12px}
 .tips .customs summary{font-size:13px}
+#guide{position:fixed;inset:0;z-index:100;background:rgba(10,20,35,.55)}
+#guide[hidden]{display:none}
+.gring{position:fixed;border:2px solid #ffb547;border-radius:12px;pointer-events:none}
+.gmark{position:fixed;z-index:2;width:22px;height:22px;border-radius:50%;background:#e05307;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.gsheet{position:fixed;z-index:3;left:8px;right:72px;bottom:8px;max-width:480px;max-height:50vh;overflow:auto;background:#fff;border-radius:18px;padding:10px 14px 12px;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+.ghead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;background:#fff;padding:4px 0 6px}.ghead b{font-size:16px}
+.ghead button{border:0;background:#14294a;color:#fff;border-radius:10px;padding:6px 14px;font-weight:700}
+.gsheet ol{list-style:none;margin:0;padding:0}.gsheet li{display:flex;gap:10px;padding:7px 0;border-top:1px solid #eef1f5}
+.gsheet li>b{flex:none;width:22px;height:22px;border-radius:50%;background:#e05307;color:#fff;font-size:12px;display:grid;place-items:center;margin-top:2px}
+.gsheet h5{margin:0;font-size:14px}.gsheet p{margin:1px 0 0;font-size:13px;line-height:1.5;color:#45576b}
+#fabPress[hidden]{display:none!important}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -413,9 +424,13 @@ body.printing #printtips .customs ul{column-count:1}
 <button onclick="toggleText()" id="btnTxt">📄 文字版</button>
 <button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false">⬇ 下載</button>
 <span class="ta-sep" aria-hidden="true"></span>
-<button onclick="startTour()" class="ta-ic" title="使用說明" aria-label="使用說明">❓</button>
+<button onclick="toggleHelp(event)" id="btnHelp" class="ta-ic" title="使用說明" aria-label="使用說明">❓</button>
 <button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小">A</button>
 <button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式">🌙</button>
+</div>
+<div id="helpMenu" class="dlmenu" role="menu" hidden>
+<button role="menuitem" onclick="hideDl();startTour()">👣 一步步導覽<small>逐一框出每個功能，按下一步</small></button>
+<button role="menuitem" onclick="hideDl();startGuide()">📋 一頁看完<small>所有功能編號標在畫面上，一次看懂</small></button>
 </div>
 <div id="dlMenu" class="dlmenu" role="menu" hidden>
 <button role="menuitem" onclick="hideDl();document.getElementById('offline-dl').click()">📱 離線行程檔<small>沒網路也能開</small></button>
@@ -573,7 +588,7 @@ function fmtMin(m){m=Math.round(m||0);if(m<=0)return '0分';return (m>=60?Math.f
 function hm(s){var p=String(s||'').split(':');return p.length===2?((+p[0])*60+(+p[1])):null;}
 function hm2s(m){m=Math.round(m||0);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 var hav=TripTiming.hav;
-function toast(t){var el=document.getElementById('nowtoast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none';},4200);}
+function toast(t){var el=document.getElementById('nowtoast');el.onclick=function(){el.style.display='none';};el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none';},4200);}
 /* ================= 模擬時間・實際到達・時間壓力 ================= */
 var NOWOVR=null;try{NOWOVR=+localStorage.getItem('itinDebugNow')||null;}catch(e){}
 function NOW(){return NOWOVR||Date.now();}
@@ -2067,8 +2082,20 @@ function downloadWithImages(){
 })();
 /* ================= 顯示設定 ================= */
 function toggleDl(ev){ev.stopPropagation();var m=document.getElementById('dlMenu'),b=document.getElementById('btnDl');if(!m.hidden){hideDl();return;}var r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-228))+'px';m.hidden=false;b.setAttribute('aria-expanded','true');}
-function hideDl(){var m=document.getElementById('dlMenu');if(m)m.hidden=true;var b=document.getElementById('btnDl');if(b)b.setAttribute('aria-expanded','false');}
-document.addEventListener('click',function(e){if(!e.target.closest('#dlMenu'))hideDl();});
+function toggleHelp(ev){ev.stopPropagation();var m=document.getElementById('helpMenu'),b=document.getElementById('btnHelp');if(!m.hidden){hideDl();return;}hideDl();var r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-228))+'px';m.hidden=false;}
+function startGuide(){
+ scrollTo(0,0);
+ var g=document.getElementById('guide');if(!g){g=document.createElement('div');g.id='guide';document.body.appendChild(g);}
+ var steps=TOUR.filter(function(t){return tourVis(t[0]);}),marks='',list='';
+ steps.forEach(function(t,i){var el=document.querySelector(t[0]),r=el.getBoundingClientRect(),fab0=!!el.closest('.fab'),inView=fab0?true:(r.bottom>0&&r.top<innerHeight*.46);
+  if(inView){var fab=!!el.closest('.fab');marks+='<span class="gmark" style="top:'+Math.max(4,r.top-8)+'px;left:'+Math.max(4,r.left-8)+'px">'+(i+1)+'</span><span class="gring" style="top:'+(r.top-3)+'px;left:'+(r.left-3)+'px;width:'+(r.width+6)+'px;height:'+Math.min(r.height+6,innerHeight*.5)+'px"></span>';}
+  list+='<li><b>'+(i+1)+'</b><div><h5>'+t[1]+'</h5><p>'+t[2]+'</p></div></li>';});
+ g.innerHTML=marks+'<div class="gsheet"><div class="ghead"><b>📋 功能一覽</b><button onclick="endGuide()">知道了</button></div><ol>'+list+'</ol></div>';
+ g.hidden=false;g.onclick=function(e){if(e.target===g)endGuide();};
+}
+function endGuide(){var g=document.getElementById('guide');if(g)g.hidden=true;}
+function hideDl(){var hm=document.getElementById('helpMenu');if(hm)hm.hidden=true;var m=document.getElementById('dlMenu');if(m)m.hidden=true;var b=document.getElementById('btnDl');if(b)b.setAttribute('aria-expanded','false');}
+document.addEventListener('click',function(e){if(!e.target.closest('#dlMenu,#helpMenu'))hideDl();});
 var TOUR=[
  ['.trip-actions .ta-main','⏱ 目前行程','行程當天按這裡，自動跳到現在正在進行或下一站的卡片。'],
  ['#btnTxt','📄 文字版','整趟行程變成純文字，方便複製貼到 LINE。'],
