@@ -516,6 +516,10 @@ function dayBoard(d){var it=PLAN&&PLAN.items[d.k];return (it&&it.board)||d.by;}
 function dayPlaceOf(d){var p=d&&d.port;return p==='那霸'?'naha':p==='宮古島'?'miyako':p==='石垣島'?'ishigaki':null;}
 function coordOf(o){if(!o)return null;if(o.lat!=null&&o.lng!=null)return [o.lat,o.lng];return null;}
 function samePort(o,d){var dp=dayPlaceOf(d);return !o.place||!dp||o.place===dp;}
+var LOCAL_MIN_KEY='itinLocalMin';
+function localMinKey(dk,s,i,si,t){return dk+'|'+s+'|'+i+'|'+(si==null?'':si)+'|'+t;}
+function localMins(){try{return JSON.parse(localStorage.getItem(LOCAL_MIN_KEY)||'{}');}catch(e){return {};}}
+function applyLocalMins(){var m=localMins();DAYS.forEach(function(d){if(!PLAN.items[d.k])return;flatOf(d).forEach(function(x){var t=x.o.t;var v=m[localMinKey(d.k,x.s,x.i,null,t)];if(v!=null){x.o.min=v;if(x.o.from&&x.o.to&&hm(x.o.from)!=null)x.o.to=hm2s(hm(x.o.from)+v);}(x.o.sub||[]).forEach(function(c,si){var w=m[localMinKey(d.k,x.s,x.i,si,c.t)];if(w!=null)c.min=w;});});});}
 function canEdit(){return typeof TripData!=='undefined'&&TripData.canWrite();}
 function votesOf(id){return (VOTES&&VOTES[id])||[];}
 function roster(){return (PLAN&&PLAN.roster)||[];}
@@ -816,7 +820,7 @@ function legbarHTML(C,toName){
 }
 function kvHTML(o,mc,late,di,k){
  var rows=[];
- rows.push(['⏱ 停留時間','<span style="display:inline-flex;align-items:center;gap:6px">'+fmtMin(o.min||0)+(canEdit()?'<button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+')">✏️ 調整</button>':'')+'</span>']);
+ rows.push(['⏱ 停留時間','<span style="display:inline-flex;align-items:center;gap:6px">'+fmtMin(o.min||0)+'<button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+')">✏️ 調整</button>'+'</span>']);
  if(o.from)rows.push(['🕙 預定時段',esc(o.from+(o.to?('–'+o.to):' 起'))]);
  if(o.kind)rows.push(['🎯 類型',esc(KINDN[o.kind]||o.kind)]);
  if(o.dishes&&o.dishes.length)rows.push(['🍴 推薦菜色',o.dishes.map(esc).join('<br>')]);
@@ -1364,7 +1368,7 @@ function buildSubBody(di,k){
     }).join('');
     h+='<div class="sleg">'+(canEdit()?'<span class="smodes">'+sbtns+'</span>':'<span>'+(MODEI[cur]||'')+' '+esc(MODEW[cur]||cur)+' <b>'+fmtMin(C.min)+'</b></span>')+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</div>';
    }
-   h+='<div class="sitem"><div class="srow'+(s.note?' note':'')+'"><span class="snm">'+(s.note?'📝 ':((locNo(i)||'·')+'. '))+esc(s.t)+'</span><span class="sdur">'+(s.note?'註解':('+'+fmtMin(t)+'・停留 '+fmtMin(s.min||0)+(canEdit()?' <button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+','+i+')">✏️</button>':'')))+'</span></div>';
+   h+='<div class="sitem"><div class="srow'+(s.note?' note':'')+'"><span class="snm">'+(s.note?'📝 ':((locNo(i)||'·')+'. '))+esc(s.t)+'</span><span class="sdur">'+(s.note?'註解':('+'+fmtMin(t)+'・停留 '+fmtMin(s.min||0)+' <button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+','+i+')">✏️</button>'))+'</span></div>';
    var spics=[],smc=matchCard(s);
    function addSPic(u){if(u&&spics.indexOf(u)<0&&spics.length<3)spics.push(u);}
    if(s.imgs&&s.imgs.length)s.imgs.forEach(addSPic);
@@ -1477,7 +1481,7 @@ function syncChips(){
 }
 function saveMinEdit(){
  if(!EDIT)return;
- if(!PLAN_SHA){toast('目前為唯讀資料，請連網重新載入排程後再編輯');return;}
+ if(canEdit()&&!PLAN_SHA){toast('目前為唯讀資料，請連網重新載入排程後再編輯');return;}
  var v=parseInt(document.getElementById('edmin').value,10);
  if(isNaN(v)||v<0){toast('請輸入 0 以上的分鐘數');return;}
  v=Math.min(600,v);
@@ -1492,6 +1496,7 @@ function saveMinEdit(){
   if(el){el.scrollIntoView({block:'center',behavior:'smooth'});}
   if(si!=null&&el)setTimeout(function(){el.click();},250);
  });
+ if(!canEdit()){var m=localMins();m[localMinKey(DAYS[di].k,x.s,x.i,si,si==null?x.o.t:x.o.sub[si].t)]=v;try{localStorage.setItem(LOCAL_MIN_KEY,JSON.stringify(m));toast('✅ 已改為 '+fmtMin(v)+'（存在這支手機）');}catch(e){toast('無法儲存在這支手機');}return;}
  savePlan('plan: dwell '+(si!=null?'sub ':'')+v+'min (from 定稿)').then(function(){toast('✅ 已儲存 '+fmtMin(v));}).catch(function(e){toast('儲存失敗：'+(e.message||e));});
 }
 /* ================= 離線／PDF ================= */
@@ -1948,7 +1953,7 @@ if(DAYS.some(function(d){return d.k===itineraryRequestedDay;}))curDay=itineraryR
 
 /* ================= 啟動 ================= */
 loadPlan().then(function(p){
- PLAN=p;ensure(PLAN);
+ PLAN=p;ensure(PLAN);applyLocalMins();
  return computeAll();
 }).then(function(){
  renderAll();
