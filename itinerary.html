@@ -355,12 +355,16 @@ body.printing #printtips .customs ul{column-count:1}
 .snb{flex:none;width:26px;height:26px;border-radius:50%;background:#7a3fa0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .snt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snm{flex:none;color:#6b5b7b;font-size:13px}
-.fab .press{display:flex;flex-direction:column;gap:3px;width:auto!important;height:auto!important;padding:6px 8px;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(15,34,58,.18);border:none}
+.fab .press{position:relative;padding:0;display:grid;place-items:center}
+.press .pexp{display:none}.fab .press.open{width:auto;height:auto;border-radius:16px;padding:6px 8px}.press.open .pcol{display:none}.press.open .pexp{display:flex;flex-direction:column;gap:3px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:2px}.pmini{display:flex;gap:4px;height:22px;align-items:flex-end}
+.pbar{width:7px;height:22px;border-radius:4px;background:#e6ebf2;position:relative;overflow:hidden}.pbar i{position:absolute;left:0;right:0;bottom:0;border-radius:4px}
+.pnum{font-size:10.5px;font-weight:800;line-height:1}.pnum.ok{color:#17603a}.pnum.warn{color:#8a5300}.pnum.bad{color:#a3261a}
 .pq{display:block;font-size:13px;font-weight:800;padding:3px 9px;border-radius:10px;white-space:nowrap;text-align:left}
 .pq.ok{background:#e6f6ec;color:#17603a}.pq.warn{background:#fff1d6;color:#8a5300}.pq.bad{background:#fde3e0;color:#a3261a}
 .arrv{display:block;margin-top:2px;font-size:12px;color:#a3261a;font-weight:700}
 .arrbtn{display:none!important}.stop.now .arrbtn{display:inline-flex!important;background:#e05307!important;color:#fff!important;border-color:#e05307!important}
-.fab .dbg{font-size:14px;min-width:44px;width:auto!important;padding:0 10px;border-radius:22px}.fab .dbg.on{background:#e05307;color:#fff}
+.fab .dbg{font-size:15px;padding:0;line-height:1;display:grid;place-items:center}.fab .dbg small{display:block;font-size:10px;font-weight:800;margin-top:1px}.fab .dbg.on{background:#e05307;color:#fff}
 .dbgp{position:fixed;left:10px;right:10px;bottom:16px;z-index:40;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(15,34,58,.28);padding:12px 14px 14px;font-size:13px;max-height:70vh;overflow:auto}
 .dbgh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dbgh b{font-size:15px}.dbgh span{flex:1;font-weight:800;color:#e05307;font-size:18px}.dbgh button{border:none;background:#eef2f7;border-radius:50%;width:30px;height:30px}
 .dbgp select{width:100%;padding:8px;border-radius:10px;border:1px solid #d5dde8;font-size:14px}
@@ -450,7 +454,7 @@ body.printing #printtips .customs ul{column-count:1}
 </div>
 <div class="fab">
 <button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" onclick="debugTime()">🐞</button>
-<button id="fabPress" class="press" type="button" hidden aria-label="時間壓力" onclick="toast(PRESSTIP)"></button>
+<button id="fabPress" class="press" type="button" hidden aria-label="時間壓力" onclick="this.classList.toggle('open');if(this.classList.contains('open'))toast(PRESSTIP)"></button>
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span></button>
 <button id="fabMe" class="geo-toggle" type="button" aria-label="定位" aria-pressed="false" onclick="locateMe()"><span aria-hidden="true">📍</span></button>
 <button id="fabMap" title="當日地圖" onclick="openMap()">🗺</button>
@@ -577,7 +581,7 @@ function dbgSlide(v){var d=dbgDay();document.getElementById('dbgT').textContent=
 function dbgStep(n){var d=dbgDay(),base=NOWOVR||dayStart(d)+(+document.getElementById('dbgRange').value)*60000;dbgSet(base+n*60000);}
 function dbgClearArr(){try{localStorage.removeItem('itinArrive');}catch(e){}renderAll();locateNowQuiet();dbgFill();toast('已清除到達紀錄');}
 function paintDebug(){var b=document.getElementById('fabDbg');if(!b)return;
- if(NOWOVR){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});b.textContent='🐞 '+(dd?hm2s(Math.round((NOWOVR-dayStart(dd))/60000)):'模擬');b.classList.add('on');}
+ if(NOWOVR){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});b.innerHTML='<span>🐞<small>'+(dd?hm2s(Math.round((NOWOVR-dayStart(dd))/60000)):'模擬')+'</small></span>';b.classList.add('on');}
  else{b.textContent='🐞';b.classList.remove('on');}}
 function locateNowQuiet(){var r=findNow();NOWR=(r&&!r.toast)?r:null;paintNow();paintNowline();}
 var PRESSTIP='';
@@ -587,7 +591,10 @@ function pressHTML(d){
  var nowm=Math.round((NOW()-dayStart(d))/60000),left=byt-nowm;
  var c1=buf<0?'bad':(buf<20?'warn':'ok'),c2=left<30?'bad':(left<90?'warn':'ok');
  PRESSTIP='回船扣打：預留緩衝 '+fmtMin(Math.max(0,tot))+'，已用 '+fmtMin(used)+'，剩 '+fmtMin(Math.max(0,buf))+(buf<0?'（已超過 '+fmtMin(-buf)+'）':'')+'｜最後登船 '+by+'，還有 '+(left<0?'0分（已過）':fmtMin(left));
- return '<span class="pq '+c1+'">🛟 '+(buf<0?('超 '+fmtMin(-buf)):fmtMin(buf))+'</span><span class="pq '+c2+'">⚓ '+(left<0?'已過':fmtMin(left))+'</span>';
+ var L0=(TIMES[d.k]||[]).filter(function(x){return !x.skip&&x.s!=null;}),st0=L0.length?L0[0].s:nowm,r1=tot>0?Math.max(0,Math.min(1,buf/tot)):(buf>0?1:0),r2=Math.max(0,Math.min(1,left/Math.max(1,byt-st0)));
+ var CC={ok:'#2f9e5b',warn:'#e39b18',bad:'#d6452f'};
+ var mini='<span class="pmini"><span class="pbar"><i style="height:'+Math.round(r1*100)+'%;background:'+CC[c1]+'"></i></span><span class="pbar"><i style="height:'+Math.round(r2*100)+'%;background:'+CC[c2]+'"></i></span></span><span class="pnum '+c1+'">'+(buf<0?'-':'')+Math.abs(Math.round(buf))+'</span>';
+ return '<span class="pcol">'+mini+'</span><span class="pexp"><span class="pq '+c1+'">🛟 '+(buf<0?('超 '+fmtMin(-buf)):fmtMin(buf))+'</span><span class="pq '+c2+'">⚓ '+(left<0?'已過':fmtMin(left))+'</span></span>';
 }
 function dayStart(d){var off=(WXCITY[d.port]||{}).off||'+09:00';return Date.parse(d.k+'T00:00:00'+off);}
 function dayOff(d){var it=PLAN&&PLAN.items[d.k];return (it&&it.off)||d.arr;}
