@@ -355,6 +355,13 @@ body.printing #printtips .customs ul{column-count:1}
 .snb{flex:none;width:26px;height:26px;border-radius:50%;background:#7a3fa0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .snt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snm{flex:none;color:#6b5b7b;font-size:13px}
+.press{display:flex;gap:8px;margin:6px 0 8px}.press .pr{flex:1}
+.pr{border-radius:10px;padding:5px 10px;font-size:12px;line-height:1.35;text-align:left;border:1px solid}
+.pr span{display:block;opacity:.85}.pr b{font-size:14px}.pr small{display:block;opacity:.8}
+.pr.ok{background:#ecf8f1;border-color:#9fd6b4;color:#17603a}.pr.warn{background:#fff6e6;border-color:#f0c77a;color:#8a5300}.pr.bad{background:#fdeceb;border-color:#eba59c;color:#a3261a}
+.arrv{display:block;margin-top:2px;font-size:12px;color:#a3261a;font-weight:700}
+.arrbtn{background:#e8f6ee!important;color:#17603a!important}
+.fab .dbg{font-size:14px;min-width:44px;width:auto!important;padding:0 10px;border-radius:22px}.fab .dbg.on{background:#e05307;color:#fff}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -425,6 +432,7 @@ body.printing #printtips .customs ul{column-count:1}
 </div>
 </div>
 <div class="fab">
+<button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" onclick="debugTime()">🐞</button>
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span></button>
 <button id="fabMe" class="geo-toggle" type="button" aria-label="定位" aria-pressed="false" onclick="locateMe()"><span aria-hidden="true">📍</span></button>
 <button id="fabMap" title="當日地圖" onclick="openMap()">🗺</button>
@@ -516,6 +524,46 @@ function hm(s){var p=String(s||'').split(':');return p.length===2?((+p[0])*60+(+
 function hm2s(m){m=Math.round(m||0);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 var hav=TripTiming.hav;
 function toast(t){var el=document.getElementById('nowtoast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none';},4200);}
+/* ================= 模擬時間・實際到達・時間壓力 ================= */
+var NOWOVR=null;try{NOWOVR=+localStorage.getItem('itinDebugNow')||null;}catch(e){}
+function NOW(){return NOWOVR||Date.now();}
+var NOARR=false,PLANRET={},LASTRET={};
+function arrAll(){try{return JSON.parse(localStorage.getItem('itinArrive')||'{}');}catch(e){return {};}}
+function arrOf(dk){return arrAll()[dk]||{};}
+function markArrive(di,k){
+ var d=DAYS[di],m=Math.round((NOW()-dayStart(d))/60000);
+ if(m<0||m>=1440){toast('現在不是 '+d.t+' 當天，無法記錄到達（可用 🐞 模擬時間）');return;}
+ var a=arrAll();a[d.k]=a[d.k]||{};a[d.k][k]=m;try{localStorage.setItem('itinArrive',JSON.stringify(a));}catch(e){}
+ renderAll();locateNowQuiet();toast('✅ 已記錄 '+hm2s(m)+' 到達，後面行程已順延');
+}
+function clearArrive(di,k){var a=arrAll(),dk=DAYS[di].k;if(a[dk]){delete a[dk][k];try{localStorage.setItem('itinArrive',JSON.stringify(a));}catch(e){}}renderAll();locateNowQuiet();}
+function debugTime(){
+ var cur=NOWOVR?new Date(NOWOVR):null;
+ var d0=DAYS.find(function(d){return d.k===curDay;})||DAYS[1];
+ var def=cur?'':(d0.k.slice(5).replace('-','/')+' 10:30');
+ if(cur){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});if(dd){var mm=Math.round((NOWOVR-dayStart(dd))/60000);def=dd.k.slice(5).replace('-','/')+' '+hm2s(mm);}}
+ var v=prompt('🐞 模擬現在時間（當地時間，例：12/17 10:30）\n留空＝回到真實時間\n「清除到達」＝清掉所有「到了」紀錄',def);
+ if(v===null)return;v=v.trim();
+ if(v==='清除到達'){try{localStorage.removeItem('itinArrive');}catch(e){}renderAll();locateNowQuiet();toast('已清除到達紀錄');return;}
+ if(!v){NOWOVR=null;try{localStorage.removeItem('itinDebugNow');}catch(e){}}
+ else{var m=v.match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})$/);if(!m){toast('格式：12/17 10:30');return;}
+  var dk='2026-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2),dd=DAYS.find(function(d){return d.k===dk;});
+  if(!dd){toast('行程沒有這天');return;}
+  NOWOVR=dayStart(dd)+(+m[3]*60+ +m[4])*60000;try{localStorage.setItem('itinDebugNow',String(NOWOVR));}catch(e){}}
+ paintDebug();renderAll();locateNowQuiet();
+}
+function paintDebug(){var b=document.getElementById('fabDbg');if(!b)return;
+ if(NOWOVR){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});b.textContent='🐞 '+(dd?hm2s(Math.round((NOWOVR-dayStart(dd))/60000)):'模擬');b.classList.add('on');}
+ else{b.textContent='🐞';b.classList.remove('on');}}
+function locateNowQuiet(){var r=findNow();NOWR=(r&&!r.toast)?r:null;paintNow();paintNowline();}
+function pressHTML(d){
+ var by=dayBoard(d),byt=by?hm(by):null;if(byt==null||LASTRET[d.k]==null)return '';
+ var ret=LASTRET[d.k],plan=PLANRET[d.k]!=null?PLANRET[d.k]:ret,buf=byt-ret,used=Math.max(0,ret-plan),tot=byt-plan;
+ var nowm=Math.round((NOW()-dayStart(d))/60000),left=byt-nowm;
+ var c1=buf<0?'bad':(buf<20?'warn':'ok'),c2=left<30?'bad':(left<90?'warn':'ok');
+ return '<div class="press"><div class="pr '+c1+'"><span>回船扣打</span><b>'+(buf<0?('超過 '+fmtMin(-buf)):('剩 '+fmtMin(buf)))+'</b>'+(used>0?('<small>已用 '+fmtMin(used)+'／'+fmtMin(Math.max(0,tot))+'</small>'):'')+'</div>'
+  +'<div class="pr '+c2+'"><span>最後登船 '+by+'</span><b>'+(left<0?'已過':('剩 '+fmtMin(left)))+'</b></div></div>';
+}
 function dayStart(d){var off=(WXCITY[d.port]||{}).off||'+09:00';return Date.parse(d.k+'T00:00:00'+off);}
 function dayOff(d){var it=PLAN&&PLAN.items[d.k];return (it&&it.off)||d.arr;}
 function dayBoard(d){var it=PLAN&&PLAN.items[d.k];return (it&&it.board)||d.by;}
@@ -941,6 +989,8 @@ function dayHTML(d,di){
    var nb=hm(x.o.from||x.o.notBefore);
    if(nb!=null&&tm<nb){h+='<div class="gapbar">⏳ 等待 '+fmtMin(nb-tm)+'<span class="gapt">至 '+hm2s(nb)+'</span></div>';tm=nb;}
   }
+  var ARV=(!NOARR&&isAct)?arrOf(d.k)[k]:null;var pS=tm;
+  if(ARV!=null)tm=ARV;
   var s=tm,e=tm+(+x.o.min||0);
   if(isAct){list.push({k:k,o:x.o,s:s,e:e});tm=e;key=String(k);n++;}
   else list.push({k:k,o:x.o,s:null,e:null,skip:true});
@@ -954,6 +1004,7 @@ function dayHTML(d,di){
   var c=coordOf(x.o);
   if(c)acts+='<a href="https://www.google.com/maps/dir/?api=1&destination='+c[0]+','+c[1]+'&travelmode=walking" target="_blank" rel="noopener">📍 導航</a>';
   acts+='<button onclick="switchDay('+di+');openMap()">🗺 地圖</button>';
+  if(isAct&&byt!=null)acts+=(ARV!=null?'<button onclick="clearArrive('+di+','+k+')">↩ 取消到達</button>':'<button class="arrbtn" onclick="markArrive('+di+','+k+')">✅ 到了</button>');
   var mc=matchCard(x.o);
   var pics=[];
   function addPic(u){if(u&&pics.indexOf(u)<0&&pics.length<3)pics.push(u);}
@@ -966,7 +1017,7 @@ function dayHTML(d,di){
   var hasSub=!!(x.o.sub&&x.o.sub.length);
   var body=''
    +'<div class="stopright">'+(c?('<button class="pinbtn" title="在地圖看" onclick="event.stopPropagation();switchDay('+di+');openMap()">📌</button>'):'')+'<span class="wxchip" data-di="'+di+'" data-k="'+k+'"></span></div>'
-   +'<div class="stoptime">'+(isAct?(hm2s(s)+'–'+hm2s(e)):'已跳過・不列入時間')+'</div>'
+   +'<div class="stoptime">'+(isAct?(hm2s(s)+'–'+hm2s(e)):'已跳過・不列入時間')+(ARV!=null?('<span class="arrv">實際 '+hm2s(ARV)+' 到'+(ARV>pS?('・延誤 '+fmtMin(ARV-pS)):'')+'</span>'):'')+'</div>'
    +'<h3>'+(isAct?(n+'. '):'')+esc(nm)+'</h3>'
    +'<div class="sub">'+(kind?(esc(KINDN[kind]||kind)+(x.o.place?('・'+esc(placeName(x.o.place))):'')+' '):'')+tags+'</div>'
    +(pics.length?picsHTML(pics,x.o.imgc):'')
@@ -992,6 +1043,7 @@ function dayHTML(d,di){
  var CO=cache.legs[d.k+':out'];
  if(CO&&by)h+=legboxHTML(d.k,'out',CO,'返回碼頭');
  if(CO&&CO.min!=null)tm+=CO.min;
+ if(NOARR)PLANRET[d.k]=tm;else LASTRET[d.k]=tm;
  var pimg=(PORTIMG2[d.port]||PORTIMG[d.port])?('<img class="ph" loading="lazy" src="'+(PORTIMG2[d.port]||PORTIMG[d.port])+'" onerror="this.style.display=\'none\'">'):'';
  h+= by?('<div class="stop port"><h3>🚢 上船</h3><div class="sub">上船 '+by+(d.dep?('・離港 '+d.dep):'')+'・預估返抵碼頭 '+hm2s(tm)+'（緩衝 '+fmtMin(Math.max(0,byt-tm))+(tm>byt?'・⚠️ 已超過':'')+'）</div>'+pimg+'</div>')
  :('<div class="stop port"><h3>🚢 啟航</h3><div class="sub">'+(d.dep?('離港 '+d.dep):'')+'・登船後自由活動</div>'+pimg+'</div>');
@@ -1016,17 +1068,19 @@ function renderAll(){
  document.getElementById('herometa').textContent='2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆'
   +(PLAN&&PLAN.finalized?'・✅ 已定案':(PLAN&&PLAN.deadline?('・⏳ 定案截止 '+PLAN.deadline.slice(5,10)):''));
  renderDays();
+ NOARR=true;DAYS.forEach(function(d,di){if(d.plan){try{dayHTML(d,di);}catch(e){}}});NOARR=false;
  var h='';
  DAYS.forEach(function(d,di){h+='<div class="plan'+(d.k===curDay?' on':'')+'" id="day'+di+'">'+dayHTML(d,di)+'</div>';});
  document.getElementById('content').innerHTML=h;
  document.getElementById('ver').textContent='版本 '+VER+'・有問題請截圖此行';
  if(WXREADY)try{wxPaint();}catch(e){}
+ paintDebug();try{var _r=findNow();NOWR=(_r&&!_r.toast)?_r:null;paintNow();}catch(e){}
  paintNowline();
 }
 
 /* ================= 目前行程 ================= */
 function findNow(){
- var now=Date.now();
+ var now=NOW();
  var tS=dayStart(DAYS[0]),tE=dayStart(DAYS[4])+86400000;
  if(now<tS)return {toast:'⌛ 行程 12/16 開始，還有 '+Math.ceil((tS-now)/86400000)+' 天'};
  if(now>tE)return {toast:'🎉 行程已結束'};
@@ -1048,7 +1102,7 @@ function locateNow(){
  NOWR=r;switchDay(r.di);paintNow();
  var t=(TIMES[DAYS[r.di].k]||[])[r.i];
  var nm=t?String(t.o.t).replace(/✅/g,'').trim():'';
- toast((r.kind==='cur'?'📍 目前：':'⏳ 下一站：')+nm+'（'+fmtMin(Math.abs(r.ts-Date.now())/60000)+(r.kind==='cur'?'後結束':'後開始')+'）');
+ toast((r.kind==='cur'?'📍 目前：':'⏳ 下一站：')+nm+'（'+fmtMin(Math.abs(r.ts-NOW())/60000)+(r.kind==='cur'?'後結束':'後開始')+'）');
  var el=document.getElementById('stop-'+r.di+'-'+r.i);
  if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -1059,13 +1113,15 @@ function paintNow(){
  var el=document.getElementById('stop-'+NOWR.di+'-'+NOWR.i);
  if(!el)return;
  el.classList.add('now');
- var left=Math.max(0,Math.round((NOWR.ts-Date.now())/60000));
+ var left=Math.max(0,Math.round((NOWR.ts-NOW())/60000));
  var sp=document.createElement('span');sp.className='nowbadge';
  sp.textContent=(NOWR.kind==='cur'?'現在・剩 ':'等 ')+fmtMin(left);
  var sr=el.querySelector('.stopright');if(sr)sr.appendChild(sp);
+ document.querySelectorAll('.press').forEach(function(x){x.remove();});
+ var ph=pressHTML(DAYS[NOWR.di]);var sb=el.querySelector('.sub');if(ph&&sb){sb.insertAdjacentHTML('afterend',ph);}
 }
 function paintNowline(){
- var now=Date.now();
+ var now=NOW();
  var tS=dayStart(DAYS[0]),tE=dayStart(DAYS[4])+86400000;
  var el=document.getElementById('nowline');
  if(now<tS){el.textContent='⌛ 行程 12/16 開始，還有 '+Math.ceil((tS-now)/86400000)+' 天・定稿依排程板即時更新';}
