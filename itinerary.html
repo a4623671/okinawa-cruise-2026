@@ -419,6 +419,16 @@ body.printing #printtips .customs ul{column-count:1}
 .cmprose{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #d5dde8;display:block;transition:transform .15s linear;background:linear-gradient(#e11d48 0 50%,#94a3b8 50%) center/4px 24px no-repeat}
 .cmprose i{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;color:#e11d48;background:#fff;line-height:1;padding:0 2px}
 .cmpbtn.on{outline:2px solid #2563eb}
+.fab #fabMemo{position:relative}#memoBadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e11d48;color:#fff;font:700 12px/20px system-ui;font-style:normal;padding:0 5px}
+.memov{position:fixed;inset:0;z-index:60;background:rgba(15,34,58,.45);display:flex;align-items:flex-end;justify-content:center}.memov[hidden]{display:none}
+.memos{background:#fff;width:100%;max-width:560px;max-height:86vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.memoh{display:flex;align-items:center;gap:8px}.memoh b{flex:1;font-size:17px}.memoh button{border:1px solid #d5dde8;background:#f4f7fb;border-radius:14px;padding:7px 11px;font-weight:700;font-size:13px}
+.memotabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 8px}.memotabs button{flex:none;border:1px solid #e3e8ef;background:#f8fafc;border-radius:12px;padding:6px 10px;line-height:1.2;text-align:center}.memotabs b{display:block;font-size:14px;color:#14294a}.memotabs small{font-size:12px;color:#6b7a8c}.memotabs i{font-style:normal;font-size:12px;color:#e11d48;font-weight:700}
+.memotabs button.on{background:#14294a;border-color:#14294a}.memotabs button.on b,.memotabs button.on small{color:#fff}
+.memolist{overflow-y:auto;flex:1}.memoi{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid #eef2f7}.memoi input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:#0e6e5a}
+.memoi div{flex:1}.memoi b{font-size:15px;color:#14294a}.memoi p{margin:3px 0 0;font-size:13px;color:#56657a}.memoi.done b{text-decoration:line-through;color:#94a3b8}.memoi .at{flex:none;font-size:13px;font-weight:800;color:#e05307}.memoi.due .at::after{content:' ⏰'}
+.memoi .del{border:none;background:none;color:#94a3b8;font-size:16px}.memoi a{color:#0e6e5a;font-weight:700}
+.memoadd{display:flex;gap:6px;margin-top:10px}.memoadd input{flex:1;min-width:0;border:1px solid #d5dde8;border-radius:12px;padding:9px;font-size:15px}.memoadd input[type=time]{flex:none;width:104px}.memoadd button{border:none;background:#0e6e5a;color:#fff;border-radius:12px;width:44px;font-size:20px;font-weight:800}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -510,9 +520,15 @@ body.printing #printtips .customs ul{column-count:1}
 <button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" onclick="debugTime()">🐞</button>
 <button id="fabPress" class="press" type="button" hidden aria-label="時間壓力" onclick="this.classList.toggle('open');if(this.classList.contains('open'))toast(PRESSTIP)"></button>
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span></button>
+<button id="fabMemo" type="button" aria-label="備忘錄" title="備忘錄" onclick="openMemo()"><span aria-hidden="true">📝</span><em id="memoBadge" hidden></em></button>
 <button id="fabMe" class="geo-toggle" type="button" aria-label="定位" aria-pressed="false" onclick="locateMe()"><span aria-hidden="true">📍</span></button>
 <button id="fabMap" title="當日地圖" onclick="openMap()">🗺</button>
 </div>
+<div class="memov" id="memov" hidden onclick="if(event.target===this)closeMemo()"><div class="memos" role="dialog" aria-label="備忘錄">
+<div class="memoh"><b>📝 備忘錄</b><button type="button" onclick="memoIcs()" title="把有時間的提醒加進手機行事曆">📅 加到行事曆</button><button type="button" onclick="closeMemo()" aria-label="關閉">✕</button></div>
+<div id="memoTabs" class="memotabs"></div><div id="memoList" class="memolist"></div>
+<form class="memoadd" onsubmit="memoAdd(event)"><input id="memoIn" placeholder="新增這天的備忘…" maxlength="80"><input id="memoAt" type="time" aria-label="提醒時間"><button>＋</button></form>
+</div></div>
 <div class="mov" id="mapov">
 <div class="movcard">
 <div class="movhead"><button id="mapBack" type="button" onclick="backToDayMap()" hidden>‹ 整日</button><span id="mapTitle">🗺 地圖</span><button onclick="closeMap()">✕ 關閉</button></div>
@@ -541,6 +557,49 @@ body.printing #printtips .customs ul{column-count:1}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ================= 常數 ================= */
+var MEMO_BASE=[
+ {d:0,id:'p-prep',t:'行前準備清單',n:'證件、服裝、網路、酒水、APP 等都在「搭船準備事項」',link:'prep.html'},
+ {d:0,id:'p-taxapp',t:'下載並設定日本免稅／退稅 APP',n:'先綁好護照與退款方式（信用卡），到港購物時直接出示'},
+ {d:0,id:'p-ics',t:'把本備忘錄加到手機行事曆',n:'按上方「📅 加到行事曆」，手機會用自己的鬧鐘提醒（網頁關掉也會響）'},
+ {d:1,id:'d1-ticket',at:'13:30',t:'搶日本入境下船號碼牌',n:'一上船就去櫃台／照 APP 指示領取，號碼越前面越早下船'},
+ {d:1,id:'d1-steak',at:'14:00',t:'預約鑽石牛排館',n:'鑽石卡權益，熱門時段很快滿'},
+ {d:1,id:'d1-spa',at:'14:15',t:'預約水療 SPA',n:''},
+ {d:1,id:'d1-pool',at:'14:30',t:'戶外 SPA 池（確認開放時間）',n:''},
+ {d:1,id:'d1-drill',at:'16:30',t:'救生演習（必須參加）',n:'依廣播到集合站，帶房卡'},
+ {d:2,id:'d2-show',at:'09:00',t:'預約今晚劇場',n:'每天開放預約，晚了只剩站位'},
+ {d:3,id:'d3-show',at:'09:00',t:'預約今晚劇場',n:''},
+ {d:4,id:'d4-show',at:'09:00',t:'預約今晚劇場',n:''},
+ {d:4,id:'d4-tax',at:'15:30',t:'石垣港海關退稅（最後一個日本港）',n:'商品保持未拆封、帶護照與購物紀錄；預留 60 分，辦完再於 18:00 前登船'},
+ {d:4,id:'d4-bag',at:'21:00',t:'大件行李掛牌放門外',n:'依船方公告時間；隔天要用的放隨身包'},
+ {d:4,id:'d4-bill',at:'21:30',t:'核對船上帳單',n:'APP 或櫃台確認刷卡金額'},
+ {d:5,id:'d5-out',at:'07:00',t:'基隆下船',n:'對照「回台禁帶」：肉製品、水果不能帶；免稅菸酒額度'}
+];
+function memoLoad(){try{return JSON.parse(localStorage.getItem('itinMemo')||'{}');}catch(e){return {};}}
+function memoSave(m){try{localStorage.setItem('itinMemo',JSON.stringify(m));}catch(e){}}
+function memoItems(d){var m=memoLoad();return MEMO_BASE.concat(m.extra||[]).filter(function(x){return x.d===d;}).sort(function(a,b){return (a.at||'').localeCompare(b.at||'');});}
+function memoDayTs(d,at){if(!d||!at)return null;var k=DAYS[d-1].k;return new Date(k+'T'+at+':00+09:00').getTime()-(d===1||d===5?-3600000:0);}
+function memoCurDay(){var n=NOW();for(var i=DAYS.length-1;i>=0;i--){if(n>=dayStart(DAYS[i]))return i+1;}return 0;}
+var MEMOD=null;
+function memoDue(){var m=memoLoad(),done=m.done||{},n=NOW(),c=0;MEMO_BASE.concat(m.extra||[]).forEach(function(x){var ts=memoDayTs(x.d,x.at);if(ts&&ts<=n&&!done[x.id]&&n-ts<864e5)c++;});return c;}
+function paintMemoBadge(){var b=document.getElementById('memoBadge');if(!b)return;var c=memoDue();b.hidden=!c;b.textContent=c;
+ var m=memoLoad(),seen=m.seen||{},done=m.done||{},n=NOW();
+ MEMO_BASE.concat(m.extra||[]).forEach(function(x){var ts=memoDayTs(x.d,x.at);if(ts&&ts<=n&&n-ts<3*3600000&&!done[x.id]&&!seen[x.id]){seen[x.id]=1;m.seen=seen;memoSave(m);toast('⏰ 提醒：'+x.t);}});}
+function openMemo(){if(MEMOD==null)MEMOD=memoCurDay();document.getElementById('memov').hidden=false;paintMemo();}
+function closeMemo(){document.getElementById('memov').hidden=true;paintMemoBadge();}
+function paintMemo(){var m=memoLoad(),done=m.done||{},n=NOW();
+ var tabs=[{t:'行前',p:'準備'}].concat(DAYS.map(function(d){return {t:d.t,p:d.port};}));
+ document.getElementById('memoTabs').innerHTML=tabs.map(function(x,i){var left=memoItems(i).filter(function(y){return !done[y.id];}).length;return '<button type="button" class="'+(i===MEMOD?'on':'')+'" onclick="MEMOD='+i+';paintMemo()"><b>'+x.t+'</b><small>'+esc(x.p)+'</small>'+(left?'<i> '+left+'</i>':'')+'</button>';}).join('');
+ var L=memoItems(MEMOD);
+ document.getElementById('memoList').innerHTML=L.length?L.map(function(x){var ts=memoDayTs(x.d,x.at),due=ts&&ts<=n&&!done[x.id];
+  return '<label class="memoi'+(done[x.id]?' done':'')+(due?' due':'')+'"><input type="checkbox"'+(done[x.id]?' checked':'')+' onchange="memoTick(\''+x.id+'\',this.checked)"><div><b>'+esc(x.t)+'</b>'+(x.n?'<p>'+esc(x.n)+'</p>':'')+(x.link?'<p><a href="'+x.link+'" target="_top">打開 ›</a></p>':'')+'</div>'+(x.at?'<span class="at">'+x.at+'</span>':'')+(x.mine?'<button type="button" class="del" onclick="event.preventDefault();memoDel(\''+x.id+'\')" aria-label="刪除">✕</button>':'')+'</label>';}).join(''):'<p style="color:#6b7a8c;padding:16px 4px">這天沒有備忘，可在下方新增。</p>';
+ document.getElementById('memoAt').hidden=MEMOD===0;}
+function memoTick(id,on){var m=memoLoad();m.done=m.done||{};if(on)m.done[id]=1;else delete m.done[id];memoSave(m);paintMemo();paintMemoBadge();}
+function memoAdd(e){e.preventDefault();var t=document.getElementById('memoIn').value.trim();if(!t)return;var at=MEMOD?document.getElementById('memoAt').value:'';var m=memoLoad();m.extra=m.extra||[];m.extra.push({d:MEMOD,id:'u'+Date.now(),t:t,at:at||undefined,n:'',mine:1});memoSave(m);document.getElementById('memoIn').value='';document.getElementById('memoAt').value='';paintMemo();}
+function memoDel(id){var m=memoLoad();m.extra=(m.extra||[]).filter(function(x){return x.id!==id;});memoSave(m);paintMemo();paintMemoBadge();}
+function memoIcs(){var m=memoLoad(),z=function(ts){return new Date(ts).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');},o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//okinawa-cruise//memo//ZH'];
+ MEMO_BASE.concat(m.extra||[]).forEach(function(x){var ts=memoDayTs(x.d,x.at);if(!ts)return;o.push('BEGIN:VEVENT','UID:'+x.id+'@okinawa-cruise','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(ts),'DTEND:'+z(ts+15*60000),'SUMMARY:'+x.t.replace(/[,;]/g,' '),'DESCRIPTION:'+(x.n||'').replace(/[,;\n]/g,' '),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.t.replace(/[,;]/g,' '),'TRIGGER:-PT0M','END:VALARM','END:VEVENT');});
+ o.push('END:VCALENDAR');var url=URL.createObjectURL(new Blob([o.join('\r\n')],{type:'text/calendar'}));var a=document.createElement('a');a.href=url;a.download='沖繩郵輪提醒.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},3000);toast('📅 已下載行事曆檔，點開即可加入提醒');}
+setInterval(function(){try{paintMemoBadge();}catch(e){}},60000);setTimeout(function(){try{paintMemoBadge();}catch(e){}},1500);
 var DAYS=[
  {k:'2026-12-16',t:'12/16',port:'基隆',arr:null,dep:'18:00',by:null,plan:true},
  {k:'2026-12-17',t:'12/17',port:'宮古島',arr:'08:00',dep:'18:00',by:'17:00',plan:true},
