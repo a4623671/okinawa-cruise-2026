@@ -2132,7 +2132,7 @@ function toggleDark(){document.body.classList.toggle('dark');try{localStorage.se
 try{
  if(localStorage.getItem('ok_it_dark')==='1')document.body.classList.add('dark');
  var f=+localStorage.getItem('ok_it_fs');if(f>=0&&f<FS.length){FSI=f;document.body.style.zoom=FS[FSI];}
- var sd=localStorage.getItem('ok_it_day');if(sd&&DAYS.some(function(d){return d.k===sd;}))curDay=sd;
+ var sd=new URLSearchParams(location.search).get('day')||localStorage.getItem('ok_it_day');if(sd&&DAYS.some(function(d){return d.k===sd;}))curDay=sd;
 }catch(e){}
 
 var itineraryRequestedDay=new URLSearchParams(location.search).get('day');

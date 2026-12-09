@@ -206,8 +206,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function showView(view, scroll = true) {
     if (market && !["discussion", "ranks", "shopping"].includes(view)) view = "shopping";
     if (!market && view === "ranks") view = "discussion";
-    if (view === "guide") view = "discussion";
-    view = panels.includes(view) ? view : port.id === "naha" ? "itinerary" : "discussion";
+    if (view === "guide" || (!market && (view === "itinerary" || view === "schedule"))) view = "discussion";
+    view = panels.includes(view) ? view : "discussion";
+    const finalLink = $("final-link");
+    if (finalLink) finalLink.href = "itinerary.html?day=" + port.date;
     const page = $("port-page");
     const previous = page.dataset.view;
     page.dataset.view = view;
@@ -1119,14 +1121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const card = cardOf(id);
     if (!item && !card) return;
     if (name) return submitVote(id);
-    askName(() => {
-      confirmVoteId = id;
-      const title = item ? NahaCatalog.names(item).title : card.title;
-      $("vote-confirm-item").textContent = name + " · " + title;
-      $("vote-confirm-submit").textContent = selected(id, false) ? "取消這一票" : "投一票";
-      render();
-      $("vote-confirm-dialog").showModal();
-    });
+    askName(() => { submitVote(id); render(); }, "儲存並投票");
   }
 
   $("vote-confirm-dialog").addEventListener("close", () => { confirmVoteId = ""; });

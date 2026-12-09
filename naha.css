@@ -340,3 +340,5 @@ button.rank-photo:disabled { cursor: default; }
 .twd-btn, .twd-rate { min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); font-weight: 700; cursor: pointer; }
 .twd-btn.on { background: #2f6f8f; color: #fff; border-color: #2f6f8f; }
 .twd-rate { font-weight: 500; font-size: .9em; color: #2f6f8f; }
+
+.final-link { display: flex; align-items: center; justify-content: center; margin: 8px 0 14px; min-height: 44px; border-radius: 12px; background: #14294a; color: #fff; font-weight: 700; text-decoration: none; }

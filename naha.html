@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
   <title>沖繩郵輪｜三港行程與討論</title>
-  <link rel="stylesheet" href="naha.css?v=20261209-twd">
+  <link rel="stylesheet" href="naha.css?v=20261209-merge">
   <link id="board-style" rel="stylesheet" href="trip-board.css?v=20261117-ports-r12">
   <script src="trip-data.js" defer></script>
   <script src="trip-timing.js" defer></script>
@@ -20,7 +20,7 @@
   <script src="shopping-ranks.js?v=20261208-zone" defer></script>
   <script src="shopping-price-list.js?v=20261118-price-coverage" defer></script>
   <script src="shopping-prices.js?v=20261208-zone" defer></script>
-  <script src="naha.js?v=20261209-twd" defer></script>
+  <script src="naha.js?v=20261209-merge" defer></script>
 </head>
 <body>
   <header class="top">
@@ -33,7 +33,7 @@
     </div>
   </header>
 
-  <main id="port-page" class="shell" data-view="itinerary">
+  <main id="port-page" class="shell" data-view="discussion">
     <div class="trip-navigation">
       <nav class="ports" aria-label="停靠港口">
         <a href="naha.html?port=miyako#discussion" data-port="miyako">宮古島<span>12/17</span></a>
@@ -41,11 +41,7 @@
         <a href="naha.html?port=ishigaki#discussion" data-port="ishigaki">石垣島<span>12/19</span></a>
       </nav>
 
-      <nav class="views" aria-label="港口頁面">
-        <a href="#itinerary" data-view="itinerary" aria-current="page">行程</a>
-        <a href="#schedule" data-view="schedule">排程</a>
-        <a href="#discussion" data-view="discussion">攻略投票</a>
-      </nav>
+      <a id="final-link" class="final-link" href="itinerary.html?day=2026-12-18">📅 看這天的定稿行程 ›</a>
     </div>
     <nav class="views market-nav" hidden aria-label="採買專區">
       <a href="?area=shopping#discussion" data-view="discussion">找商品</a>
