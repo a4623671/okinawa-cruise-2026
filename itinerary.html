@@ -294,7 +294,7 @@ body.dark .dlgask-btns button.primary{background:#0ea5e9;color:#062033;border-co
 }
 /* 列印：每天一頁（prepPrint／beforeprint 加 body.printing 後量高度再縮放） */
 body.printing{background:#fff;max-width:190mm;margin:0 auto}
-body.printing .topbar,body.printing .day-nav,body.printing .fab,body.printing .mov,body.printing #nowtoast,body.printing .meline,body.printing .txtbar,body.printing #ver,body.printing .hero .nowline,body.printing #offline-dl,body.printing>.customs,body.printing>button,
+body.printing .topbar,body.printing .day-nav,body.printing .fab,body.printing .mov,body.printing #nowtoast,body.printing .meline,body.printing .txtbar,body.printing #ver,body.printing .hero .nowline,body.printing #offline-dl,body.printing>.customs,body.printing .tips,body.printing #helpMenu,body.printing #dlMenu,body.printing>button,
 body.printing .acts,body.printing .stopright,body.printing .modes,body.printing .smapbtn,body.printing .subhint,body.printing .pdots,body.printing .credit,body.printing .mined,body.printing .stop.skip,body.printing .wxstrip,body.printing .stop.port img.ph{display:none!important}
 body.printing .printonly{display:block}
 body.printing .hero{background:#fff!important;color:#111!important;padding:0 0 3px;border-bottom:2px solid #10293f}
@@ -433,7 +433,7 @@ body.printing #printtips .customs ul{column-count:1}
 <button role="menuitem" onclick="hideDl();startGuide()">📋 一頁看完<small>所有功能編號標在畫面上，一次看懂</small></button>
 </div>
 <div id="dlMenu" class="dlmenu" role="menu" hidden>
-<button role="menuitem" onclick="hideDl();document.getElementById('offline-dl').click()">📱 離線行程檔<small>沒網路也能開</small></button>
+<button role="menuitem" onclick="hideDl();downloadRichOffline()">📱 離線行程檔<small>沒網路也能開</small></button>
 <button role="menuitem" onclick="hideDl();printPDF()">🖨 PDF<small>列印或另存 PDF，每天一頁</small></button>
 </div>
 </div>
@@ -1641,6 +1641,38 @@ function saveMinEdit(){
  savePlan('plan: dwell '+(si!=null?'sub ':'')+v+'min (from 定稿)').then(function(){toast('✅ 已儲存 '+fmtMin(v));}).catch(function(e){toast('儲存失敗：'+(e.message||e));});
 }
 /* ================= 離線／PDF ================= */
+function imgData(src){return new Promise(function(res){var im=new Image();im.crossOrigin='anonymous';var done=false,t=setTimeout(function(){if(!done){done=true;res(null);}},15000);
+ im.onload=function(){if(done)return;done=true;clearTimeout(t);try{var w=Math.min(720,im.naturalWidth||720),h=Math.round(w*(im.naturalHeight||1)/(im.naturalWidth||1));var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.68));}catch(e){res(null);}};
+ im.onerror=function(){if(!done){done=true;clearTimeout(t);res(null);}};im.src=src;});}
+async function corsSrc(u){var m=u.match(/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?#]+)/);if(!m)return u;
+ try{var r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=720&titles=File:'+m[1]);var j=await r.json();var pg=j.query&&j.query.pages;for(var k in pg){var ii=pg[k].imageinfo&&pg[k].imageinfo[0];if(ii)return ii.thumburl||ii.url;}}catch(e){}return u;}
+var OFFBUSY=false;
+async function downloadRichOffline(){
+ if(OFFBUSY)return;if(!PLAN){document.getElementById('offline-dl').click();return;}OFFBUSY=true;
+ try{
+  var box=document.createElement('div');box.innerHTML=document.getElementById('content').innerHTML;
+  box.querySelectorAll('.acts,.mined,.pinbtn,.stopright,.subhint,.subbody,.arrbtn,.wxchip,.nowbadge,.wxcard,.wxstrip,script,iframe,.leaflet-container').forEach(function(x){x.remove();});
+  box.querySelectorAll('[onclick]').forEach(function(x){x.removeAttribute('onclick');});
+  box.querySelectorAll('.stop.now').forEach(function(x){x.classList.remove('now');});
+  var imgs=[].slice.call(box.querySelectorAll('img')),cache={},ok=0;
+  for(var i=0;i<imgs.length;i++){var src=imgs[i].getAttribute('src');if(!src)continue;
+   toast('📦 打包圖片 '+(i+1)+'/'+imgs.length+'…');
+   if(!(src in cache))cache[src]=await imgData(await corsSrc(new URL(src,location.href).href));
+   if(cache[src]){imgs[i].setAttribute('src',cache[src]);ok++;}imgs[i].removeAttribute('loading');imgs[i].removeAttribute('onerror');}
+  var tabs=DAYS.map(function(d,di){return '<a href="#day'+di+'">'+d.t+'<small>'+esc(d.port)+'</small></a>';}).join('');
+  var css=[].map.call(document.querySelectorAll('style'),function(x){return x.textContent;}).join('\n');
+  var tips=[].map.call(document.querySelectorAll('.tips>.customs'),function(c){return '<details class="customs" style="'+(c.getAttribute('style')||'')+'"><summary>'+c.querySelector('summary').innerHTML+'</summary>'+c.querySelector('ul').outerHTML+'</details>';}).join('');
+  var stamp=new Date().toLocaleString('zh-TW',{hour12:false});
+  var doc='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>沖繩郵輪離線行程</title><style>'+css+'\n.plan{display:block!important}.offnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e8ef}.offnav a{flex:none;text-decoration:none;color:#14294a;border:1px solid #d8e0ea;border-radius:12px;padding:5px 12px;text-align:center;font-weight:700}.offnav small{display:block;font-weight:400;color:#6b7a8c}.plan{scroll-margin-top:70px}.offhead{background:linear-gradient(135deg,#0e3a5d,#146b8c);color:#fff;padding:12px 14px}.offhead h1{font-size:18px;margin:0 0 4px}.offhead p{margin:0;font-size:12px;opacity:.9}</style></head><body>'
+   +'<div class="offhead"><h1>喝光船長的蘭姆酒！沖繩5天4夜</h1><p>離線版・匯出 '+stamp+'・時間為當地時間，以船上公告為準</p></div>'
+   +'<nav class="offnav">'+tabs+'</nav><div class="tips">'+tips+'</div><div id="content">'+box.innerHTML+'</div></body></html>';
+  var url=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));
+  var a=document.createElement('a');a.href=url;a.download='沖繩離線行程.html';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},3000);
+  toast('✅ 已下載離線行程（含 '+ok+'/'+imgs.length+' 張圖，約 '+(doc.length/1048576).toFixed(1)+' MB）');
+ }catch(e){toast('完整版打包失敗，改下載文字版');document.getElementById('offline-dl').click();}
+ finally{OFFBUSY=false;}
+}
 function downloadOffline(){
  var trip=(typeof OfflineTrip!=='undefined')&&OfflineTrip.snapshot(PLAN,DAYS,SHIP_EVENTS);
  if(!trip){toast('排程還沒讀到，先下載備用離線檔');return true;}

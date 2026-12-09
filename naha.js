@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function showView(view, scroll = true) {
     if (market && !["discussion", "ranks", "shopping"].includes(view)) view = "shopping";
     if (!market && view === "ranks") view = "discussion";
-    if (view === "guide" || (!market && (view === "itinerary" || view === "schedule"))) view = "discussion";
+    if (view === "guide" || (!market && view === "itinerary")) view = "discussion";
     view = panels.includes(view) ? view : "discussion";
     const finalLink = $("final-link");
     if (finalLink) finalLink.href = "itinerary.html?day=" + port.date;
