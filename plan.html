@@ -544,6 +544,7 @@ function renderStatus(){
  document.getElementById('status').innerHTML=!planLoaded?'<span>共用排程未載入</span>':PLAN.finalized?'<span>已定案 · 唯讀</span>':
   (!canEdit()?'<span>唯讀・尚未設定寫入服務</span>':(Date.now()>=dl?'<span>編輯已截止，可定案</span>':'<span>排程草稿</span><span>編輯截止 <b>'+esc(date)+'</b></span>'));
  document.getElementById('finBtn').disabled=!planLoaded||!!PLAN.finalized;
+ try{document.getElementById('finBtn').hidden=sessionStorage.getItem('admin_ok')!=='1';}catch(e){}
 }
 function boardSequence(it){
  var seq=[];

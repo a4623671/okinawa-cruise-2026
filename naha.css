@@ -376,3 +376,5 @@ button.rank-photo:disabled { cursor: default; }
   body:not(.market) .catalog-preview .catalog-photo { grid-area: 1 / 1 / span 4; height: 84px; margin: 0; }
   body:not(.market) .catalog-yt-link { min-height: 32px; margin-left: 105px; }
 }
+
+.empty-shop{text-align:center;padding:28px 16px;border:1px dashed #c9d6cf;border-radius:16px;background:#fff;margin-top:8px}.empty-shop .empty-ico{font-size:40px}.empty-shop p{margin:8px 0 14px;color:#41584f}.empty-go{border:none;border-radius:999px;background:#0e6e5a;color:#fff;font-weight:800;padding:11px 22px;font-size:15px}

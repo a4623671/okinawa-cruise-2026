@@ -946,7 +946,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const message = !name ? "選擇名字後，就能建立自己的採買清單。" :
         catalogState === "error" ? "商品資料暫時讀不到，請到「選商品」重新讀取。" :
         catalogState !== "ready" ? "正在讀取商品…" : "清單還沒有採買項目。可以直接記一筆，或從「選商品」加入。";
-      target.replaceChildren(Object.assign(document.createElement("p"), { className: "notice", textContent: message }));
+      const box = Object.assign(document.createElement("div"), { className: "empty-shop" });
+      box.append(Object.assign(document.createElement("div"), { className: "empty-ico", textContent: name ? "🧺" : "👋" }),
+        Object.assign(document.createElement("p"), { textContent: name ? message : "先選你的名字，就能記自己的採買、估金額和台幣換算。" }));
+      const go = Object.assign(document.createElement("button"), { type: "button", className: "empty-go",
+        textContent: name ? "🛍 去選商品" : "選我的名字" });
+      go.addEventListener("click", () => name ? (location.hash = "#discussion") : askName(() => render(), "開始記採買"));
+      if (!name || catalogState === "ready") box.append(go);
+      target.replaceChildren(box);
       return;
     }
     const groups = new Map();
