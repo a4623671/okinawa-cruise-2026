@@ -359,7 +359,7 @@ body.printing #printtips .customs ul{column-count:1}
 .pq{display:block;font-size:13px;font-weight:800;padding:3px 9px;border-radius:10px;white-space:nowrap;text-align:left}
 .pq.ok{background:#e6f6ec;color:#17603a}.pq.warn{background:#fff1d6;color:#8a5300}.pq.bad{background:#fde3e0;color:#a3261a}
 .arrv{display:block;margin-top:2px;font-size:12px;color:#a3261a;font-weight:700}
-.arrbtn{background:#e8f6ee!important;color:#17603a!important}
+.arrbtn{display:none!important}.stop.now .arrbtn{display:inline-flex!important;background:#e05307!important;color:#fff!important;border-color:#e05307!important}
 .fab .dbg{font-size:14px;min-width:44px;width:auto!important;padding:0 10px;border-radius:22px}.fab .dbg.on{background:#e05307;color:#fff}
 .dbgp{position:fixed;left:10px;right:10px;bottom:16px;z-index:40;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(15,34,58,.28);padding:12px 14px 14px;font-size:13px;max-height:70vh;overflow:auto}
 .dbgh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dbgh b{font-size:15px}.dbgh span{flex:1;font-weight:800;color:#e05307;font-size:18px}.dbgh button{border:none;background:#eef2f7;border-radius:50%;width:30px;height:30px}
@@ -1030,7 +1030,7 @@ function dayHTML(d,di){
   var c=coordOf(x.o);
   if(c)acts+='<a href="https://www.google.com/maps/dir/?api=1&destination='+c[0]+','+c[1]+'&travelmode=walking" target="_blank" rel="noopener">📍 導航</a>';
   acts+='<button onclick="switchDay('+di+');openMap()">🗺 地圖</button>';
-  if(isAct&&byt!=null)acts+=(ARV!=null?'<button onclick="clearArrive('+di+','+k+')">↩ 取消到達</button>':'<button class="arrbtn" onclick="markArrive('+di+','+k+')">✅ 到了</button>');
+  if(isAct&&byt!=null)acts+=(ARV!=null?'<button onclick="clearArrive('+di+','+k+')">↩ 取消到達</button>':'<button class="arrbtn" onclick="markArrive('+di+','+k+')">📍 按此記錄抵達</button>');
   var mc=matchCard(x.o);
   var pics=[];
   function addPic(u){if(u&&pics.indexOf(u)<0&&pics.length<3)pics.push(u);}
