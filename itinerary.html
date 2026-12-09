@@ -361,6 +361,16 @@ body.printing #printtips .customs ul{column-count:1}
 .arrv{display:block;margin-top:2px;font-size:12px;color:#a3261a;font-weight:700}
 .arrbtn{background:#e8f6ee!important;color:#17603a!important}
 .fab .dbg{font-size:14px;min-width:44px;width:auto!important;padding:0 10px;border-radius:22px}.fab .dbg.on{background:#e05307;color:#fff}
+.dbgp{position:fixed;left:10px;right:10px;bottom:16px;z-index:40;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(15,34,58,.28);padding:12px 14px 14px;font-size:13px;max-height:70vh;overflow:auto}
+.dbgh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dbgh b{font-size:15px}.dbgh span{flex:1;font-weight:800;color:#e05307;font-size:18px}.dbgh button{border:none;background:#eef2f7;border-radius:50%;width:30px;height:30px}
+.dbgp select{width:100%;padding:8px;border-radius:10px;border:1px solid #d5dde8;font-size:14px}
+.dbgl{margin:10px 0 5px;color:#5b6b80;font-size:12px;font-weight:700}
+.dbgstops{display:flex;flex-direction:column;gap:5px}
+.dbgst{display:flex;align-items:center;gap:8px;border:1px solid #e3e8ef;background:#f8fafc;border-radius:10px;padding:6px 9px;text-align:left;font-size:13px}
+.dbgst b{flex:none;width:22px;height:22px;border-radius:50%;background:#14294a;color:#fff;display:grid;place-items:center;font-size:12px}.dbgst span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbgst i{font-style:normal;color:#5b6b80}
+.dbgst.on{border-color:#e05307;background:#fff3ea}.dbgst.on b{background:#e05307}
+.dbgp input[type=range]{width:100%;accent-color:#e05307}
+.dbgrow{display:flex;gap:6px;margin-top:8px}.dbgrow button{flex:1;border:1px solid #d5dde8;background:#f4f7fb;border-radius:10px;padding:7px 0;font-weight:700;font-size:13px}#dbgReal.on{background:#14294a;color:#fff}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -429,6 +439,14 @@ body.printing #printtips .customs ul{column-count:1}
 <button type="button" id="askTextOnly">🖼️ 只要文字圖</button>
 </div>
 </div>
+</div>
+<div id="dbgPanel" class="dbgp" hidden>
+<div class="dbgh"><b>🐞 模擬時間</b><span id="dbgT"></span><button onclick="document.getElementById('dbgPanel').hidden=true" aria-label="關閉">✕</button></div>
+<select id="dbgDay" onchange="dbgFill()"></select>
+<div class="dbgl">跳到第幾站</div><div id="dbgStops" class="dbgstops"></div>
+<div class="dbgl">拖曳時間</div><input id="dbgRange" type="range" step="5" oninput="dbgSlide(this.value)">
+<div class="dbgrow"><button onclick="dbgStep(-15)">−15分</button><button onclick="dbgStep(-5)">−5分</button><button onclick="dbgStep(5)">＋5分</button><button onclick="dbgStep(15)">＋15分</button></div>
+<div class="dbgrow"><button id="dbgReal" onclick="dbgSet(null)">⏱ 真實時間</button><button onclick="dbgClearArr()">🧹 清除到達</button></div>
 </div>
 <div class="fab">
 <button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" onclick="debugTime()">🐞</button>
@@ -537,21 +555,26 @@ function markArrive(di,k){
  renderAll();locateNowQuiet();toast('✅ 已記錄 '+hm2s(m)+' 到達，後面行程已順延');
 }
 function clearArrive(di,k){var a=arrAll(),dk=DAYS[di].k;if(a[dk]){delete a[dk][k];try{localStorage.setItem('itinArrive',JSON.stringify(a));}catch(e){}}renderAll();locateNowQuiet();}
-function debugTime(){
- var cur=NOWOVR?new Date(NOWOVR):null;
- var d0=DAYS.find(function(d){return d.k===curDay;})||DAYS[1];
- var def=cur?'':(d0.k.slice(5).replace('-','/')+' 10:30');
- if(cur){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});if(dd){var mm=Math.round((NOWOVR-dayStart(dd))/60000);def=dd.k.slice(5).replace('-','/')+' '+hm2s(mm);}}
- var v=prompt('🐞 模擬現在時間（當地時間，例：12/17 10:30）\n留空＝回到真實時間\n「清除到達」＝清掉所有「到了」紀錄',def);
- if(v===null)return;v=v.trim();
- if(v==='清除到達'){try{localStorage.removeItem('itinArrive');}catch(e){}renderAll();locateNowQuiet();toast('已清除到達紀錄');return;}
- if(!v){NOWOVR=null;try{localStorage.removeItem('itinDebugNow');}catch(e){}}
- else{var m=v.match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})$/);if(!m){toast('格式：12/17 10:30');return;}
-  var dk='2026-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2),dd=DAYS.find(function(d){return d.k===dk;});
-  if(!dd){toast('行程沒有這天');return;}
-  NOWOVR=dayStart(dd)+(+m[3]*60+ +m[4])*60000;try{localStorage.setItem('itinDebugNow',String(NOWOVR));}catch(e){}}
- paintDebug();renderAll();locateNowQuiet();
+function debugTime(){var pn=document.getElementById('dbgPanel');if(pn.hidden){dbgFill();pn.hidden=false;}else pn.hidden=true;}
+function dbgSet(ts){NOWOVR=ts;try{ts?localStorage.setItem('itinDebugNow',String(ts)):localStorage.removeItem('itinDebugNow');}catch(e){}paintDebug();renderAll();locateNowQuiet();dbgFill();}
+function dbgDay(){var dk=document.getElementById('dbgDay').value;return DAYS.find(function(d){return d.k===dk;});}
+function dbgFill(){
+ var ds=document.getElementById('dbgDay'),cur=null;
+ if(NOWOVR)cur=DAYS.find(function(d){var s0=dayStart(d);return NOWOVR>=s0&&NOWOVR<s0+864e5;});
+ if(!ds.options.length)DAYS.forEach(function(d){if(d.plan){var o=document.createElement('option');o.value=d.k;o.textContent=d.t+' '+d.port;ds.appendChild(o);}});
+ if(cur&&cur.plan)ds.value=cur.k;else if(!ds.value)ds.value=(DAYS.find(function(d){return d.k===curDay&&d.plan;})||DAYS[1]).k;
+ var d=dbgDay(),m=NOWOVR&&cur===d?Math.round((NOWOVR-dayStart(d))/60000):null;
+ var L=(TIMES[d.k]||[]).filter(function(x){return !x.skip&&x.s!=null&&!x.o.gap;});
+ var h='';L.forEach(function(x,i){var on=m!=null&&m>=x.s&&m<x.e;h+='<button class="dbgst'+(on?' on':'')+'" onclick="dbgStop('+i+')"><b>'+(i+1)+'</b><span>'+esc(String(x.o.t).replace(/✅/g,'').trim())+'</span><i>'+hm2s(x.s)+'</i></button>';});
+ document.getElementById('dbgStops').innerHTML=h;
+ var r=document.getElementById('dbgRange'),lo=L.length?Math.floor(L[0].s/5)*5-30:480,by=hm(dayBoard(d)||''),hi=by!=null?by+30:1200;
+ r.min=lo;r.max=hi;r.value=m!=null?m:lo;document.getElementById('dbgT').textContent=m!=null?hm2s(m):'真實時間';
+ document.getElementById('dbgReal').classList.toggle('on',!NOWOVR);
 }
+function dbgStop(i){var d=dbgDay(),L=(TIMES[d.k]||[]).filter(function(x){return !x.skip&&x.s!=null&&!x.o.gap;});var x=L[i];if(!x)return;dbgSet(dayStart(d)+Math.ceil(x.s+1)*60000);switchDay(DAYS.indexOf(d));setTimeout(function(){var el=document.querySelector('.plan.on .stop.now');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},50);}
+function dbgSlide(v){var d=dbgDay();document.getElementById('dbgT').textContent=hm2s(+v);clearTimeout(dbgSlide.t);dbgSlide.t=setTimeout(function(){dbgSet(dayStart(d)+(+v)*60000);},150);}
+function dbgStep(n){var d=dbgDay(),base=NOWOVR||dayStart(d)+(+document.getElementById('dbgRange').value)*60000;dbgSet(base+n*60000);}
+function dbgClearArr(){try{localStorage.removeItem('itinArrive');}catch(e){}renderAll();locateNowQuiet();dbgFill();toast('已清除到達紀錄');}
 function paintDebug(){var b=document.getElementById('fabDbg');if(!b)return;
  if(NOWOVR){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});b.textContent='🐞 '+(dd?hm2s(Math.round((NOWOVR-dayStart(dd))/60000)):'模擬');b.classList.add('on');}
  else{b.textContent='🐞';b.classList.remove('on');}}
