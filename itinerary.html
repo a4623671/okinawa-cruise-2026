@@ -355,10 +355,9 @@ body.printing #printtips .customs ul{column-count:1}
 .snb{flex:none;width:26px;height:26px;border-radius:50%;background:#7a3fa0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .snt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snm{flex:none;color:#6b5b7b;font-size:13px}
-.press{display:flex;gap:8px;margin:6px 0 8px}.press .pr{flex:1}
-.pr{border-radius:10px;padding:5px 10px;font-size:12px;line-height:1.35;text-align:left;border:1px solid}
-.pr span{display:block;opacity:.85}.pr b{font-size:14px}.pr small{display:block;opacity:.8}
-.pr.ok{background:#ecf8f1;border-color:#9fd6b4;color:#17603a}.pr.warn{background:#fff6e6;border-color:#f0c77a;color:#8a5300}.pr.bad{background:#fdeceb;border-color:#eba59c;color:#a3261a}
+.fab .press{display:flex;flex-direction:column;gap:3px;width:auto!important;height:auto!important;padding:6px 8px;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(15,34,58,.18);border:none}
+.pq{display:block;font-size:13px;font-weight:800;padding:3px 9px;border-radius:10px;white-space:nowrap;text-align:left}
+.pq.ok{background:#e6f6ec;color:#17603a}.pq.warn{background:#fff1d6;color:#8a5300}.pq.bad{background:#fde3e0;color:#a3261a}
 .arrv{display:block;margin-top:2px;font-size:12px;color:#a3261a;font-weight:700}
 .arrbtn{background:#e8f6ee!important;color:#17603a!important}
 .fab .dbg{font-size:14px;min-width:44px;width:auto!important;padding:0 10px;border-radius:22px}.fab .dbg.on{background:#e05307;color:#fff}
@@ -433,6 +432,7 @@ body.printing #printtips .customs ul{column-count:1}
 </div>
 <div class="fab">
 <button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" onclick="debugTime()">🐞</button>
+<button id="fabPress" class="press" type="button" hidden aria-label="時間壓力" onclick="toast(PRESSTIP)"></button>
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span></button>
 <button id="fabMe" class="geo-toggle" type="button" aria-label="定位" aria-pressed="false" onclick="locateMe()"><span aria-hidden="true">📍</span></button>
 <button id="fabMap" title="當日地圖" onclick="openMap()">🗺</button>
@@ -556,13 +556,14 @@ function paintDebug(){var b=document.getElementById('fabDbg');if(!b)return;
  if(NOWOVR){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});b.textContent='🐞 '+(dd?hm2s(Math.round((NOWOVR-dayStart(dd))/60000)):'模擬');b.classList.add('on');}
  else{b.textContent='🐞';b.classList.remove('on');}}
 function locateNowQuiet(){var r=findNow();NOWR=(r&&!r.toast)?r:null;paintNow();paintNowline();}
+var PRESSTIP='';
 function pressHTML(d){
  var by=dayBoard(d),byt=by?hm(by):null;if(byt==null||LASTRET[d.k]==null)return '';
  var ret=LASTRET[d.k],plan=PLANRET[d.k]!=null?PLANRET[d.k]:ret,buf=byt-ret,used=Math.max(0,ret-plan),tot=byt-plan;
  var nowm=Math.round((NOW()-dayStart(d))/60000),left=byt-nowm;
  var c1=buf<0?'bad':(buf<20?'warn':'ok'),c2=left<30?'bad':(left<90?'warn':'ok');
- return '<div class="press"><div class="pr '+c1+'"><span>回船扣打</span><b>'+(buf<0?('超過 '+fmtMin(-buf)):('剩 '+fmtMin(buf)))+'</b>'+(used>0?('<small>已用 '+fmtMin(used)+'／'+fmtMin(Math.max(0,tot))+'</small>'):'')+'</div>'
-  +'<div class="pr '+c2+'"><span>最後登船 '+by+'</span><b>'+(left<0?'已過':('剩 '+fmtMin(left)))+'</b></div></div>';
+ PRESSTIP='回船扣打：預留緩衝 '+fmtMin(Math.max(0,tot))+'，已用 '+fmtMin(used)+'，剩 '+fmtMin(Math.max(0,buf))+(buf<0?'（已超過 '+fmtMin(-buf)+'）':'')+'｜最後登船 '+by+'，還有 '+(left<0?'0分（已過）':fmtMin(left));
+ return '<span class="pq '+c1+'">🛟 '+(buf<0?('超 '+fmtMin(-buf)):fmtMin(buf))+'</span><span class="pq '+c2+'">⚓ '+(left<0?'已過':fmtMin(left))+'</span>';
 }
 function dayStart(d){var off=(WXCITY[d.port]||{}).off||'+09:00';return Date.parse(d.k+'T00:00:00'+off);}
 function dayOff(d){var it=PLAN&&PLAN.items[d.k];return (it&&it.off)||d.arr;}
@@ -1109,6 +1110,7 @@ function locateNow(){
 function paintNow(){
  document.querySelectorAll('.stop.now').forEach(function(x){x.classList.remove('now');});
  document.querySelectorAll('.nowbadge').forEach(function(x){x.remove();});
+ var _fp=document.getElementById('fabPress');if(_fp){_fp.hidden=true;_fp.innerHTML='';}
  if(!NOWR||NOWR.toast)return;
  var el=document.getElementById('stop-'+NOWR.di+'-'+NOWR.i);
  if(!el)return;
@@ -1117,8 +1119,7 @@ function paintNow(){
  var sp=document.createElement('span');sp.className='nowbadge';
  sp.textContent=(NOWR.kind==='cur'?'現在・剩 ':'等 ')+fmtMin(left);
  var sr=el.querySelector('.stopright');if(sr)sr.appendChild(sp);
- document.querySelectorAll('.press').forEach(function(x){x.remove();});
- var ph=pressHTML(DAYS[NOWR.di]);var sb=el.querySelector('.sub');if(ph&&sb){sb.insertAdjacentHTML('afterend',ph);}
+ var fp=document.getElementById('fabPress');if(fp){var ph=pressHTML(DAYS[NOWR.di]);fp.innerHTML=ph;fp.hidden=!ph;}
 }
 function paintNowline(){
  var now=NOW();
