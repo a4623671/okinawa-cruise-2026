@@ -516,6 +516,7 @@ function dayBoard(d){var it=PLAN&&PLAN.items[d.k];return (it&&it.board)||d.by;}
 function dayPlaceOf(d){var p=d&&d.port;return p==='那霸'?'naha':p==='宮古島'?'miyako':p==='石垣島'?'ishigaki':null;}
 function coordOf(o){if(!o)return null;if(o.lat!=null&&o.lng!=null)return [o.lat,o.lng];return null;}
 function samePort(o,d){var dp=dayPlaceOf(d);return !o.place||!dp||o.place===dp;}
+function canEdit(){return typeof TripData!=='undefined'&&TripData.canWrite();}
 function votesOf(id){return (VOTES&&VOTES[id])||[];}
 function roster(){return (PLAN&&PLAN.roster)||[];}
 function agreed(o){var ro=roster();if(!ro.length)return false;return ro.every(function(r){return (o.endorse||[]).indexOf(r)>=0;});}
@@ -815,7 +816,7 @@ function legbarHTML(C,toName){
 }
 function kvHTML(o,mc,late,di,k){
  var rows=[];
- rows.push(['⏱ 停留時間','<span style="display:inline-flex;align-items:center;gap:6px">'+fmtMin(o.min||0)+'<button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+')">✏️ 調整</button></span>']);
+ rows.push(['⏱ 停留時間','<span style="display:inline-flex;align-items:center;gap:6px">'+fmtMin(o.min||0)+(canEdit()?'<button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+')">✏️ 調整</button>':'')+'</span>']);
  if(o.from)rows.push(['🕙 預定時段',esc(o.from+(o.to?('–'+o.to):' 起'))]);
  if(o.kind)rows.push(['🎯 類型',esc(KINDN[o.kind]||o.kind)]);
  if(o.dishes&&o.dishes.length)rows.push(['🍴 推薦菜色',o.dishes.map(esc).join('<br>')]);
@@ -857,7 +858,7 @@ function legboxHTML(dk,key,C,toName){
   return '<button class="mbtn'+(m===cur?' on':'')+'" onclick="event.stopPropagation();pickLeg(\''+dk+'\',\''+key+'\',\''+m+'\')"><i>'+(MODEI[m]||'')+'</i><b>'+esc(MODEW[m]||m)+'</b><small>'+tm+'</small></button>';
  }).join('');
  var dst=(toName==='返回碼頭')?'・返回碼頭':(toName?('・到「'+esc(toName)+'」'):'');
- return '<div class="legbox"><div class="modes">'+btns+'</div><div class="legdesc">'+(MODEI[cur]||'')+' '+esc(MODEW[cur]||cur)+' <b>'+fmtMin(C.min)+'</b>'+dst+'（含移動時間）'+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</div></div>';
+ return '<div class="legbox">'+(canEdit()?'<div class="modes">'+btns+'</div>':'')+'<div class="legdesc">'+(MODEI[cur]||'')+' '+esc(MODEW[cur]||cur)+' <b>'+fmtMin(C.min)+'</b>'+dst+'（含移動時間）'+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</div></div>';
 }
 function pickLeg(dk,key,m){
  var it=PLAN.items[dk];if(!it)return;
@@ -1361,9 +1362,9 @@ function buildSubBody(di,k){
      var tm=(e&&e.min!=null)?(Math.round(e.min)+'分'):'—';
      return '<button class="smbtn'+(m===cur?' on':'')+'" onclick="event.stopPropagation();pickSubLeg('+di+','+k+','+i+',\''+m+'\')">'+(MODEI[m]||'')+tm+'</button>';
     }).join('');
-    h+='<div class="sleg"><span class="smodes">'+sbtns+'</span>'+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</div>';
+    h+='<div class="sleg">'+(canEdit()?'<span class="smodes">'+sbtns+'</span>':'<span>'+(MODEI[cur]||'')+' '+esc(MODEW[cur]||cur)+' <b>'+fmtMin(C.min)+'</b></span>')+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</div>';
    }
-   h+='<div class="sitem"><div class="srow'+(s.note?' note':'')+'"><span class="snm">'+(s.note?'📝 ':((locNo(i)||'·')+'. '))+esc(s.t)+'</span><span class="sdur">'+(s.note?'註解':('+'+fmtMin(t)+'・停留 '+fmtMin(s.min||0)+' <button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+','+i+')">✏️</button>'))+'</span></div>';
+   h+='<div class="sitem"><div class="srow'+(s.note?' note':'')+'"><span class="snm">'+(s.note?'📝 ':((locNo(i)||'·')+'. '))+esc(s.t)+'</span><span class="sdur">'+(s.note?'註解':('+'+fmtMin(t)+'・停留 '+fmtMin(s.min||0)+(canEdit()?' <button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+','+i+')">✏️</button>':'')))+'</span></div>';
    var spics=[],smc=matchCard(s);
    function addSPic(u){if(u&&spics.indexOf(u)<0&&spics.length<3)spics.push(u);}
    if(s.imgs&&s.imgs.length)s.imgs.forEach(addSPic);
