@@ -559,7 +559,7 @@ body.printing #printtips .customs ul{column-count:1}
 /* ================= 常數 ================= */
 var MEMO_BASE=[
  {d:0,id:'p-prep',t:'行前準備清單',n:'證件、服裝、網路、酒水、APP 等都在「搭船準備事項」',link:'prep.html'},
- {d:0,id:'p-taxapp',t:'下載並設定日本免稅／退稅 APP',n:'先綁好護照與退款方式（信用卡），到港購物時直接出示'},
+ {d:0,id:'p-taxapp',t:'看懂日本退稅新制（含各店做法、APP 下載）',n:'2026-11 起先付含稅價、12/19 石垣港上船前辦理；多數店家不必先裝 APP',link:'taxfree.html'},
  {d:0,id:'p-ics',t:'把本備忘錄加到手機行事曆',n:'按上方「📅 加到行事曆」，手機會用自己的鬧鐘提醒（網頁關掉也會響）'},
  {d:1,id:'d1-ticket',at:'13:30',t:'搶日本入境下船號碼牌',n:'一上船就去櫃台／照 APP 指示領取，號碼越前面越早下船'},
  {d:1,id:'d1-steak',at:'14:00',t:'預約鑽石牛排館',n:'鑽石卡權益，熱門時段很快滿'},
@@ -569,10 +569,11 @@ var MEMO_BASE=[
  {d:2,id:'d2-show',at:'09:00',t:'預約今晚劇場',n:'每天開放預約，晚了只剩站位'},
  {d:3,id:'d3-show',at:'09:00',t:'預約今晚劇場',n:''},
  {d:4,id:'d4-show',at:'09:00',t:'預約今晚劇場',n:''},
- {d:4,id:'d4-tax',at:'15:30',t:'石垣港海關退稅（最後一個日本港）',n:'商品保持未拆封、帶護照與購物紀錄；預留 60 分，辦完再於 18:00 前登船'},
- {d:4,id:'d4-bag',at:'21:00',t:'大件行李掛牌放門外',n:'依船方公告時間；隔天要用的放隨身包'},
+ {d:4,id:'d4-tax',at:'14:35',t:'石垣港退稅手續（最後一個日本港）',n:'鍾乳洞後搭計程車回碼頭辦理約 30 分；商品保持未拆封、帶護照與購物紀錄',link:'taxfree.html'},
+ {d:4,id:'d4-late',at:'10:00',t:'聯絡櫃台申請明天晚點下船',n:'到服務櫃台或用 APP 申請最後一批（自行提行李）下船時段；行李不要放門外'},
+ {d:4,id:'d4-bag',at:'21:00',t:'大件行李掛牌放門外（若申請晚下船可略過）',n:'依船方公告時間；隔天要用的放隨身包'},
  {d:4,id:'d4-bill',at:'21:30',t:'核對船上帳單',n:'APP 或櫃台確認刷卡金額'},
- {d:5,id:'d5-out',at:'07:00',t:'基隆下船',n:'對照「回台禁帶」：肉製品、水果不能帶；免稅菸酒額度'}
+ {d:5,id:'d5-out',at:'09:00',t:'基隆下船（晚點下船梯次）',n:'對照「回台禁帶」：肉製品、水果不能帶；免稅菸酒額度'}
 ];
 function memoLoad(){try{return JSON.parse(localStorage.getItem('itinMemo')||'{}');}catch(e){return {};}}
 function memoSave(m){try{localStorage.setItem('itinMemo',JSON.stringify(m));}catch(e){}}
@@ -634,7 +635,8 @@ function placeName(p){return PLACEN[p]||p;}
 var PORTIMG={
  '宮古島':'https://commons.wikimedia.org/wiki/Special:FilePath/Miyako%20hirara%20port.jpg?width=960',
  '那霸':'https://commons.wikimedia.org/wiki/Special:FilePath/Naha%20Port%20terminal%20Okinawa%20JAPAN.jpg?width=960',
- '石垣島':'https://commons.wikimedia.org/wiki/Special:FilePath/Port%20of%20Ishigaki%202.jpg?width=960'
+ '石垣島':'https://commons.wikimedia.org/wiki/Special:FilePath/Port%20of%20Ishigaki%202.jpg?width=960',
+ '基隆':'https://commons.wikimedia.org/wiki/Special:FilePath/Keelung%20Harbour%2020241105.jpg?width=960'
 };
 var PORTIMG2={
  '宮古島':'https://commons.wikimedia.org/wiki/Special:FilePath/202408%20%E4%B8%8A%E5%8D%88%E6%99%82%E5%88%BB%E7%9A%84%E5%AE%AE%E5%8F%A4%E5%B3%B6%E5%B9%B3%E8%89%AF%E6%B8%AF%20(75mm%E7%84%A6%E8%B7%9D).jpg?width=960',
@@ -1095,8 +1097,8 @@ function dayHTML(d,di){
   return '<div class="dayhead"><h2>'+d.t+'・'+esc(d.port)+' 返抵</h2><div class="times"><span>到港 '+d.arr+'</span><span>下船 依船方分批</span></div></div>'
    +'<div class="tl">'
    +'<div class="stop port"><h3>🚢 抵港</h3><div class="sub">'+d.arr+' 靠港・'+pier+'</div>'+pimg+'</div>'
-   +'<div class="stop port"><h3>🧳 下船・入境通關</h3><div class="sub">依船方前一晚公告的時段分批下船，領行李後過證照查驗、海關與動植物檢疫。</div></div>'
-   +'<div class="stop port"><h3>🏠 解散</h3><div class="sub">通關後在港區解散，各自返家。</div></div>'
+   +'<div class="stop port"><h3>🧳 下船・入境通關</h3><div class="sub">依船方前一晚公告的時段分批下船，領行李後過證照查驗、海關與動植物檢疫。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/West%20Passenger%20Terminal%2C%20Port%20of%20Keelung%2020140909%20night.jpg?width=960" alt="基隆港西岸旅客中心" onerror="this.style.display=\'none\'"></div>'
+   +'<div class="stop port"><h3>🏠 解散</h3><div class="sub">通關後在港區解散，各自返家。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/South%20Entrance%2C%20TRA%20Keelung%20Station%2020190502.jpg?width=960" alt="基隆車站" onerror="this.style.display=\'none\'"></div>'
    +'</div>'
    +'<div class="health"><h3>🛂 回台禁帶</h3><ul><li>肉類製品（含肉鬆、肉乾、含肉月餅）一律不可帶，初犯罰 20 萬</li><li>新鮮蔬果、生乳、種子苗木不可帶</li><li>酒類免稅 1 公升、捲菸 200 支，超量主動申報</li></ul></div>';
  }
