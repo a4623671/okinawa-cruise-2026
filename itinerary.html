@@ -1328,15 +1328,15 @@ function paintHead(){document.querySelectorAll('.mehead').forEach(function(e){e.
  var t=document.getElementById('cmpTxt');if(t)t.textContent=HEAD==null?(HEADON?'轉一下手機':'指北針'):('朝'+dirName(HEAD)+' '+Math.round(HEAD)+'°');}
 function onOri(e){var h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
  var a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;HEAD=(h+a+360)%360;if(!onOri.t)onOri.t=requestAnimationFrame(function(){onOri.t=0;paintHead();});}
-function toggleCompass(){
+function toggleCompass(auto){
  if(HEADON){HEADON=false;HEAD=null;window.removeEventListener('deviceorientationabsolute',onOri);window.removeEventListener('deviceorientation',onOri);paintHead();document.getElementById('cmpBtn').classList.remove('on');return;}
  function go(){HEADON=true;document.getElementById('cmpBtn').classList.add('on');if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOri);else window.addEventListener('deviceorientation',onOri);paintHead();
-  setTimeout(function(){if(HEADON&&HEAD==null)toast('讀不到方向感測器（電腦或不支援的瀏覽器）');},2500);
-  if(!ME&&GEOID==null)locateMe();}
- if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(function(r){r==='granted'?go():toast('需要允許「動作與方向」才能用指北針');}).catch(function(){toast('無法啟用方向感測');});}
+  if(!auto)setTimeout(function(){if(HEADON&&HEAD==null)toast('讀不到方向感測器（電腦或不支援的瀏覽器）');},2500);
+  if(!auto&&!ME&&GEOID==null)locateMe();}
+ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted')go();else if(!auto)toast('需要允許「動作與方向」才能用指北針');}).catch(function(){if(!auto)toast('無法啟用方向感測');});}
  else go();
 }
-function addCompassCtl(map){var C=L.Control.extend({options:{position:'topright'},onAdd:function(){var d=L.DomUtil.create('button','cmpbtn');d.id='cmpBtn';d.type='button';d.innerHTML='<span id="cmpRose" class="cmprose"><i>N</i></span><small id="cmpTxt">指北針</small>';L.DomEvent.disableClickPropagation(d);d.onclick=toggleCompass;return d;}});new C().addTo(map);paintHead();}
+function addCompassCtl(map){var C=L.Control.extend({options:{position:'topright'},onAdd:function(){var d=L.DomUtil.create('button','cmpbtn');d.id='cmpBtn';d.type='button';d.innerHTML='<span id="cmpRose" class="cmprose"><i>N</i></span><small id="cmpTxt">指北針</small>';L.DomEvent.disableClickPropagation(d);d.onclick=function(){toggleCompass();};return d;}});new C().addTo(map);paintHead();if(!HEADON)toggleCompass(true);}
 function mapFocusPin(k){
  var mk=MKREF[k];if(!mk||!MAP)return;
  try{MAP.setView(mk.getLatLng(),Math.max(MAP.getZoom(),16),{animate:false});}catch(e){}
