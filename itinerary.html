@@ -412,6 +412,13 @@ body.printing #printtips .customs ul{column-count:1}
 .wxnote{font-size:12px;opacity:.88;margin-top:4px;font-weight:400}
 .wxmore{margin-top:6px}.wxmore summary{cursor:pointer;font-size:12.5px;opacity:.95;list-style:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.18)}
 .wxmore summary::-webkit-details-marker{display:none}.wxmore summary::after{content:'▾'}.wxmore[open] summary::after{content:'▴'}
+.mehead{position:absolute;left:-30px;top:-30px;width:60px;height:60px;pointer-events:none;transform-origin:50% 50%;background:conic-gradient(from -30deg at 50% 50%,rgba(37,99,235,.55) 0deg,rgba(37,99,235,.0) 60deg,transparent 60deg);-webkit-mask:radial-gradient(circle,#000 0 29px,transparent 30px);mask:radial-gradient(circle,#000 0 29px,transparent 30px);transition:transform .15s linear}
+.mehead[hidden]{display:none}
+.cmpbtn{display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.cmpbtn small{font-size:12px;font-weight:700;color:#14294a;white-space:nowrap}
+.cmprose{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #d5dde8;display:block;transition:transform .15s linear;background:linear-gradient(#e11d48 0 50%,#94a3b8 50%) center/4px 24px no-repeat}
+.cmprose i{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;color:#e11d48;background:#fff;line-height:1;padding:0 2px}
+.cmpbtn.on{outline:2px solid #2563eb}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -1288,7 +1295,7 @@ function openMap(){
  document.getElementById('mapov').classList.add('open');MAPOPEN=true;
  setTimeout(function(){
   if(!window.L){document.getElementById('movMap').innerHTML='<div style="padding:20px">地圖元件載入失敗（需連網）</div>';return;}
-  if(!MAP){MAP=L.map('movMap');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);}
+  if(!MAP){MAP=L.map('movMap');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);addCompassCtl(MAP);}
   drawDayMap();
   setTimeout(function(){try{MAP.invalidateSize();}catch(e){}},150);
  },60);
@@ -1313,7 +1320,23 @@ function addMe(g,target){
   L.marker([ME[0],ME[1]],{icon:L.divIcon({className:'',html:'<div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #2563eb;transform:rotate('+b.toFixed(0)+'deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))"></div>',iconSize:[16,16],iconAnchor:[8,8]}),interactive:false}).addTo(g);
  }
  L.circleMarker([ME[0],ME[1]],{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(g).bindPopup('📍 我的位置（藍點）');
+ L.marker([ME[0],ME[1]],{interactive:false,zIndexOffset:-50,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="mehead"'+(HEAD==null?' hidden':'')+' style="transform:rotate('+(HEAD||0)+'deg)"></div>'})}).addTo(g);
 }
+var HEAD=null,HEADON=false;
+function paintHead(){document.querySelectorAll('.mehead').forEach(function(e){e.hidden=HEAD==null;e.style.transform='rotate('+Math.round(HEAD||0)+'deg)';});
+ var c=document.getElementById('cmpRose');if(c){c.style.transform='rotate('+(-Math.round(HEAD||0))+'deg)';}
+ var t=document.getElementById('cmpTxt');if(t)t.textContent=HEAD==null?(HEADON?'轉一下手機':'指北針'):('朝'+dirName(HEAD)+' '+Math.round(HEAD)+'°');}
+function onOri(e){var h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
+ var a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;HEAD=(h+a+360)%360;if(!onOri.t)onOri.t=requestAnimationFrame(function(){onOri.t=0;paintHead();});}
+function toggleCompass(){
+ if(HEADON){HEADON=false;HEAD=null;window.removeEventListener('deviceorientationabsolute',onOri);window.removeEventListener('deviceorientation',onOri);paintHead();document.getElementById('cmpBtn').classList.remove('on');return;}
+ function go(){HEADON=true;document.getElementById('cmpBtn').classList.add('on');if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOri);else window.addEventListener('deviceorientation',onOri);paintHead();
+  setTimeout(function(){if(HEADON&&HEAD==null)toast('讀不到方向感測器（電腦或不支援的瀏覽器）');},2500);
+  if(!ME&&GEOID==null)locateMe();}
+ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(function(r){r==='granted'?go():toast('需要允許「動作與方向」才能用指北針');}).catch(function(){toast('無法啟用方向感測');});}
+ else go();
+}
+function addCompassCtl(map){var C=L.Control.extend({options:{position:'topright'},onAdd:function(){var d=L.DomUtil.create('button','cmpbtn');d.id='cmpBtn';d.type='button';d.innerHTML='<span id="cmpRose" class="cmprose"><i>N</i></span><small id="cmpTxt">指北針</small>';L.DomEvent.disableClickPropagation(d);d.onclick=toggleCompass;return d;}});new C().addTo(map);paintHead();}
 function mapFocusPin(k){
  var mk=MKREF[k];if(!mk||!MAP)return;
  try{MAP.setView(mk.getLatLng(),Math.max(MAP.getZoom(),16),{animate:false});}catch(e){}
@@ -1546,7 +1569,7 @@ function openSubMap(di,k){
  document.getElementById('mapov').classList.add('open');MAPOPEN=true;
  setTimeout(function(){
   if(!window.L){document.getElementById('movMap').innerHTML='<div style="padding:20px">地圖元件載入失敗（需連網）</div>';return;}
-  if(!MAP){MAP=L.map('movMap');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);}
+  if(!MAP){MAP=L.map('movMap');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);addCompassCtl(MAP);}
   drawSubMap();
   setTimeout(function(){try{MAP.invalidateSize();}catch(e){}},150);
  },60);
