@@ -352,7 +352,7 @@ body.printing #printtips .customs ul{column-count:1}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
-<script src="offline-export.js?v=20261208-latest"></script>
+<script src="offline-export.js?v=20261209-ship"></script>
 </head>
 <body>
 <div class="topbar">
@@ -459,6 +459,8 @@ var DAYS=[
  {k:'2026-12-20',t:'12/20',port:'基隆',arr:'07:00',dep:null,by:null,plan:false}
 ];
 var SLOTS=[['morning','🌅 上午'],['afternoon','☀️ 下午'],['evening','🌙 晚上']];
+// 船上活動：船已離港，不進港口時間軸、不計回船緩衝；只列在當日「上船」之後（日視圖、文字版、離線檔共用）
+var SHIP_EVENTS={'2026-12-19':[{at:'22:15',t:'白色閃耀派對',desc:'15 樓氛圍泳池和溫泉・大家穿白色（白色之夜）'}]};
 var KINDN={spot:'景點',food:'餐飲',shop:'購物',souv:'伴手禮',feat:'特色'};
 var KINDC={spot:'b-spot',food:'b-food',shop:'b-shop',souv:'b-souv',feat:'b-feat'};
 var PORT={
@@ -493,7 +495,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
+var VER='20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -876,6 +878,7 @@ function picScroll(el){
  [].slice.call(el.children).forEach(function(c,j){var d=Math.abs(c.offsetLeft-el.scrollLeft);if(d<best){best=d;i=j;}});
  [].slice.call(dots.children).forEach(function(d,j){d.classList.toggle('on',j===i);});
 }
+function shipHTML(k){return (SHIP_EVENTS[k]||[]).map(function(e){return '<div class="stop port"><h3>🎉 '+esc(e.at)+' '+esc(e.t)+'</h3><div class="sub">'+esc(e.desc)+'</div></div>';}).join('');}
 function dayHTML(d,di){
  if(!d.plan){
   var info=d.k==='2026-12-16'
@@ -981,6 +984,7 @@ function dayHTML(d,di){
  var pimg=(PORTIMG2[d.port]||PORTIMG[d.port])?('<img class="ph" loading="lazy" src="'+(PORTIMG2[d.port]||PORTIMG[d.port])+'" onerror="this.style.display=\'none\'">'):'';
  h+= by?('<div class="stop port"><h3>🚢 上船</h3><div class="sub">上船 '+by+(d.dep?('・離港 '+d.dep):'')+'・預估返抵碼頭 '+hm2s(tm)+'（緩衝 '+fmtMin(Math.max(0,byt-tm))+(tm>byt?'・⚠️ 已超過':'')+'）</div>'+pimg+'</div>')
  :('<div class="stop port"><h3>🚢 啟航</h3><div class="sub">'+(d.dep?('離港 '+d.dep):'')+'・登船後自由活動</div>'+pimg+'</div>');
+ h+=shipHTML(d.k);
  h+='</div>';
  TIMES[d.k]=list.slice().sort(function(a,b){return ((a.s==null)?1e9:a.s)-((b.s==null)?1e9:b.s);});
  var t=cache.totals[d.k]||{used:0,cap:null,over:0,miss:false};
@@ -1491,7 +1495,7 @@ function saveMinEdit(){
 }
 /* ================= 離線／PDF ================= */
 function downloadOffline(){
- var trip=(typeof OfflineTrip!=='undefined')&&OfflineTrip.snapshot(PLAN,DAYS);
+ var trip=(typeof OfflineTrip!=='undefined')&&OfflineTrip.snapshot(PLAN,DAYS,SHIP_EVENTS);
  if(!trip){toast('排程還沒讀到，先下載備用離線檔');return true;}
  var url=URL.createObjectURL(new Blob([OfflineTrip.render(trip)],{type:'text/html;charset=utf-8'}));
  var a=document.createElement('a');a.href=url;a.download='沖繩離線行程.html';
@@ -1688,6 +1692,7 @@ function buildTripText(){
    else if(off!=null)endT=hm(off);
    var bt=by?hm(by):null;
     if(by)L.push('🚢 '+by+' 上船'+(endT!=null?('｜'+hm2s(endT)+' 返抵（緩衝'+fmtMinTight(Math.max(0,bt-endT))+(endT>bt?'・⚠️超標':'')+'）'):''));
+    (SHIP_EVENTS[d.k]||[]).forEach(function(e){L.push('🎉 '+e.at+' '+e.t+'・'+e.desc);});
   });
   L.push('');
   L.push(SEP_EQ);

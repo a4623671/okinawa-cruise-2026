@@ -6,16 +6,16 @@ const OfflineTrip = (() => {
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Taipei",
   });
 
-  function snapshot(plan, days) {
+  function snapshot(plan, days, ships) {
     const updated = Date.parse(plan?.updated);
     if (!Number.isFinite(updated) || !Array.isArray(days) || !days.length ||
         !days.every(day => plan.items?.[day.k]?.slots)) return null;
     const version = new Date(updated).toISOString();
     const status = plan.finalized === true ? "已定案" : "草稿・尚未定案";
-    return { plan, days, version, status, label: status + " · " + stamp.format(updated) };
+    return { plan, days, version, status, ships: ships || {}, label: status + " · " + stamp.format(updated) };
   }
 
-  function render({ plan, days, version, status }) {
+  function render({ plan, days, version, status, ships }) {
     const sections = days.map(day => {
       const details = plan.items[day.k];
       const times = [
@@ -34,7 +34,9 @@ const OfflineTrip = (() => {
         }).join("");
         return `<h3>${label}</h3><ol>${rows}</ol>`;
       }).join("");
-      return `<section><h2>${html(day.k)} ${html(day.port)}</h2><ul class="times">${times}</ul>${groups}</section>`;
+      const events = (ships || {})[day.k] || [];
+      const shipGroup = events.length ? `<h3>船上活動</h3><ol>${events.map(event => `<li><strong>${html(event.t)}</strong><br>${html([event.at, event.desc].filter(Boolean).join(" · "))}</li>`).join("")}</ol>` : "";
+      return `<section><h2>${html(day.k)} ${html(day.port)}</h2><ul class="times">${times}</ul>${groups}${shipGroup}</section>`;
     }).join("\n");
 
     return `<!doctype html>
