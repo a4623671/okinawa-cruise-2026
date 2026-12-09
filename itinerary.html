@@ -377,7 +377,7 @@ body.printing #printtips .customs ul{column-count:1}
 .dbgrow{display:flex;gap:6px;margin-top:8px}.dbgrow button{flex:1;border:1px solid #d5dde8;background:#f4f7fb;border-radius:10px;padding:7px 0;font-weight:700;font-size:13px}#dbgReal.on{background:#14294a;color:#fff}
 .trip-actions{display:flex;align-items:center;gap:6px}
 .trip-actions .ta-main{background:#14294a;color:#fff;border-color:#14294a;font-weight:700}
-.trip-actions .ta-ic{width:36px;padding:6px 0;text-align:center}
+.trip-actions .ta-ic{width:34px;padding:6px 0;text-align:center}.trip-actions>button{padding:6px 9px}.trip-actions{gap:5px}
 .ta-sep{flex:none;width:1px;height:22px;background:#d8e0ea;margin:0 2px}
 .dlmenu{position:fixed;z-index:60;width:220px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,34,58,.25);padding:6px;display:flex;flex-direction:column}
 .dlmenu[hidden]{display:none}
@@ -390,6 +390,13 @@ body.printing #printtips .customs ul{column-count:1}
 .tstep{font-size:12px;color:#e05307;font-weight:800}.tcard h4{margin:2px 0 4px;font-size:17px}.tcard p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#33475b}
 .tbtns{display:flex;align-items:center;gap:6px}.tbtns span{flex:1}.tbtns button{border:1px solid #d5dde8;background:#f4f7fb;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
 .tbtns .tnext{background:#14294a;color:#fff;border-color:#14294a}.tbtns .tskip{border:0;background:none;color:#6b7a8c}
+.hero{padding:8px 12px 8px}
+.hero .meta{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowline{margin-top:6px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 12px 0}
+.tips .customs{margin:0;padding:6px 12px;border-radius:18px;flex:0 0 auto}
+.tips .customs[open]{flex-basis:100%;border-radius:12px;padding:8px 12px}
+.tips .customs summary{font-size:13px}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -423,8 +430,9 @@ body.printing #printtips .customs ul{column-count:1}
 </div>
 <div id="printmeta" class="printonly"></div>
 <div id="printtips" class="printonly"></div>
+<div class="tips">
 <details class="customs">
-<summary>🛂 回台禁帶提醒（出發前必看）</summary>
+<summary>🛂 回台禁帶</summary>
 <ul>
 <li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
 <li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
@@ -434,7 +442,7 @@ body.printing #printtips .customs ul{column-count:1}
 </ul>
 </details>
 <details class="customs" style="background:#eef7ff;border-color:#cfe4f7;color:#0e3a5d">
-<summary>🌬 靠港風浪標準參考（為什麼會「跳港」）</summary>
+<summary>🌬 跳港標準</summary>
 <ul>
 <li>一般港口：持續風 <b>34–38 節</b>（約 8 級風）為船長／港務局取消靠港的紅線；預報<b>陣風超過 40 節</b>常直接取消（例如突尼西亞拉古萊特港即以此判定）</li>
 <li>浪高：外海湧浪達 <b>4 公尺</b>＋陣風 45 節 → 船長啟動船內避難管制（關閉戶外甲板、泳池洩水、旅客留在船艙）</li>
@@ -443,6 +451,7 @@ body.printing #printtips .customs ul{column-count:1}
 <li>本頁風險等級僅為公開預報推估；<b>是否靠港一律由船長與當地港務局現場決定</b></li>
 </ul>
 </details>
+</div>
 <div class="day-nav">
 <div class="days" id="days"></div>
 <div id="geo-status" class="geo-status" role="status" hidden></div>
@@ -1118,7 +1127,7 @@ function dayHTML(d,di){
 }
 function renderAll(){
  document.getElementById('herometa').textContent='2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆'
-  +(PLAN&&PLAN.finalized?'・✅ 已定案':(PLAN&&PLAN.deadline?('・⏳ 定案截止 '+PLAN.deadline.slice(5,10)):''));
+  +(PLAN&&PLAN.finalized?'・✅ 已定案':'');
  renderDays();
  NOARR=true;DAYS.forEach(function(d,di){if(d.plan){try{dayHTML(d,di);}catch(e){}}});NOARR=false;
  var h='';
@@ -1631,7 +1640,7 @@ function printAppendix(){
  var el=document.getElementById('printgifts');if(!el)return;
  var voted=(CATALOG||[]).filter(function(c){return c.kind==='souv'&&votesOf(c.id).length>0;});
  var tips=document.getElementById('printtips');
- if(tips)tips.innerHTML='<h2>📌 出發前提醒</h2>'+[].map.call(document.querySelectorAll('body>.customs'),function(c){return '<div class="customs" style="'+(c.getAttribute('style')||'')+'"><b>'+c.querySelector('summary').innerHTML+'</b>'+c.querySelector('ul').outerHTML+'</div>';}).join('');
+ if(tips)tips.innerHTML='<h2>📌 出發前提醒</h2>'+[].map.call(document.querySelectorAll('.tips>.customs'),function(c){return '<div class="customs" style="'+(c.getAttribute('style')||'')+'"><b>'+c.querySelector('summary').innerHTML+'</b>'+c.querySelector('ul').outerHTML+'</div>';}).join('');
  var h='';
  h+='<h2>🎁 伴手禮（已勾選 '+voted.length+' 項）</h2>';
  if(!voted.length){h+='<p style="font-size:10.5pt;color:#555">尚未勾選伴手禮。</p>';}
