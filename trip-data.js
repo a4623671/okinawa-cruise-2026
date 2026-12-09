@@ -36,6 +36,8 @@
     }
   } catch {}
 
+  function existing0() { return document.querySelector("[data-trip-sync]"); }
+
   function askKey() {
     const value = prompt("輸入同步通行碼（只需輸入一次，會記在這支手機）。");
     if (!value || !value.trim()) return false;
@@ -72,17 +74,16 @@
     if (!route) return response(400, "不支援的寫入項目");
     if (!service) return response(503, "尚未設定共用寫入服務");
     const credential = key();
-    if (!credential) return response(401, "請先設定同步通行碼");
     return fetch(new URL("/write/" + route, service), {
       method: "PUT",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + credential },
+      headers: { "Content-Type": "application/json", ...(credential ? { Authorization: "Bearer " + credential } : {}) },
       body,
       signal,
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (!service) return; // 尚未設定共用寫入服務：不建立「同步設定」按鈕
+    if (!service || !existing0()) return; // 開放編輯：只在有管理標記的頁面顯示設定按鈕
     const existing = document.querySelector("[data-trip-sync]");
     const settings = existing || document.createElement("button");
     settings.type = "button";
@@ -103,5 +104,5 @@
     });
   });
 
-  window.TripData = { read, write, askKey, canWrite: () => Boolean(service && key()) };
+  window.TripData = { read, write, askKey, canWrite: () => Boolean(service) };
 })();
