@@ -865,6 +865,32 @@ document.addEventListener("DOMContentLoaded", () => {
     </details>`;
   }
 
+  let twdOn = false, twdRate = 0.21;
+  try { twdOn = localStorage.getItem("okinawa-shop-twd") === "1"; twdRate = +localStorage.getItem("okinawa-shop-rate") || 0.21; } catch {}
+  const yen = n => "¥" + Math.round(n).toLocaleString("en-US") + (twdOn ? `<small class="twd">≈NT$${Math.round(n * twdRate).toLocaleString("en-US")}</small>` : "");
+  function itemQty(profile, item) {
+    const saved = profile?.qty?.[item.id];
+    if (saved > 0) return saved;
+    const m = item.note && String(item.note).normalize("NFKC").match(/(\d+)\s*(?:盒|瓶|罐|包|個|件|組|套|條|支|片|台|份|杯|雙|袋|顆)\s*$/u);
+    return m ? Math.max(1, +m[1]) : 1;
+  }
+  function unitPrice(profile, item, pricing, legacy) {
+    const own = profile?.price?.[item.id];
+    if (own > 0) return { yen: own, own: true };
+    const nums = (pricing?.offers || []).map(offer => +offer[1]).filter(n => n > 0);
+    if (nums.length) return { yen: Math.min(...nums) };
+    const m = String(legacy || "").replace(/,/g, "").match(/(\d{2,})/);
+    return m ? { yen: +m[1] } : null;
+  }
+  function setShopField(field, id, value) {
+    const profile = shoppingProfile();
+    if (!profile || !hasShoppingItem(profile, id)) return;
+    const map = { ...(profile[field] || {}) };
+    if (value > 0) map[id] = value; else delete map[id];
+    if (!saveShoppingProfile({ ...profile, [field]: map })) announce("這次修改只保留在目前頁面");
+    renderShopping();
+  }
+
   function renderShopping() {
     const profile = shoppingProfile();
     const cards = portCatalog.filter(item => item.shopping && hasShoppingItem(profile, item.id));
@@ -876,7 +902,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const remaining = cards.filter(item => !profile.items[item.id]).length;
     $("shop-progress").hidden = !cards.length;
-    $("shop-summary").textContent = `待買 ${remaining}／${cards.length} 件`;
+    let total = 0, bought = 0, unpriced = 0;
+    for (const item of cards) {
+      const names = item.note ? { title: item.note } : NahaCatalog.names(item);
+      const pricing = item.note ? null : OkinawaShoppingPrices.forItem(item, names.title, names.original);
+      const unit = unitPrice(profile, item, pricing, item.price);
+      if (!unit) { unpriced++; continue; }
+      const sub = unit.yen * itemQty(profile, item);
+      total += sub;
+      if (profile.items[item.id]) bought += sub;
+    }
+    $("shop-summary").innerHTML = `待買 ${remaining}／${cards.length} 件<span class="shop-money">預估 <b>${yen(total)}</b>・已採買 <b>${yen(bought)}</b>・待買 ${yen(total - bought)}${unpriced ? `・${unpriced} 件未估價` : ""}</span><span class="twd-bar"><button type="button" id="twd-toggle" class="twd-btn${twdOn ? " on" : ""}" aria-pressed="${twdOn}">💱 ${twdOn ? "隱藏台幣" : "台幣換算"}</button>${twdOn ? `<button type="button" id="twd-rate" class="twd-rate">匯率 1 日圓 ≈ ${twdRate} 台幣（點改）</button>` : ""}</span>`;
     const count = $("shop-count");
     count.textContent = String(remaining);
     count.setAttribute("aria-label", `待買 ${remaining} 件`);
@@ -920,6 +956,13 @@ document.addEventListener("DOMContentLoaded", () => {
           </label>
           ${item.note ? `<button class="quiet shop-detail" type="button" data-remove-note="${e(item.id)}" aria-label="移除${e(title)}">移除</button>` :
             `<button class="quiet shop-detail" type="button" data-catalog-item="${e(item.id)}" aria-label="查看${e(title)}資料">詳情</button>`}
+          ${(() => {
+            const qty = itemQty(profile, item), unit = unitPrice(profile, item, pricing, legacyPrice);
+            return `<div class="shop-qty">
+              <span class="qty-step"><button type="button" data-qty="${e(item.id)}" data-step="-1" aria-label="減少${e(title)}數量" ${qty <= 1 ? "disabled" : ""}>−</button><b aria-label="數量">${qty}</b><button type="button" data-qty="${e(item.id)}" data-step="1" aria-label="增加${e(title)}數量">＋</button></span>
+              <button type="button" class="qty-price${unit ? "" : " none"}" data-uprice="${e(item.id)}" data-current="${unit ? unit.yen : ""}">${unit ? `${unit.own ? "自訂" : "約"} ${yen(unit.yen)}${qty > 1 ? ` × ${qty} = <b>${yen(unit.yen * qty)}</b>` : ""}` : "＋ 填價格"}</button>
+            </div>`;
+          })()}
           ${pricing ? shoppingPrices(pricing) : ""}
         </li>`;
       }).join("")}</ul>
@@ -1328,6 +1371,35 @@ document.addEventListener("DOMContentLoaded", () => {
   $("shop-note-form").addEventListener("submit", event => {
     event.preventDefault();
     addShoppingNote(notePhotoMatches($("shop-note").value).exact);
+  });
+  $("shop-summary").addEventListener("click", event => {
+    if (event.target.closest("#twd-toggle")) {
+      twdOn = !twdOn;
+      try { localStorage.setItem("okinawa-shop-twd", twdOn ? "1" : "0"); } catch {}
+      renderShopping();
+    } else if (event.target.closest("#twd-rate")) {
+      const v = prompt("1 日圓等於多少台幣？", String(twdRate));
+      const n = parseFloat(v);
+      if (n > 0 && n < 5) { twdRate = n; try { localStorage.setItem("okinawa-shop-rate", String(n)); } catch {} renderShopping(); }
+    }
+  });
+  $("shopping-list").addEventListener("click", event => {
+    const step = event.target.closest("[data-qty]");
+    if (step) {
+      event.preventDefault();
+      const profile = shoppingProfile(), id = step.dataset.qty;
+      const card = { id, note: profile?.notes?.[id]?.title };
+      setShopField("qty", id, Math.max(1, itemQty(profile, card) + +step.dataset.step));
+      return;
+    }
+    const price = event.target.closest("[data-uprice]");
+    if (price) {
+      event.preventDefault();
+      const value = prompt("單價（日圓），留空＝改回參考價", price.dataset.current || "");
+      if (value === null) return;
+      const n = +String(value).replace(/[^\d]/g, "");
+      setShopField("price", price.dataset.uprice, n);
+    }
   });
   $("shopping-list").addEventListener("change", event => {
     const id = event.target.dataset.bought;

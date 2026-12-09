@@ -1136,7 +1136,7 @@ function locateNow(){
  var t=(TIMES[DAYS[r.di].k]||[])[r.i];
  var nm=t?String(t.o.t).replace(/✅/g,'').trim():'';
  toast((r.kind==='cur'?'📍 目前：':'⏳ 下一站：')+nm+'（'+fmtMin(Math.abs(r.ts-NOW())/60000)+(r.kind==='cur'?'後結束':'後開始')+'）');
- var el=document.getElementById('stop-'+r.di+'-'+r.i);
+ var el=t?document.getElementById('stop-'+r.di+'-'+t.k):null;
  if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function paintNow(){
@@ -1144,7 +1144,7 @@ function paintNow(){
  document.querySelectorAll('.nowbadge').forEach(function(x){x.remove();});
  var _fp=document.getElementById('fabPress');if(_fp){_fp.hidden=true;_fp.innerHTML='';}
  if(!NOWR||NOWR.toast)return;
- var el=document.getElementById('stop-'+NOWR.di+'-'+NOWR.i);
+ var _t=(TIMES[DAYS[NOWR.di].k]||[])[NOWR.i];var el=_t?document.getElementById('stop-'+NOWR.di+'-'+_t.k):null;
  if(!el)return;
  el.classList.add('now');
  var left=Math.max(0,Math.round((NOWR.ts-NOW())/60000));
