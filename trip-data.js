@@ -58,8 +58,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (!service) return; // 尚未設定共用寫入服務：不建立「同步設定」按鈕
     const existing = document.querySelector("[data-trip-sync]");
-    if (existing && !service) return;
     const settings = existing || document.createElement("button");
     settings.type = "button";
     settings.hidden = false;
