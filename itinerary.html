@@ -349,6 +349,12 @@ body.printing #printgifts li{break-inside:avoid}
 body.printing #printgifts .pgv{color:#0f7b4d;font-weight:700}
 body.printing #printtips .customs{margin:0 0 6px;padding:6px 10px;font-size:11px;break-inside:avoid}
 body.printing #printtips .customs ul{column-count:1}
+.snums{display:flex;flex-direction:column;gap:6px;max-height:32vh;overflow:auto}
+.snum{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid #e2d9ee;border-radius:12px;background:#faf7fd;font:inherit;text-align:left;cursor:pointer}
+.snum:active{background:#efe6f7}
+.snb{flex:none;width:26px;height:26px;border-radius:50%;background:#7a3fa0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.snt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snm{flex:none;color:#6b5b7b;font-size:13px}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js"></script>
@@ -1419,7 +1425,7 @@ function drawSubMap(){
  document.getElementById('mapBack').hidden=false;
  document.getElementById('mapTitle').textContent='🧭 週邊：'+String(p.t).replace(/✅/g,'').trim();
  var pc=coordOf(p);
- if(pc){L.marker(pc,{icon:L.divIcon({className:'',html:'<div style="background:#94a3b8;color:#fff;min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;opacity:.9">★</div>',iconSize:[26,26]})}).addTo(LYR).bindTooltip('★ 主點（參考・不列入路線）',{permanent:true,direction:'top',offset:[0,-14]});}
+ if(pc){L.marker(pc,{icon:L.divIcon({className:'',html:'<div style="background:#94a3b8;color:#fff;min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #fff;opacity:.9">★</div>',iconSize:[26,26]})}).addTo(LYR).bindTooltip('★ 主點（不列入路線）',{direction:'top',offset:[0,-14]});}
  var loc=subLoc(p),bounds=[];
  loc.forEach(function(x,kk){
   var mk=L.marker(x.c,{icon:L.divIcon({className:'',html:pin((x.s.note?'📝':(kk+1)),(x.s.note?'#b3541e':'#7a3fa0'),26),iconSize:[26,26]})})
@@ -1435,12 +1441,14 @@ function drawSubMap(){
   var loc2=subLoc(p);
   for(var q=0;q<loc2.length-1;q++){var LC=legs[loc2[q+1].i];if(LC&&LC.coords&&LC.coords.length>1)L.polyline(LC.coords,legStyle(LC.mode)).addTo(LYR);}
   var tot=subTotals(p,legs).tot;var over=Math.max(0,tot-(+p.min||0));
-  var foot='<div style="margin-bottom:4px">週邊已排 <b>'+fmtMin(tot)+'</b>／主點停留 <b>'+fmtMin(p.min||0)+'</b>'+(over>0?('・<span style="color:#b3402a">超過 '+fmtMin(over)+'</span>'):'')+'・路線：週邊之間（不含主點往返）</div>';
+  var nStop=loc.filter(function(x){return !x.s.note;}).length;
+  var foot='<div style="margin-bottom:6px">週邊 <b>'+nStop+'</b> 站・已排 <b>'+fmtMin(tot)+'</b>'+(over>0?('・<span style="color:#b3402a">比主點停留 '+fmtMin(p.min||0)+' 多 '+fmtMin(over)+'</span>'):('・主點停留 '+fmtMin(p.min||0)))+'</div><div class="snums">';
   foot+=loc.map(function(x,kk){
    if(x.s.note)return '';
-   return '<button class="fmapbtn" onclick="mapFocusSub('+kk+')">📍 '+esc(String(x.s.t).slice(0,14))+'</button>';
-  }).join('');
+   return '<button class="snum" onclick="mapFocusSub('+kk+')"><span class="snb">'+(kk+1)+'</span><span class="snt">'+esc(String(x.s.t).replace(/✅/g,'').replace(/（[^）]*）?$/,'').trim())+'</span><span class="snm">'+fmtMin(x.s.min||0)+'</span></button>';
+  }).join('')+'</div>';
   document.getElementById('mapfoot').innerHTML=foot;
+  setTimeout(function(){if(LYR!==layer)return;MAP.invalidateSize();if(bounds.length){try{MAP.fitBounds(bounds,{padding:[30,30]});}catch(e){}}},60);
  });
 }
 
