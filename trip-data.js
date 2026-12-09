@@ -1,6 +1,6 @@
 (() => {
   // Set to the HTTPS origin of the deployed travel-data Worker.
-  const service = "";
+  const service = "https://travel-data.a4623671-97c.workers.dev";
   const keyName = "okinawa_sync_key_v1";
   const routes = new Map([
     ["/repos/a4623671/cruise-votes/contents/plan.json", "plan"],
@@ -15,7 +15,31 @@
   ]);
 
   function key() {
-    try { return sessionStorage.getItem(keyName) || ""; } catch { return ""; }
+    try { return localStorage.getItem(keyName) || sessionStorage.getItem(keyName) || ""; } catch { return ""; }
+  }
+
+  function setKey(value) {
+    try {
+      if (value) localStorage.setItem(keyName, value); else localStorage.removeItem(keyName);
+      sessionStorage.removeItem(keyName);
+      window.dispatchEvent(new Event("trip-sync-settings-changed"));
+      return true;
+    } catch { return false; }
+  }
+
+  // 分享連結可帶 #sync=通行碼，打開一次就記在這支手機
+  try {
+    const m = location.hash.match(/[#&]sync=([^&]{32,128})/);
+    if (m) {
+      setKey(decodeURIComponent(m[1]));
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  } catch {}
+
+  function askKey() {
+    const value = prompt("輸入同步通行碼（只需輸入一次，會記在這支手機）。");
+    if (!value || !value.trim()) return false;
+    return setKey(value.trim());
   }
 
   function response(status, message) {
@@ -73,17 +97,11 @@
         alert("共用寫入服務尚未啟用。仍可瀏覽資料。");
         return;
       }
-      const value = prompt("輸入管理者提供的同步通行碼。留空可清除本分頁的通行碼。");
+      const value = prompt("輸入同步通行碼（會記在這支手機）。留空可清除。");
       if (value === null) return;
-      try {
-        if (value.trim()) sessionStorage.setItem(keyName, value.trim());
-        else sessionStorage.removeItem(keyName);
-        window.dispatchEvent(new Event("trip-sync-settings-changed"));
-      } catch {
-        alert("瀏覽器無法儲存本分頁的通行碼。");
-      }
+      if (!setKey(value.trim())) alert("瀏覽器無法儲存通行碼。");
     });
   });
 
-  window.TripData = { read, write, canWrite: () => Boolean(service && key()) };
+  window.TripData = { read, write, askKey, canWrite: () => Boolean(service && key()) };
 })();

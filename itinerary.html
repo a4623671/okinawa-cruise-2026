@@ -1496,6 +1496,7 @@ function saveMinEdit(){
   if(el){el.scrollIntoView({block:'center',behavior:'smooth'});}
   if(si!=null&&el)setTimeout(function(){el.click();},250);
  });
+ if(!canEdit()&&TripData.askKey&&TripData.askKey()){renderAll();}
  if(!canEdit()){var m=localMins();m[localMinKey(DAYS[di].k,x.s,x.i,si,si==null?x.o.t:x.o.sub[si].t)]=v;try{localStorage.setItem(LOCAL_MIN_KEY,JSON.stringify(m));toast('✅ 已改為 '+fmtMin(v)+'（存在這支手機）');}catch(e){toast('無法儲存在這支手機');}return;}
  savePlan('plan: dwell '+(si!=null?'sub ':'')+v+'min (from 定稿)').then(function(){toast('✅ 已儲存 '+fmtMin(v));}).catch(function(e){toast('儲存失敗：'+(e.message||e));});
 }
