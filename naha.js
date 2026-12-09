@@ -410,7 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const item of NahaCatalog.coldProducts()) products.set(item.id, item);
       const ranked = NahaCatalog.withShoppingRanks(products);
       // 超市零食分類已併回伴手禮；比對完才改，已儲存的採買 ID 不變
-      portCatalog = ranked.items.map(item => item.group === "snacks" ? { ...item, group: "gift", category: "伴手禮" } : item);
+      portCatalog = ranked.items.map(item => item.group === "snacks" ? { ...item, group: "gift", category: "伴手禮", shopCategory: "零食" } : item);
       rankedIds = ranked.rankedIds;
       portCatalog.sort((a, b) => Number(Boolean(b.videos[0]?.taiwan)) - Number(Boolean(a.videos[0]?.taiwan)));
     } else {
@@ -912,36 +912,16 @@ document.addEventListener("DOMContentLoaded", () => {
     renderShopping();
   }
 
-  // 採買依店面分組：有明確店名的連鎖店歸為一組，其餘依價格資料的販售店。
-  const UNKNOWN_STORE = "待確認店面";
-  const STORE_CHAINS = [
-    [/Bic Camera|Kojima/, "Bic Camera"], [/Yodobashi|ヨドバシ/i, "Yodobashi Camera"], [/大國藥妝/, "大國藥妝"], [/唐吉訶德|donki/i, "唐吉訶德"],
-    [/松本清|Cocokara|マツモト/, "松本清"], [/SUNDRUG/i, "SUNDRUG"], [/鶴羽|ツルハ/, "鶴羽藥妝"],
-    [/Drug Eleven/i, "Drug Eleven"], [/Blue Seal/i, "Blue Seal"], [/Calbee/i, "Calbee PLUS"],
-    [/御菓子御殿/, "御菓子御殿"], [/蒙特多爾|モンテドール/, "蒙特多爾"], [/3COINS/, "3COINS"],
-    [/VANILLA/i, "VANILLA.DELI"], [/PARCO/i, "PARCO CITY"], [/山田電機|Yamada/i, "山田電機"],
-    [/ANA FESTA/i, "ANA FESTA"], [/JAL PLAZA/i, "JAL PLAZA"], [/Joshin|ジョーシン/, "Joshin"],
-  ];
-  function chainName(text) {
-    const hit = STORE_CHAINS.find(([pattern]) => pattern.test(text || ""));
-    return hit ? hit[1] : "";
-  }
-  // 販售方名稱整理成店名：去掉括號與「官方網店」之類的後綴
-  function sellerName(text) {
-    const chain = chainName(text);
-    if (chain) return chain;
-    if (/^楽天/.test(text)) return "樂天市場";
-    return String(text).replace(/[（(].*$/, "").replace(/官方網店|官網|網路商店|網店|官方店|官方網站|網路通販/g, "").trim() || text;
-  }
-  function storeName(item, pricing) {
-    if (item.note) return "自己記的";
-    const fromVenue = chainName(item.store);
-    if (fromVenue) return fromVenue;
-    const shop = pricing?.stores?.[0]?.[0];
-    if (shop) return chainName(shop) || shop.split(" ")[0];
-    const seller = pricing?.offers?.[0]?.[0];
-    if (seller && !/比價|第三方|整理頁|rank-king|Amazon/i.test(seller)) return sellerName(seller);
-    return UNKNOWN_STORE;
+  // 採買依類別分組：藥妝、零食、伴手禮、電器，其餘放「其他」。
+  const SHOP_CATEGORY_ORDER = ["藥妝", "零食", "伴手禮", "電器", "其他"];
+  function shopCategory(item) {
+    if (item.note) return "其他";
+    if (item.shopCategory) return item.shopCategory;
+    if (["beauty", "supplements", "cosmetics"].includes(item.group)) return "藥妝";
+    if (["snacks", "conbini"].includes(item.group)) return "零食";
+    if (["gift", "liquor", "food"].includes(item.group)) return "伴手禮";
+    if (item.group === "electronics") return "電器";
+    return "其他";
   }
 
   function renderShopping() {
@@ -988,23 +968,18 @@ document.addEventListener("DOMContentLoaded", () => {
       target.replaceChildren(box);
       return;
     }
-    const groups = new Map();
+    const groups = new Map(SHOP_CATEGORY_ORDER.map(category => [category, []]));
     for (const item of cards) {
       if ($("shop-pending").checked && profile.items[item.id]) continue;
-      const names = item.note ? { title: item.note } : NahaCatalog.names(item);
-      const pricing = item.note ? null : OkinawaShoppingPrices.forItem(item, names.title, names.original);
-      const venue = storeName(item, pricing);
-      if (!groups.has(venue)) groups.set(venue, []);
-      groups.get(venue).push(item);
+      groups.get(shopCategory(item)).push(item);
     }
-    // 店面未知的放最後
-    if (groups.has(UNKNOWN_STORE)) { const unknown = groups.get(UNKNOWN_STORE); groups.delete(UNKNOWN_STORE); groups.set(UNKNOWN_STORE, unknown); }
+    for (const [category, items] of [...groups]) if (!items.length) groups.delete(category);
     if (!groups.size) {
       target.textContent = "清單上的東西都買齊了。取消「只看待買」就能查看已買品項。";
       return;
     }
-    target.innerHTML = [...groups].map(([venue, items]) => `<section class="shop-group">
-      <div class="shop-heading"><h3>${e(venue)}</h3>${!market && items[0].storeSearch ? external(OkinawaCatalogLocations.mapURL(items[0].storeSearch), "地圖") : ""}</div>
+    target.innerHTML = [...groups].map(([category, items]) => `<section class="shop-group">
+      <div class="shop-heading"><h3>${e(category)}</h3></div>
       <ul>${items.map(item => {
         const { title, original } = item.note ? { title: item.note } : NahaCatalog.names(item);
         const productTitle = item.product ? NahaCatalog.names(item.product).title : "";
@@ -1018,15 +993,18 @@ document.addEventListener("DOMContentLoaded", () => {
             ${item.note && !item.product ? "" : photoSlot(item.product || item, "shop-thumb")}
             <span class="shop-names"><strong>${e(title)}</strong>${linkedTitle ? `<small class="shop-original">${e(linkedTitle)}</small>` : ""}${original ? `<small class="shop-original" lang="ja">${e(original)}</small>` : ""}${legacyPrice ? `<small class="shop-original">原清單參考 ${e(legacyPrice)}</small>` : ""}</span>
           </label>
-          ${item.note ? `<button class="quiet shop-detail" type="button" data-remove-note="${e(item.id)}" aria-label="移除${e(title)}">移除</button>` :
-            `<button class="quiet shop-detail" type="button" data-catalog-item="${e(item.id)}" aria-label="查看${e(title)}資料">詳情</button>`}
-          ${(() => {
+          <div class="shop-side">
+            ${item.note ? `<button class="quiet shop-detail" type="button" data-remove-note="${e(item.id)}" aria-label="移除${e(title)}">移除</button>` :
+              `<button class="quiet shop-detail shop-info" type="button" data-catalog-item="${e(item.id)}" aria-label="查看${e(title)}詳情" title="詳情">ⓘ</button>`}
+            ${(() => {
+              const qty = itemQty(profile, item);
+              return `<span class="qty-step"><button type="button" data-qty="${e(item.id)}" data-step="-1" aria-label="減少${e(title)}數量" ${qty <= 1 ? "disabled" : ""}>−</button><b aria-label="數量">${qty}</b><button type="button" data-qty="${e(item.id)}" data-step="1" aria-label="增加${e(title)}數量">＋</button></span>`;
+            })()}
+          </div>
+          <div class="shop-price-line">${(() => {
             const qty = itemQty(profile, item), unit = unitPrice(profile, item, pricing, legacyPrice);
-            return `<div class="shop-qty">
-              <span class="qty-step"><button type="button" data-qty="${e(item.id)}" data-step="-1" aria-label="減少${e(title)}數量" ${qty <= 1 ? "disabled" : ""}>−</button><b aria-label="數量">${qty}</b><button type="button" data-qty="${e(item.id)}" data-step="1" aria-label="增加${e(title)}數量">＋</button></span>
-              <button type="button" class="qty-price${unit ? "" : " none"}" data-uprice="${e(item.id)}" data-current="${unit ? unit.yen : ""}">${unit ? `${unit.own ? "自訂" : "約"} ${yen(unit.yen)}${qty > 1 ? ` × ${qty} = <b>${yen(unit.yen * qty)}</b>` : ""}` : "＋ 填價格"}</button>
-            </div>`;
-          })()}
+            return `<button type="button" class="qty-price${unit ? "" : " none"}" data-uprice="${e(item.id)}" data-current="${unit ? unit.yen : ""}">${unit ? `${unit.own ? "自訂" : "約"} ${yen(unit.yen)}${qty > 1 ? ` × ${qty} = <b>${yen(unit.yen * qty)}</b>` : ""}` : "＋ 填價格"}</button>`;
+          })()}</div>
           ${pricing ? shoppingPrices(pricing) : ""}
         </li>`;
       }).join("")}</ul>
