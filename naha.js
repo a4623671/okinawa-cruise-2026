@@ -912,6 +912,38 @@ document.addEventListener("DOMContentLoaded", () => {
     renderShopping();
   }
 
+  // 採買依店面分組：有明確店名的連鎖店歸為一組，其餘依價格資料的販售店。
+  const UNKNOWN_STORE = "待確認店面";
+  const STORE_CHAINS = [
+    [/Bic Camera|Kojima/, "Bic Camera"], [/Yodobashi|ヨドバシ/i, "Yodobashi Camera"], [/大國藥妝/, "大國藥妝"], [/唐吉訶德|donki/i, "唐吉訶德"],
+    [/松本清|Cocokara|マツモト/, "松本清"], [/SUNDRUG/i, "SUNDRUG"], [/鶴羽|ツルハ/, "鶴羽藥妝"],
+    [/Drug Eleven/i, "Drug Eleven"], [/Blue Seal/i, "Blue Seal"], [/Calbee/i, "Calbee PLUS"],
+    [/御菓子御殿/, "御菓子御殿"], [/蒙特多爾|モンテドール/, "蒙特多爾"], [/3COINS/, "3COINS"],
+    [/VANILLA/i, "VANILLA.DELI"], [/PARCO/i, "PARCO CITY"], [/山田電機|Yamada/i, "山田電機"],
+    [/ANA FESTA/i, "ANA FESTA"], [/JAL PLAZA/i, "JAL PLAZA"], [/Joshin|ジョーシン/, "Joshin"],
+  ];
+  function chainName(text) {
+    const hit = STORE_CHAINS.find(([pattern]) => pattern.test(text || ""));
+    return hit ? hit[1] : "";
+  }
+  // 販售方名稱整理成店名：去掉括號與「官方網店」之類的後綴
+  function sellerName(text) {
+    const chain = chainName(text);
+    if (chain) return chain;
+    if (/^楽天/.test(text)) return "樂天市場";
+    return String(text).replace(/[（(].*$/, "").replace(/官方網店|官網|網路商店|網店|官方店|官方網站|網路通販/g, "").trim() || text;
+  }
+  function storeName(item, pricing) {
+    if (item.note) return "自己記的";
+    const fromVenue = chainName(item.store);
+    if (fromVenue) return fromVenue;
+    const shop = pricing?.stores?.[0]?.[0];
+    if (shop) return chainName(shop) || shop.split(" ")[0];
+    const seller = pricing?.offers?.[0]?.[0];
+    if (seller && !/比價|第三方|整理頁|rank-king|Amazon/i.test(seller)) return sellerName(seller);
+    return UNKNOWN_STORE;
+  }
+
   function renderShopping() {
     const profile = shoppingProfile();
     const cards = portCatalog.filter(item => item.shopping && hasShoppingItem(profile, item.id));
@@ -959,10 +991,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const groups = new Map();
     for (const item of cards) {
       if ($("shop-pending").checked && profile.items[item.id]) continue;
-      const venue = item.note ? "自己記的" : item.store || "其他商品";
+      const names = item.note ? { title: item.note } : NahaCatalog.names(item);
+      const pricing = item.note ? null : OkinawaShoppingPrices.forItem(item, names.title, names.original);
+      const venue = storeName(item, pricing);
       if (!groups.has(venue)) groups.set(venue, []);
       groups.get(venue).push(item);
     }
+    // 店面未知的放最後
+    if (groups.has(UNKNOWN_STORE)) { const unknown = groups.get(UNKNOWN_STORE); groups.delete(UNKNOWN_STORE); groups.set(UNKNOWN_STORE, unknown); }
     if (!groups.size) {
       target.textContent = "清單上的東西都買齊了。取消「只看待買」就能查看已買品項。";
       return;
