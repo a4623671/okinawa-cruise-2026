@@ -300,19 +300,34 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const selected = (id, includeDrafts = true) => NahaCatalog.itemIds(id).some(key => selectedVote(key, includeDrafts));
-  const voteCount = id => new Set(NahaCatalog.itemIds(id).flatMap(key => list(shared.votes, key))).size;
+  const voterNames = id => [...new Set(NahaCatalog.itemIds(id).flatMap(key => list(shared.votes, key)).map(plain))];
+  const voteCount = id => voterNames(id).length;
+  const openThreads = new Set();
+  const commentsOf = id => NahaCatalog.itemIds(id).flatMap(key => list(shared.comments, key));
+  function threadHTML(id) {
+    const ids = NahaCatalog.itemIds(id);
+    const items = commentsOf(id);
+    const drafts = pending.filter(action => action.file === "comments" && ids.includes(action.card));
+    const rows = items.map(c => `<li><b>${e(plain(c?.n))}</b><span>${e(plain(c?.t))}</span></li>`).join("") +
+      drafts.map(c => `<li class="draft"><b>${e(c.name)}</b><span>${e(c.text)}</span><small>${c.publish ? (syncError ? "待送出" : "送出中…") : "草稿"}</small></li>`).join("");
+    return `<div class="thread">${rows ? `<ul>${rows}</ul>` : '<p class="muted">還沒有人留言，搶頭香。</p>'}
+      <form class="thread-form" data-thread-form="${e(id)}"><input maxlength="140" placeholder="${name ? "以 " + e(name) + " 留言…" : "說點什麼…"}" aria-label="留言" required><button class="button compact" type="submit">送出</button></form></div>`;
+  }
 
   function paintVote(button) {
     const id = button.dataset.vote;
     const action = NahaCatalog.itemIds(id).some(key => pendingVote(key, false));
     const active = selected(id, false);
-    const count = voteCount(id);
-    button.textContent = action ? (syncError ? "待送出" : active ? "投票中…" : "取消中…") : active ? "已投票" : "投一票";
+    const who = voterNames(id);
+    const faces = who.length ? `<span class="faces">${who.slice(0, 3).map(n => `<i>${e([...n][0] || "?")}</i>`).join("")}</span>` : "";
+    const label = action ? (syncError ? "待送出" : active ? "投票中…" : "取消中…") :
+      who.length ? `${who.length}` : "投票";
+    button.innerHTML = `👍 ${faces}<span>${label}</span>`;
     button.disabled = Boolean(action);
     button.setAttribute("aria-pressed", String(active));
     button.classList.toggle("selected", active);
-    button.title = active ? "再按一次取消投票" : "投一票";
-    button.parentElement.querySelector(".vote-count").textContent = `${count} 票`;
+    button.title = (who.length ? "已投：" + who.join("、") + "。" : "") + (active ? "再按一次取消投票" : "按一下投票");
+    button.setAttribute("aria-label", button.title);
   }
 
   function scheduleState(id) {
@@ -437,8 +452,12 @@ document.addEventListener("DOMContentLoaded", () => {
     renderNoteMatches();
   }
 
-  function catalogVote(id) {
-    return `<button class="button" type="button" data-vote="${e(id)}" aria-pressed="false">投一票</button><span class="vote-count">0 票</span>`;
+  function catalogVote(id, inline = true) {
+    const n = commentsOf(id).length;
+    const pill = `<button class="vote-pill" type="button" data-vote="${e(id)}" aria-pressed="false">👍 投票</button>`;
+    if (!inline) return pill;
+    return `${pill}<button type="button" class="thread-btn" data-thread="${e(id)}" aria-expanded="${openThreads.has(id)}">💬 ${n ? n + " 則" : "留言"}</button>
+      ${openThreads.has(id) ? threadHTML(id) : ""}`;
   }
 
   function photoSlot(item, className) {
@@ -516,7 +535,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </a>` : ""}
         </div>
         <div class="card-actions">${market ? "" : catalogVote(item.id)}
-          ${item.shopping ? `<button type="button" class="shop-save" data-shop-save="${e(item.id)}" aria-pressed="false">＋ 加入採買</button>` : ""}
+          ${market && item.shopping ? `<button type="button" class="shop-save" data-shop-save="${e(item.id)}" aria-pressed="false">＋ 加入採買</button>` : ""}
         </div>
       </article>`;
     }).join("");
@@ -585,7 +604,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!market) content.append(detail);
     const votes = $("catalog-detail-actions");
-    votes.innerHTML = market ? "" : `${catalogVote(item.id)}
+    votes.innerHTML = market ? "" : `${catalogVote(item.id, false)}
       <button class="quiet" type="button" data-discuss="${e(item.id)}" data-title="${e(title)}">留言</button>
       ${card?.stop ? `<button class="quiet" type="button" data-schedule="${e(card.id)}">試排時間</button>` : ""}`;
     updateCatalogDetail();
@@ -1220,6 +1239,18 @@ document.addEventListener("DOMContentLoaded", () => {
     $("name-form").requestSubmit();
   });
   $("member-name").addEventListener("input", () => $("member-name").setCustomValidity(""));
+  document.addEventListener("submit", event => {
+    const form = event.target.closest("[data-thread-form]");
+    if (!form) return;
+    event.preventDefault();
+    const input = form.querySelector("input"), text = input.value.trim(), id = NahaCatalog.primaryId(form.dataset.threadForm);
+    if (!text) return;
+    askName(() => {
+      queue({ file: "comments", card: id, name, text, ts: new Date().toISOString() });
+      openThreads.add(form.dataset.threadForm);
+      renderCatalog();
+    }, "儲存並留言");
+  });
   $("comment-form").addEventListener("submit", event => {
     event.preventDefault();
     const text = $("comment-input").value.trim();
@@ -1302,6 +1333,12 @@ document.addEventListener("DOMContentLoaded", () => {
       announce(saved ? "已移除品項" : "這次變更只保留在目前頁面");
     }
     else if (target.dataset.vote) vote(target.dataset.vote);
+    else if (target.dataset.thread) {
+      const id = target.dataset.thread;
+      openThreads.has(id) ? openThreads.delete(id) : openThreads.add(id);
+      renderCatalog();
+      if (openThreads.has(id)) document.querySelector(`[data-thread-form="${CSS.escape(id)}"] input`)?.focus({ preventScroll: true });
+    }
     else if (target.dataset.discuss) openDiscussion(target.dataset.discuss, target.dataset.title);
     else if (target.dataset.schedule) openSchedule(target.dataset.schedule);
     else if (target.dataset.openCard) showCatalogItem(target.dataset.openCard);
