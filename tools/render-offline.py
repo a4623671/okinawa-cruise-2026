@@ -1,6 +1,6 @@
 """Render a self-contained trip snapshot from a downloaded plan.json."""
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from html import escape
 import json
 from pathlib import Path
@@ -58,6 +58,8 @@ def render(plan, source):
             f"<ul class=\"times\">{times_html}</ul>{''.join(groups)}</section>"
         )
     version = escape(updated.isoformat(timespec="seconds"))
+    taipei = updated.astimezone(timezone(timedelta(hours=8)))
+    readable = escape(f"{taipei.year}/{taipei.month}/{taipei.day} {taipei:%H:%M}（台灣時間）")
     return f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -69,16 +71,31 @@ body {{ font: 1rem/1.55 system-ui,sans-serif; max-width: 42rem; margin: auto; pa
 h1 {{ line-height: 1.15; }} h2 {{ font-size: 1.3rem; }} h3 {{ font-size: 1rem; margin-bottom: .25rem; }}
 section {{ border-top: 1px solid #b8c4cf; margin-top: 1.5rem; }} li {{ margin-bottom: .35rem; overflow-wrap: anywhere; }}
 .times {{ list-style: none; padding: 0; }} time {{ overflow-wrap: anywhere; }}
+.stale {{ background: #fef3c7; color: #7c2d12; padding: .5rem .75rem; border-radius: .5rem; font-weight: 700; }}
 @media print {{ body {{ font-size: 10pt; }} h2,h3 {{ break-after: avoid; }} li {{ break-inside: avoid; }} }}
 </style>
 </head>
 <body>
 <main>
 <h1>MSC 榮耀號・沖繩 5 日離線行程</h1>
-<p><strong>{status}</strong>・排程資料版本 <time datetime="{version}">{version}</time></p>
+<p><strong>{status}</strong>・排程更新於 <time id="ver" datetime="{version}">{readable}</time></p>
+<p id="stale" class="stale" hidden>⚠️ 排程板上有比這份更新的行程。連網時請改開線上版，或重新下載離線行程檔。</p>
 <p>時間為停靠港當地時間。列出排程已填的時間和地點。請以船上公告確認當日最晚回船時間。</p>
 {chr(10).join(sections)}
 </main>
+<script>
+/* 連網時比對排程板，這份比較舊就提醒 */
+(function () {{
+  var mine = Date.parse(document.getElementById("ver").getAttribute("datetime"));
+  if (!navigator.onLine || !window.fetch || isNaN(mine)) return;
+  var ctl = window.AbortController ? new AbortController() : null;
+  if (ctl) setTimeout(function () {{ ctl.abort(); }}, 8000);
+  fetch("https://raw.githubusercontent.com/a4623671/cruise-votes/main/plan.json?t=" + Date.now(), {{ cache: "no-store", signal: ctl ? ctl.signal : undefined }})
+    .then(function (r) {{ return r.json(); }})
+    .then(function (p) {{ var live = Date.parse(p && p.updated); if (live > mine + 1000) document.getElementById("stale").hidden = false; }})
+    .catch(function () {{}});
+}})();
+</script>
 </body>
 </html>
 """

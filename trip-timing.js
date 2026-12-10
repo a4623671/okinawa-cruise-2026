@@ -7,7 +7,7 @@ const TripTiming = (() => {
     return 6371 * 2 * Math.asin(Math.sqrt(Math.min(1, arc)));
   }
 
-  function estMode(mode, km, drive) {
+  function estMode(mode, km, drive, busWait) {
     function pack(wait, ride, distance, src) {
       return { wait, ride, min: ride + wait, km: distance, src };
     }
@@ -19,7 +19,10 @@ const TripTiming = (() => {
     if (mode === "taxi") {
       return drive ? pack(2, drive.min, drive.km, "OSRM實測") : pack(2, km * 1.3 / 28 * 60, km * 1.3, "估算");
     }
-    if (mode === "bus") return pack(6, km * 1.4 / 16 * 60, km * 1.4, "等車6分+車速估");
+    if (mode === "bus") {
+      const wait = busWait == null ? 6 : busWait;
+      return pack(wait, km * 1.4 / 16 * 60, km * 1.4, "等車" + wait + "分+車速估");
+    }
     return pack(5, km * 1.25 / 28 * 60, km * 1.25, "等車5分+車速估");
   }
 

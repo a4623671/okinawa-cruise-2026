@@ -28,3 +28,8 @@ frame.addEventListener("load", () => {
     });
   }
 });
+
+// 離線用：第一次開啟後把行程存進手機，之後沒網路也打得開
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}

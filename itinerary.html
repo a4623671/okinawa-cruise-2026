@@ -433,6 +433,15 @@ body.printing #printtips .customs ul{column-count:1}
 .cmprose{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid #d5dde8;display:block;transition:transform .15s linear;background:linear-gradient(#e11d48 0 50%,#94a3b8 50%) center/4px 24px no-repeat}
 .cmprose i{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;color:#e11d48;background:#fff;line-height:1;padding:0 2px}
 .cmpbtn.on{outline:2px solid #2563eb}
+.offbar{margin-top:6px;background:#fef3c7;color:#7c2d12;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;line-height:1.45}.offbar[hidden]{display:none}
+.fabset{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.fabset[hidden]{display:none!important}
+.fab .fabmain{position:relative;background:#10293f;color:#fff;border-color:#10293f;font-size:22px}
+.fab .fabmain[aria-expanded="true"] .fmi{display:inline-block;transform:rotate(90deg)}
+.fab .fabmain.geo-on::after{content:'';position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#16a34a;border:2px solid #fff}
+#fabBadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e11d48;color:#fff;font:700 12px/20px system-ui;font-style:normal;padding:0 5px}
+body.dark .fab button{background:#1b2733;color:#dbe4ec;border-color:#2c3a49;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+body.dark .fab .fabmain{background:#0ea5e9;color:#062033;border-color:#0ea5e9}
+body.dark .fab .dbg.on{background:#e05307;color:#fff}
 .fab #fabMemo{position:relative}#memoBadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e11d48;color:#fff;font:700 12px/20px system-ui;font-style:normal;padding:0 5px}
 .memov{position:fixed;inset:0;z-index:60;background:rgba(15,34,58,.45);display:flex;align-items:flex-end;justify-content:center}.memov[hidden]{display:none}
 .memos{background:#fff;width:100%;max-width:560px;max-height:86vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
@@ -445,7 +454,7 @@ body.printing #printtips .customs ul{column-count:1}
 .memoadd{display:flex;gap:6px;margin-top:10px}.memoadd input{flex:1;min-width:0;border:1px solid #d5dde8;border-radius:12px;padding:9px;font-size:15px}.memoadd input[type=time]{flex:none;width:104px}.memoadd button{border:none;background:#0e6e5a;color:#fff;border-radius:12px;width:44px;font-size:20px;font-weight:800}
 </style>
 <script src="trip-data.js"></script>
-<script src="trip-timing.js"></script>
+<script src="trip-timing.js?v=20261210-offline7"></script>
 <script src="offline-export.js?v=20261209-ship"></script>
 </head>
 <body>
@@ -475,6 +484,7 @@ body.printing #printtips .customs ul{column-count:1}
 <div class="hero">
 <div class="meta" id="herometa">2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆</div>
 <div class="nowline" id="nowline">⌛ 讀取排程板…</div>
+<div class="offbar" id="offbar" role="status" hidden></div>
 <div class="meline" id="meline"></div>
 <a id="offline-dl" hidden href="offline.html" download="沖繩離線行程.html" onclick="return downloadOffline()"></a>
 </div>
@@ -487,7 +497,7 @@ body.printing #printtips .customs ul{column-count:1}
 <li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
 <li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
 <li>❌ 新鮮蔬果、生乳、種子苗木、活體動植物不可帶</li>
-<li>✅ 酒類免稅限額 1 公升（泡盛超量主動申報）；捲菸 200 支</li>
+<li>✅ 酒類免稅限額 1.5 公升（年滿 18 歲，泡盛超量主動申報）；捲菸 200 支</li>
 <li>✅ 完全去殼鹹蛋可、無肉餡糕餅可；含肉鬆／蛋黃酥不可</li>
 </ul>
 </details>
@@ -530,13 +540,16 @@ body.printing #printtips .customs ul{column-count:1}
 <div class="dbgrow"><button onclick="dbgStep(-15)">−15分</button><button onclick="dbgStep(-5)">−5分</button><button onclick="dbgStep(5)">＋5分</button><button onclick="dbgStep(15)">＋15分</button></div>
 <div class="dbgrow"><button id="dbgReal" onclick="dbgSet(null,null)">⏱ 真實時間</button><button onclick="dbgClearArr()">🧹 清除到達</button></div>
 </div>
-<div class="fab">
-<button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" onclick="debugTime()">🐞</button>
+<div class="fab" id="fab">
 <button id="fabPress" class="press" type="button" hidden aria-label="時間壓力" onclick="this.classList.toggle('open');if(this.classList.contains('open'))toast(PRESSTIP)"></button>
+<div id="fabSet" class="fabset" hidden onclick="if(event.target.closest('button'))fabOpen(false)">
+<button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" aria-label="模擬時間（測試用）" onclick="debugTime()">🐞</button>
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span></button>
 <button id="fabMemo" type="button" aria-label="備忘錄" title="備忘錄" onclick="openMemo()"><span aria-hidden="true">📝</span><em id="memoBadge" hidden></em></button>
 <button id="fabMe" class="geo-toggle" type="button" aria-label="定位" aria-pressed="false" onclick="locateMe()"><span aria-hidden="true">📍</span></button>
-<button id="fabMap" title="當日地圖" onclick="openMap()">🗺</button>
+<button id="fabMap" type="button" title="當日地圖" aria-label="當日地圖" onclick="openMap()">🗺</button>
+</div>
+<button id="fabMain" class="fabmain" type="button" aria-label="工具：地圖、定位、備忘錄、採買" title="工具" aria-expanded="false" aria-controls="fabSet" onclick="event.stopPropagation();fabOpen()"><span aria-hidden="true" class="fmi">☰</span><em id="fabBadge" hidden></em></button>
 </div>
 <div class="memov" id="memov" hidden onclick="if(event.target===this)closeMemo()"><div class="memos" role="dialog" aria-label="備忘錄">
 <div class="memoh"><b>📝 備忘錄</b><button type="button" onclick="memoIcs()" title="把有時間的提醒加進手機行事曆">📅 加到行事曆</button><button type="button" onclick="closeMemo()" aria-label="關閉">✕</button></div>
@@ -606,7 +619,11 @@ function memoDayTs(d,at){if(!d||!at)return null;var k=DAYS[d-1].k;return new Dat
 function memoCurDay(){var n=NOW();for(var i=DAYS.length-1;i>=0;i--){if(n>=dayStart(DAYS[i]))return i+1;}return 0;}
 var MEMOD=null;
 function memoDue(){var m=memoLoad(),done=m.done||{},n=NOW(),c=0;MEMO_BASE.concat(m.extra||[]).forEach(function(x){var ts=memoDayTs(x.d,x.at);if(ts&&ts<=n&&!done[x.id]&&n-ts<864e5)c++;});return c;}
-function paintMemoBadge(){var b=document.getElementById('memoBadge');if(!b)return;var c=memoDue();b.hidden=!c;b.textContent=c;
+function fabOpen(on){var set=document.getElementById('fabSet'),b=document.getElementById('fabMain');if(!set||!b)return;
+ if(on==null)on=set.hidden;set.hidden=!on;b.setAttribute('aria-expanded',String(!!on));}
+document.addEventListener('click',function(e){if(document.body.classList.contains('touring'))return;var g=document.getElementById('guide');if(g&&!g.hidden)return;if(!e.target.closest('#fab'))fabOpen(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fabOpen(false);});
+function paintMemoBadge(){var fb=document.getElementById('fabBadge');if(fb){var c0=memoDue();fb.hidden=!c0;fb.textContent=c0;}var b=document.getElementById('memoBadge');if(!b)return;var c=memoDue();b.hidden=!c;b.textContent=c;
  var m=memoLoad(),seen=m.seen||{},done=m.done||{},n=NOW();
  MEMO_BASE.concat(m.extra||[]).forEach(function(x){var ts=memoDayTs(x.d,x.at);if(ts&&ts<=n&&n-ts<3*3600000&&!done[x.id]&&!seen[x.id]){seen[x.id]=1;m.seen=seen;memoSave(m);toast('⏰ 提醒：'+x.t);}});}
 function openMemo(){if(MEMOD==null)MEMOD=memoCurDay();document.getElementById('memov').hidden=false;paintMemo();}
@@ -670,7 +687,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
+var VER='20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -786,13 +803,41 @@ function parseCatalog(html){
   });
  });
  return out;}
+/* 每個網路請求都有逾時，訊號差時不會一直轉圈 */
+function tmo(ms){var ac=(typeof AbortController!=='undefined')?new AbortController():null;
+ var t=ac?setTimeout(function(){try{ac.abort();}catch(e){}},ms):0;
+ return {signal:ac?ac.signal:undefined,done:function(){clearTimeout(t);}};}
+function getJSON(url,opt,ms){var T=tmo(ms||8000);var o=Object.assign({},opt||{});if(T.signal)o.signal=T.signal;
+ return fetch(url,o).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(j){T.done();return j;},function(e){T.done();throw e;});}
+var PLAN_OFFLINE=null;/* 有值＝網路讀不到，顯示的是這個時間存下的排程 */
+var PLAN_LS='ok_plan_v1';
 function loadPlan(){
- var raw=function(){return fetch(RAW+'plan.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();});};
+ var raw=function(){return getJSON(RAW+'plan.json?t='+Date.now(),{cache:'no-store'},8000);};
  var hdr={'Accept':'application/vnd.github+json'};
- return TripData.read(GH_REPO+'?t='+Date.now(),{headers:hdr,cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
-  .then(function(j){if(j&&j.content){PLAN_SHA=j.sha;return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}return raw();})
-  .catch(raw);
+ var T=tmo(8000);
+ return TripData.read(GH_REPO+'?t='+Date.now(),{headers:hdr,cache:'no-store',signal:T.signal}).then(function(r){return r.ok?r.json():null;})
+  .then(function(j){T.done();if(j&&j.content){PLAN_SHA=j.sha;return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));}return raw();},
+   function(){T.done();return raw();})
+  .then(function(p){
+   if(!p||!p.items)throw new Error('排程資料不完整');
+   PLAN_OFFLINE=null;
+   try{localStorage.setItem(PLAN_LS,JSON.stringify({ts:Date.now(),p:p}));}catch(e){}
+   return p;
+  })
+  .catch(function(err){
+   var c=null;try{c=JSON.parse(localStorage.getItem(PLAN_LS)||'null');}catch(e){}
+   if(c&&c.p&&c.p.items){PLAN_SHA=null;PLAN_OFFLINE=c.ts||0;return c.p;}
+   throw err;
+  });
 }
+function fmtStamp(ts){var d=new Date(ts);if(isNaN(d))return '';
+ var p2=function(n){return String(n).padStart(2,'0');};
+ return (d.getMonth()+1)+'/'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes());}
+function paintOffbar(){var b=document.getElementById('offbar');if(!b)return;
+ if(PLAN_OFFLINE==null){b.hidden=true;return;}
+ b.textContent='📴 離線中・顯示 '+(PLAN_OFFLINE?fmtStamp(PLAN_OFFLINE):'先前')+' 讀到的排程（連網後重新整理即可更新，離線時不能修改）';
+ b.hidden=false;}
 function savePlan(msg){
  PLAN.updated=new Date().toISOString();
  var body={message:msg||'plan: update (from 定稿)',content:btoa(unescape(encodeURIComponent(JSON.stringify(PLAN))))};
@@ -803,12 +848,25 @@ function savePlan(msg){
  if(PLAN_SHA)return put(PLAN_SHA);
  return Promise.reject(new Error('沒有載入可編輯的排程版本'));
 }
-fetch('guide.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){CATALOG=parseCatalog(h);}).catch(function(){});
-fetch(RAW+'votes.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(j){VOTES=(j&&typeof j==='object')?j:{};}).catch(function(){});
-fetch(RAW+'geo.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).catch(function(){});
+(function(){var T=tmo(10000);return fetch('guide.html?t='+Date.now(),{cache:'no-store',signal:T.signal}).then(function(r){return r.text();}).then(function(h){T.done();return h;},function(e){T.done();throw e;});})().then(function(h){CATALOG=parseCatalog(h);}).catch(function(){});
+getJSON(RAW+'votes.json?t='+Date.now(),{cache:'no-store'},8000).then(function(j){VOTES=(j&&typeof j==='object')?j:{};try{localStorage.setItem('ok_votes_v1',JSON.stringify(VOTES));}catch(e){}})
+ .catch(function(){try{var v=JSON.parse(localStorage.getItem('ok_votes_v1')||'null');if(v&&typeof v==='object')VOTES=v;}catch(e){}});
+getJSON(RAW+'geo.json?t='+Date.now(),{cache:'no-store'},8000).catch(function(){});
 
 /* ================= 交通估算 ================= */
 var estMode=TripTiming.estMode;
+/* 只有那霸有單軌；離島與基隆只給步行／計程車／公車，離島公車班次少，等車抓 30 分 */
+var ALLMODES=['walk','taxi','bus','mono'];
+var PORT_MODES={'那霸':['walk','taxi','bus','mono']};
+function modesOf(port){return PORT_MODES[port]||['walk','taxi','bus'];}
+function busWaitOf(port){return port==='那霸'?6:30;}
+function estP(port,mode,km,dr){return estMode(mode,km,dr,busWaitOf(port));}
+/* 存的方式在這個港不能用（例如離島存了單軌）就當沒選：1 公里內走路，其餘計程車。不改寫 plan.json */
+function pickMode(port,mode,km){
+ if(mode&&modesOf(port).indexOf(mode)>=0)return mode;
+ return (km!=null&&km<1)?'walk':'taxi';
+}
+function modesFor(port,km,dr){var o={};modesOf(port).forEach(function(m){o[m]=estP(port,m,km,(m==='walk'||m==='taxi')?dr:null);});return o;}
 var DRIVE={},DRVLS={},DRVDIRTY=false;
 try{DRVLS=JSON.parse(localStorage.getItem('ok_drive_v2')||'{}')||{};}catch(e){DRVLS={};}
 function flushDriveCache(){
@@ -822,7 +880,7 @@ function queryDrive(a,b){var key=a[0].toFixed(4)+','+a[1].toFixed(4)+'>'+b[0].to
  var _c=DRVLS[key];
  if(_c&&_c.ts&&Date.now()-_c.ts<7*864e5&&_c.min!=null){DRIVE[key]={min:_c.min,km:_c.km,coords:_c.coords||null};return Promise.resolve(DRIVE[key]);}
  var u='https://router.project-osrm.org/route/v1/driving/'+a[1]+','+a[0]+';'+b[1]+','+b[0]+'?overview=full&geometries=geojson';
- return fetch(u).then(function(r){return r.json();}).then(function(j){
+ return getJSON(u,{},8000).then(function(j){
   if(j&&j.routes&&j.routes[0]){
    var g=(j.routes[0].geometry&&j.routes[0].geometry.coordinates)||[];
    var coords=g.map(function(c){return [c[1],c[0]];});
@@ -833,13 +891,13 @@ function queryDrive(a,b){var key=a[0].toFixed(4)+','+a[1].toFixed(4)+'>'+b[0].to
   return null;}).catch(function(){return null;});}
 function computeAll(){
  cache.legs={};cache.totals={};var jobs=[];
- function leg(k,mode,ca,cb){
-  if(!ca||!cb){cache.legs[k]={min:null,km:null,src:'無座標',mode:mode};return;}
+ function leg(k,mode,ca,cb,port){
+  if(!ca||!cb){cache.legs[k]={min:null,km:null,src:'無座標',mode:pickMode(port,mode,null)};return;}
   var km=hav(ca,cb);
-  var modes={walk:estMode('walk',km,null),taxi:estMode('taxi',km,null),bus:estMode('bus',km,null),mono:estMode('mono',km,null)};
+  mode=pickMode(port,mode,km);
   jobs.push(queryDrive(ca,cb).then(function(dr){
-   if(dr){modes.walk=estMode('walk',km,dr);modes.taxi=estMode('taxi',km,dr);}
-   var e=estMode(mode,km,(mode==='walk'||mode==='taxi')?dr:null);e.mode=mode;e.modes=modes;
+   var modes=modesFor(port,km,dr);
+   var e=estP(port,mode,km,(mode==='walk'||mode==='taxi')?dr:null);e.mode=mode;e.modes=modes;
    if(dr&&dr.coords)e.coords=dr.coords;
    cache.legs[k]=e;
   }));
@@ -849,23 +907,23 @@ function computeAll(){
   var it=PLAN.items[d.k];var pc=PORT[d.port];
   var seq=flatOf(d);
   if(!seq.length)return;
-  var pm=it.portMode||(it.portMode={in:'mono',out:'mono'});
+  var pm=it.portMode||{};
   var act=[];seq.forEach(function(x,i){if(!x.o.skip)act.push(i);});
   if(!act.length)return;
   var legAct=act.filter(function(i){return !seq[i].o.gap;});
   if(!legAct.length)return;
   var f=legAct[0];
-  if(pc&&samePort(seq[f].o,d))leg(d.k+':in',pm.in||'mono',[pc.lat,pc.lng],coordOf(seq[f].o));
-  else cache.legs[d.k+':in']={min:null,km:null,src:'跨港',mode:'mono',cross:true};
+  if(pc&&samePort(seq[f].o,d))leg(d.k+':in',pm.in,[pc.lat,pc.lng],coordOf(seq[f].o),d.port);
+  else cache.legs[d.k+':in']={min:null,km:null,src:'跨港',mode:'taxi',cross:true};
   for(var k2=0;k2<legAct.length-1;k2++){
    var i=legAct[k2],j=legAct[k2+1];
-   var mode=(it.legs[i]||{}).mode||'mono';
-   if(!samePort(seq[i].o,d)||!samePort(seq[j].o,d)){cache.legs[d.k+':'+i]={min:null,km:null,src:'跨港',mode:mode,cross:true};continue;}
-   leg(d.k+':'+i,mode,coordOf(seq[i].o),coordOf(seq[j].o));
+   var mode=(it.legs[i]||{}).mode;
+   if(!samePort(seq[i].o,d)||!samePort(seq[j].o,d)){cache.legs[d.k+':'+i]={min:null,km:null,src:'跨港',mode:pickMode(d.port,mode,null),cross:true};continue;}
+   leg(d.k+':'+i,mode,coordOf(seq[i].o),coordOf(seq[j].o),d.port);
   }
   var lastI=legAct[legAct.length-1];
-  if(pc&&samePort(seq[lastI].o,d))leg(d.k+':out',pm.out||'mono',coordOf(seq[lastI].o),[pc.lat,pc.lng]);
-  else cache.legs[d.k+':out']={min:null,km:null,src:'跨港',mode:'mono',cross:true};
+  if(pc&&samePort(seq[lastI].o,d))leg(d.k+':out',pm.out,coordOf(seq[lastI].o),[pc.lat,pc.lng],d.port);
+  else cache.legs[d.k+':out']={min:null,km:null,src:'跨港',mode:'taxi',cross:true};
  });
  return Promise.all(jobs).then(function(){
   DAYS.forEach(function(d){
@@ -900,39 +958,59 @@ function computeAll(){
 function wxIcon(c){c=+c;if(c===0)return['☀️','晴'];if(c<=2)return['🌤','晴時多雲'];if(c===3)return['☁️','陰'];
  if(c<=48)return['🌫','霧'];if(c<=57)return['🌦','毛毛雨'];if(c<=67)return['🌧','雨'];if(c<=77)return['🌨','雪'];
  if(c<=82)return['🌧','陣雨'];if(c<=86)return['🌨','陣雪'];return['⛈','雷雨'];}
-var WXREADY=false;
-function wxLoad(){
+var WXREADY=false,WXDONE=false,WXTRY=0,WXRUN=null;
+var WXLS='ok_wx_v3',WXFRESH=60*60*1000,WXKEEP=6*60*60*1000;
+/* 天氣：每港各自讀、各自畫；成功的存在手機 6 小時，離線或讀不到時先顯示上次的資料 */
+function wxLoad(force){
+ if(WXRUN)return WXRUN;
  var daysAhead=Math.floor((Date.parse(DAYS[0].k+'T00:00:00+08:00')-Date.now())/86400000);
  WXMODE=daysAhead<=16?'fc':'hist';
  var WXKEY=WXMODE+'|'+DAYS[0].k+'|'+DAYS[4].k;
- try{var _c=JSON.parse(sessionStorage.getItem('ok_wx_v2')||'null');
-  if(_c&&_c.k===WXKEY&&Date.now()-_c.ts<20*60*1000&&_c.d){WXC=_c.d;WXREADY=true;return Promise.resolve();}}catch(e){}
- var jobs=[];
+ var saved=null;try{saved=JSON.parse(localStorage.getItem(WXLS)||'null');}catch(e){}
+ if(!saved||saved.k!==WXKEY||!saved.d)saved={k:WXKEY,d:{}};
+ var now=Date.now(),need=[];
  Object.keys(WXCITY).forEach(function(n){
+  var c=saved.d[n];
+  if(c&&c.j&&c.ts&&now-c.ts<WXKEEP){if(!WXC[n]||!WXC[n].j)WXC[n]=c;}
+  if(force||!c||!c.j||!c.ts||now-c.ts>=WXFRESH)need.push(n);
+ });
+ if(!need.length){WXREADY=true;WXDONE=true;return Promise.resolve();}
+ WXTRY=now;WXDONE=false;
+ var jobs=need.map(function(n){
   var c=WXCITY[n];
   var base='https://api.open-meteo.com/v1/forecast?latitude='+c.la+'&longitude='+c.ln+'&current=temperature_2m,weather_code&timezone='+c.tz+'&windspeed_unit=kn';
   var j;
   if(WXMODE==='fc'){
-   j=fetch(base+'&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&start_date='+DAYS[0].k+'&end_date='+DAYS[4].k,{cache:'no-store'})
-    .then(function(r){return r.json();})
+   j=getJSON(base+'&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&start_date='+DAYS[0].k+'&end_date='+DAYS[4].k,{cache:'no-store'},8000)
     .then(function(fc){
-     return fetch('https://marine-api.open-meteo.com/v1/marine?latitude='+c.la+'&longitude='+c.ln+'&daily=wave_height_max,swell_wave_height_max&timezone='+c.tz+'&start_date='+DAYS[0].k+'&end_date='+DAYS[4].k,{cache:'no-store'})
-      .then(function(r){return r.json();}).catch(function(){return null;})
+     return getJSON('https://marine-api.open-meteo.com/v1/marine?latitude='+c.la+'&longitude='+c.ln+'&daily=wave_height_max,swell_wave_height_max&timezone='+c.tz+'&start_date='+DAYS[0].k+'&end_date='+DAYS[4].k,{cache:'no-store'},6000)
+      .catch(function(){return null;})
       .then(function(mr){if(fc&&!fc.error&&mr&&!mr.error)fc._marine=mr;return fc;});
     });
   }else{
-   j=fetch(base,{cache:'no-store'}).then(function(r){return r.json();}).then(function(cur){
-    return fetch('https://archive-api.open-meteo.com/v1/archive?latitude='+c.la+'&longitude='+c.ln+'&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=temperature_2m,weather_code,precipitation&timezone='+c.tz+'&windspeed_unit=kn&start_date=2025-12-16&end_date=2025-12-20',{cache:'no-store'})
-     .then(function(r){return r.json();}).then(function(h){if(cur&&!cur.error)cur._hist=h;return cur;});
+   j=getJSON(base,{cache:'no-store'},8000).then(function(cur){
+    return getJSON('https://archive-api.open-meteo.com/v1/archive?latitude='+c.la+'&longitude='+c.ln+'&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=temperature_2m,weather_code,precipitation&timezone='+c.tz+'&windspeed_unit=kn&start_date=2025-12-16&end_date=2025-12-20',{cache:'no-store'},8000)
+     .then(function(h){if(cur&&!cur.error)cur._hist=h;return cur;});
    });
   }
-  jobs.push(j.then(function(j2){WXC[n]={j:(j2&&!j2.error)?j2:null,hist:j2&&j2._hist?j2._hist:null,marine:j2&&j2._marine?j2._marine:null};})
-   .catch(function(){WXC[n]={j:null,hist:null,marine:null};}));
+  return j.then(function(j2){
+    var ok=j2&&!j2.error;
+    if(ok){WXC[n]={j:j2,hist:j2._hist||null,marine:j2._marine||null,ts:Date.now()};delete j2._hist;delete j2._marine;saved.d[n]=WXC[n];}
+    else if(!WXC[n])WXC[n]={j:null,hist:null,marine:null};
+   },function(){if(!WXC[n])WXC[n]={j:null,hist:null,marine:null};})
+   .then(function(){WXREADY=true;try{wxPaint();}catch(e){}});
  });
- return Promise.all(jobs).then(function(){WXREADY=true;
-  try{sessionStorage.setItem('ok_wx_v2',JSON.stringify({k:WXKEY,ts:Date.now(),d:WXC}));}catch(e){}
+ WXRUN=Promise.all(jobs).then(function(){WXREADY=true;WXDONE=true;WXRUN=null;
+  try{localStorage.setItem(WXLS,JSON.stringify(saved));}catch(e){}
  });
+ return WXRUN;
 }
+document.addEventListener('visibilitychange',function(){
+ if(document.visibilityState!=='visible'||WXRUN)return;
+ if(Date.now()-WXTRY<WXFRESH)return;
+ var stale=Object.keys(WXCITY).some(function(n){var c=WXC[n];return !c||!c.j||!c.ts||Date.now()-c.ts>=WXFRESH;});
+ if(stale)wxLoad().then(function(){try{wxPaint();}catch(e){}});
+});
 function wxDayInfo(port,dayK,di){
  var w=WXC[port];if(!w||!w.j)return null;
  if(WXMODE==='fc'&&w.j.daily){
@@ -968,14 +1046,17 @@ function wxPaint(){
  document.querySelectorAll('.wxday').forEach(function(el){
   var di=+el.getAttribute('data-di'),d=DAYS[di];
   var w=wxDayInfo(d.port,d.k,di);
+  if(!WXC[d.port]&&!WXDONE)return;
   var wc=WXC[d.port]||{};var cur=(wc.j&&wc.j.current&&wc.j.current.temperature_2m!=null)?Math.round(wc.j.current.temperature_2m):null;
   if(!w){el.innerHTML='<div>'+esc(d.port)+' 天氣暫無資料</div><small>（連網後自動更新）</small>';return;}
+  if(wc.ts&&Date.now()-wc.ts>=WXFRESH)cur=null;
   var ic=wxIcon(w.code);
   var line=esc(d.port)+' '+ic[0]+' '+Math.round(w.max)+'°/'+Math.round(w.min)+'°';
   if(w.p!=null)line+=' 降雨'+w.p+'%';else if(w.mm!=null)line+=' 雨 '+w.mm+'mm';
   var sub='';
   if(WXMODE==='fc'){sub=cur!=null?('即時 '+cur+'°・逐時預報'):'逐時預報';}
   else{sub='去年同日（2025）'+(cur!=null?('・即時 '+cur+'°'):'')+'・出發前 16 天內自動切換預報';}
+  if(wc.ts&&Date.now()-wc.ts>=WXFRESH)sub+='・'+fmtStamp(wc.ts)+' 的資料';
   var extra='';
   if(w.wind!=null){
    extra='<div style="margin-top:5px;font-size:12.5px">🌬 '+(WXMODE==='fc'?'風 ':'去年同日風 ')+Math.round(w.wind)+'–'+Math.round(w.gust!=null?w.gust:w.wind)+' 節'
@@ -1132,8 +1213,8 @@ function legboxHTML(dk,key,C,toName){
  if(C.km!=null&&C.km<0.05)return '';
  if(C.cross)return '<div class="legbar"><span class="li">⚠️</span><span>此項不在本港・交通不估算</span></div>';
  if(C.min==null)return '<div class="legbar"><span class="li">❓</span><span>缺座標・'+(toName?('到「'+esc(toName)+'」'):'')+'交通未估算</span></div>';
- var cur=C.mode||'mono';
- var btns=['walk','taxi','bus','mono'].map(function(m){
+ var cur=C.mode||'taxi';
+ var btns=ALLMODES.filter(function(m){return C.modes&&C.modes[m];}).map(function(m){
   var e=C.modes&&C.modes[m];
   var tm=(e&&e.min!=null)?('約'+fmtMin(Math.round(e.min))):'—';
   return '<button class="mbtn'+(m===cur?' on':'')+'" onclick="event.stopPropagation();pickLeg(\''+dk+'\',\''+key+'\',\''+m+'\')"><i>'+(MODEI[m]||'')+'</i><b>'+esc(MODEW[m]||m)+'</b><small>'+tm+'</small></button>';
@@ -1143,7 +1224,7 @@ function legboxHTML(dk,key,C,toName){
 }
 function pickLeg(dk,key,m){
  var it=PLAN.items[dk];if(!it)return;
- if(key==='in'||key==='out'){var pm=it.portMode||{in:'mono',out:'mono'};pm[key]=m;it.portMode=pm;}
+ if(key==='in'||key==='out'){var pm=it.portMode||{};pm[key]=m;it.portMode=pm;}
  else{var L=it.legs[key]||(it.legs[key]={});L.mode=m;}
  toast('交通改為 '+esc(MODEW[m]||m)+'・儲存中…');
  computeAll().then(function(){renderAll();wxPaint();});
@@ -1175,7 +1256,7 @@ function dayHTML(d,di){
    +'<div class="stop port"><h3>🧳 下船・入境通關</h3><div class="sub">依船方前一晚公告的時段分批下船，領行李後過證照查驗、海關與動植物檢疫。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/West%20Passenger%20Terminal%2C%20Port%20of%20Keelung%2020140909%20night.jpg?width=960" alt="基隆港西岸旅客中心" onerror="this.style.display=\'none\'"></div>'
    +'<div class="stop port"><h3>🏠 解散</h3><div class="sub">通關後在港區解散，各自返家。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/South%20Entrance%2C%20TRA%20Keelung%20Station%2020190502.jpg?width=960" alt="基隆車站" onerror="this.style.display=\'none\'"></div>'
    +'</div>'
-   +'<div class="health"><h3>🛂 回台禁帶</h3><ul><li>肉類製品（含肉鬆、肉乾、含肉月餅）一律不可帶，初犯罰 20 萬</li><li>新鮮蔬果、生乳、種子苗木不可帶</li><li>酒類免稅 1 公升、捲菸 200 支，超量主動申報</li></ul></div>';
+   +'<div class="health"><h3>🛂 回台禁帶</h3><ul><li>肉類製品（含肉鬆、肉乾、含肉月餅）一律不可帶，初犯罰 20 萬</li><li>新鮮蔬果、生乳、種子苗木不可帶</li><li>酒類免稅 1.5 公升、捲菸 200 支，超量主動申報</li></ul></div>';
  }
  var it=PLAN.items[d.k],seq=flatOf(d);
  var tm=hm(dayOff(d));if(tm==null)tm=8*60;
@@ -1299,7 +1380,8 @@ function renderAll(){
  DAYS.forEach(function(d,di){h+='<div class="plan'+(d.k===curDay?' on':'')+'" id="day'+di+'">'+dayHTML(d,di)+'</div>';});
  document.getElementById('content').innerHTML=h;
  document.getElementById('ver').textContent='版本 '+VER+'・有問題請截圖此行';
- if(WXREADY)try{wxPaint();}catch(e){}
+ try{wxPaint();}catch(e){}
+ paintOffbar();
  paintDebug();try{var _r=findNow();NOWR=(_r&&!_r.toast)?_r:null;paintNow();}catch(e){}
  paintNowline();
 }
@@ -1365,6 +1447,7 @@ setInterval(function(){paintNowline();paintNow();},30000);
 var GEOID=null,GEOGEN=0;
 function paintGeoToggle(){
  var active=GEOID!=null;
+ var fm=document.getElementById('fabMain');if(fm)fm.classList.toggle('geo-on',active);
  ['fabMe','mfabMe'].forEach(function(id){
   document.getElementById(id).setAttribute('aria-pressed',String(active));
  });
@@ -1614,27 +1697,28 @@ function pin(txt,bg,size){return '<div style="background:'+bg+';color:#fff;min-w
 var SUBCACHE={},MAPMODE=null;
 function subOf(p){return (p&&p.sub)||[];}
 function subLoc(p){var loc=[];subOf(p).forEach(function(s,i){if(s.lat!=null&&s.lng!=null)loc.push({c:[s.lat,s.lng],s:s,i:i});});return loc;}
-function subLeg(A,B,mode){
+function subLeg(A,B,mode,port){
  var km=hav(A,B);
+ mode=pickMode(port,mode,km);
  return queryDrive(A,B).then(function(dr){
-  var modes={walk:estMode('walk',km,dr),taxi:estMode('taxi',km,dr),bus:estMode('bus',km,null),mono:estMode('mono',km,null)};
-  var e=estMode(mode,km,(mode==='walk'||mode==='taxi')?dr:null);e.mode=mode;e.modes=modes;
+  var modes=modesFor(port,km,dr);
+  var e=estP(port,mode,km,(mode==='walk'||mode==='taxi')?dr:null);e.mode=mode;e.modes=modes;
   if(dr&&dr.coords)e.coords=dr.coords;
   return e;
  }).catch(function(){
-  var modes={walk:estMode('walk',km,null),taxi:estMode('taxi',km,null),bus:estMode('bus',km,null),mono:estMode('mono',km,null)};
-  var e=estMode(mode,km,null);e.mode=mode;e.modes=modes;return e;
+  var modes=modesFor(port,km,null);
+  var e=estP(port,mode,km,null);e.mode=mode;e.modes=modes;return e;
  });
 }
 var LEGST={walk:{color:'#2e7d32',weight:4,dashArray:'10 8'},taxi:{color:'#555555',weight:4},bus:{color:'#1e5bb8',weight:4},mono:{color:'#7a3fa0',weight:4,dashArray:'12 8'}};
 function legStyle(m){var s=LEGST[m]||LEGST.mono;return {color:s.color,weight:s.weight,opacity:.85,dashArray:s.dashArray};}
-function computeSubLegs(p){
+function computeSubLegs(p,port){
  if(SUBCACHE[p.id])return Promise.resolve(SUBCACHE[p.id]);
  var loc=subLoc(p),legs={},chain=Promise.resolve();
  for(var i=0;i<loc.length-1;i++){(function(k){
   var A=loc[k].c,B=loc[k+1].c;
-  var mode=(p.subLegs&&p.subLegs[loc[k+1].i]&&p.subLegs[loc[k+1].i].mode)||'walk';
-  chain=chain.then(function(){return subLeg(A,B,mode).then(function(e){legs[loc[k+1].i]=e;});});
+  var mode=(p.subLegs&&p.subLegs[loc[k+1].i]&&p.subLegs[loc[k+1].i].mode)||null;
+  chain=chain.then(function(){return subLeg(A,B,mode,port).then(function(e){legs[loc[k+1].i]=e;});});
  })(i);}
  return chain.then(function(){SUBCACHE[p.id]=legs;return legs;});
 }
@@ -1658,14 +1742,14 @@ function buildSubBody(di,k){
  var d=DAYS[di];var seq=flatOf(d);var x=seq[k];if(!x)return;
  var p=x.o;var el=document.getElementById('sub-'+di+'-'+k);if(!el)return;
  el.innerHTML='<div style="font-size:12px;color:#6b7a89;padding:4px 0">計算週邊交通…</div>';
- return computeSubLegs(p).then(function(legs){
+ return computeSubLegs(p,d.port).then(function(legs){
   var subs=subOf(p),loc=subLoc(p),h='',t=0,tot=0;
   function locNo(i){for(var q=0;q<loc.length;q++)if(loc[q].i===i)return q+1;return 0;}
   subs.forEach(function(s,i){
    var C=legs[i];
    if(C){t+=C.min;tot+=C.min;
     var cur=C.mode||'walk';
-    var sbtns=['walk','taxi','bus','mono'].map(function(m){
+    var sbtns=ALLMODES.filter(function(m){return C.modes&&C.modes[m];}).map(function(m){
      var e=C.modes&&C.modes[m];
      var tm=(e&&e.min!=null)?(Math.round(e.min)+'分'):'—';
      return '<button class="smbtn'+(m===cur?' on':'')+'" onclick="event.stopPropagation();pickSubLeg('+di+','+k+','+i+',\''+m+'\')">'+(MODEI[m]||'')+tm+'</button>';
@@ -1734,7 +1818,7 @@ function drawSubMap(){
  if(pc)bounds.push(pc);
  if(ME){addMe(LYR,loc.length?loc[0].c:pc);bounds.push([ME[0],ME[1]]);}
  if(bounds.length){try{MAP.fitBounds(bounds,{padding:[36,36]});}catch(e){MAP.setView(bounds[0],15);}}
- computeSubLegs(p).then(function(legs){
+ computeSubLegs(p,d.port).then(function(legs){
   if(!MAPOPEN||LYR!==layer)return;
   var loc2=subLoc(p);
   for(var q=0;q<loc2.length-1;q++){var LC=legs[loc2[q+1].i];if(LC&&LC.coords&&LC.coords.length>1)L.polyline(LC.coords,legStyle(LC.mode)).addTo(LYR);}
@@ -2019,10 +2103,6 @@ function buildTripText(){
   var L=[];
   var WK='日一二三四五六';
   DAYS.forEach(function(d,di){
-   if(d.k==='2026-12-16'){
-    L.push('🚢 '+(d.dep||'18:00')+' 啟航｜登船後自由活動');
-    return;
-   }
    if(d.k==='2026-12-20'){
     L.push('');
     L.push('🚢 '+(d.arr||'07:00')+' 返抵基隆｜入境通關後解散');
@@ -2035,11 +2115,16 @@ function buildTripText(){
    var wd=(function(){try{var p=d.k.split('-');return WK[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getDay()];}catch(e){return '';}})();
    L.push('📅 '+d.t+' ('+wd+') '+d.port);
    L.push(SEP_EQ);
-   var pn=(PORT[d.port]||{}).n;if(pn)L.push('【碼頭】'+pn);
+   var pn=(PORT[d.port]||{}).n;if(pn)L.push((d.arr?'【碼頭】':'【集合】')+pn);
    var off=dayOff(d),by=dayBoard(d);
+   var embark=!d.arr;/* 出發日：集合→報到→登船，之後都在船上 */
+   if(embark){
+    L.push('【港口】'+(off?(off+' 集合'):'')+' ／ '+(d.dep?(d.dep+' 啟航'):''));
+   }else{
    L.push('【港口】'+(d.arr?(d.arr+' 到港'):'')+' ／ '+(off?(off+' 下船'):''));
    L.push('　　　　'+(by?(by+' 上船'):'')+' ／ '+(d.dep?(d.dep+' 離港'):''));
-   var w=(function(){try{return wxDayInfo(d.port,d.k,di);}catch(e){return null;}})();
+   }
+   var w=embark?null:(function(){try{return wxDayInfo(d.port,d.k,di);}catch(e){return null;}})();
    if(w){
     var ic=wxIcon(w.code),rk=portRisk(w);
     var ln='【天氣】'+ic[1];
@@ -2047,12 +2132,12 @@ function buildTripText(){
     if(rk&&TXTRISK[rk.lvl])ln+='（'+TXTRISK[rk.lvl]+'）';
     L.push(ln);
    }
-   var t=cache.totals[d.k];
+   var t=embark?null:cache.totals[d.k];
    if(t){
      L.push('【時間】已排'+fmtMinTight(t.used)+(t.cap!=null?('/可用'+fmtMinTight(t.cap)+'（餘'+fmtMinTight(Math.max(0,t.cap-t.used))+'）'):''));
    }
    L.push(SEP_DASH);
-   var rows=TIMES[d.k]||[],n=0,prev=null,mx=null,lastEnd=null;
+   var rows=TIMES[d.k]||[],n=0,prev=null,mx=null,lastEnd=null,aboard=false;
    rows.forEach(function(x){
      var o=x.o,nm=shortName(o.t);
      if(o.gap){L.push('');L.push(x.skip?('　 ⏭ 跳過：'+nm):('　 ⏳ '+nm.replace(/^⏳\s*/,'')+'　'+hm2s(x.s)+'–'+hm2s(x.e)));return;}
@@ -2077,7 +2162,8 @@ function buildTripText(){
       L.push('　 └ 🧭 週邊'+(o.sub.length>1?(' '+(i+1)+'/'+o.sub.length):'')+'：'+sn+(s.min?('（'+s.min+'分）'):''));
      });
     }
-    var NL=legLine(cache.legs[d.k+':'+x.k]);if(NL){L.push('');L.push(NL);}
+    if(embark&&/登船/.test(o.t||''))aboard=true;
+    var NL=aboard?'':legLine(cache.legs[d.k+':'+x.k]);if(NL){L.push('');L.push(NL);}
     if(mx==null||x.e>mx)mx=x.e;
     lastEnd=x.e;
     prev=x.k;
@@ -2088,6 +2174,7 @@ function buildTripText(){
    if(n){endT=(mx||hm(off)||0)+(out&&out.min!=null?out.min:0);}
    else if(off!=null)endT=hm(off);
    var bt=by?hm(by):null;
+    if(embark&&d.dep){L.push('');L.push('🚢 '+d.dep+' 啟航');}
     if(by)L.push('🚢 '+by+' 上船'+(endT!=null?('｜'+hm2s(endT)+' 返抵（緩衝'+fmtMinTight(Math.max(0,bt-endT))+(endT>bt?'・⚠️超標':'')+'）'):''));
     (SHIP_EVENTS[d.k]||[]).forEach(function(e){L.push('🎉 '+e.at+' '+e.t+'・'+e.desc);});
   });
@@ -2334,7 +2421,7 @@ function downloadWithImages(){
 function toggleDl(ev){ev.stopPropagation();var m=document.getElementById('dlMenu'),b=document.getElementById('btnDl');if(!m.hidden){hideDl();return;}var r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-228))+'px';m.hidden=false;b.setAttribute('aria-expanded','true');}
 function toggleHelp(ev){ev.stopPropagation();var m=document.getElementById('helpMenu'),b=document.getElementById('btnHelp');if(!m.hidden){hideDl();return;}hideDl();var r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-228))+'px';m.hidden=false;}
 function startGuide(){
- scrollTo(0,0);
+ scrollTo(0,0);fabOpen(true);
  var g=document.getElementById('guide');if(!g){g=document.createElement('div');g.id='guide';document.body.appendChild(g);}
  var steps=TOUR.filter(function(t){return tourVis(t[0]);}),marks='',list='';
  steps.forEach(function(t,i){var el=document.querySelector(t[0]),r=el.getBoundingClientRect(),fab0=!!el.closest('.fab'),inView=fab0?true:(r.bottom>0&&r.top<innerHeight*.46);
@@ -2343,7 +2430,7 @@ function startGuide(){
  g.innerHTML=marks+'<div class="gsheet"><div class="ghead"><b>📋 功能一覽</b><button onclick="endGuide()">知道了</button></div><ol>'+list+'</ol></div>';
  g.hidden=false;g.onclick=function(e){if(e.target===g)endGuide();};
 }
-function endGuide(){var g=document.getElementById('guide');if(g)g.hidden=true;}
+function endGuide(){var g=document.getElementById('guide');if(g)g.hidden=true;fabOpen(false);}
 function hideDl(){var hm=document.getElementById('helpMenu');if(hm)hm.hidden=true;var m=document.getElementById('dlMenu');if(m)m.hidden=true;var b=document.getElementById('btnDl');if(b)b.setAttribute('aria-expanded','false');}
 document.addEventListener('click',function(e){if(!e.target.closest('#dlMenu,#helpMenu'))hideDl();});
 var TOUR=[
@@ -2351,21 +2438,23 @@ var TOUR=[
  ['#btnTxt','📄 文字版','整趟行程變成純文字，方便複製貼到 LINE。'],
  ['#btnDl','⬇ 下載','離線行程檔（沒網路也能開）或 PDF。出發前先存一份到手機。'],
  ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
- ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車、公車或單軌，時間會跟著重算。'],
+ ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車或公車（那霸另有單軌），時間會跟著重算。離島公車班次少，等車抓 30 分鐘。'],
  ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上「🕙 時段」可改開始／結束時間，按「調整」可改停留時間，大家同步看到；按「導航」開 Google 地圖。'],
+ ['#fabMain','☰ 工具','右下角這顆點開有：地圖、定位、備忘錄、採買、模擬時間。紅色數字＝今天待辦的備忘。'],
  ['#fabPress','時間壓力','左條＝回船扣打剩多少，右條＝離最後登船還有多久；數字是扣打剩幾分。點開看詳情。'],
  ['#fabDbg','🐞 模擬時間','測試用：選某天某站、拖時間，看延誤後行程怎麼順延。'],
+ ['#fabMemo','📝 備忘錄','每天的提醒事項，可設時間、加進手機行事曆。'],
  ['#btnGift','🎁 我的採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
  ['#fabMe','📍 我的位置','在地圖上顯示你現在在哪。'],
  ['#fabMap','🗺 當日地圖','當天所有站點與路線畫在地圖上。']
 ];
 var TI=0,TSTEPS=[];
 function tourVis(sel){var el=document.querySelector(sel);if(!el||el.hidden)return null;var r=el.getBoundingClientRect();return (r.width||r.height)?el:null;}
-function startTour(){TSTEPS=TOUR.filter(function(t){return tourVis(t[0]);});if(!TSTEPS.length)return;TI=0;
+function startTour(){fabOpen(true);TSTEPS=TOUR.filter(function(t){return tourVis(t[0]);});if(!TSTEPS.length)return;TI=0;
  var o=document.getElementById('tour');if(!o){o=document.createElement('div');o.id='tour';o.innerHTML='<div class="tspot"></div><div class="tcard" role="dialog" aria-live="polite"><div class="tstep"></div><h4></h4><p></p><div class="tbtns"><button class="tskip" onclick="endTour()">略過</button><span></span><button class="tprev" onclick="tourGo(-1)">上一步</button><button class="tnext" onclick="tourGo(1)">下一步</button></div></div>';o.addEventListener('click',function(e){if(e.target===o)tourGo(1);});document.body.appendChild(o);}
  o.hidden=false;document.body.classList.add('touring');tourShow();}
 function tourGo(n){TI+=n;if(TI>=TSTEPS.length){endTour();return;}if(TI<0)TI=0;tourShow();}
-function endTour(){var o=document.getElementById('tour');if(o)o.hidden=true;document.body.classList.remove('touring');try{localStorage.setItem('itinTourSeen','1');}catch(e){}}
+function endTour(){fabOpen(false);var o=document.getElementById('tour');if(o)o.hidden=true;document.body.classList.remove('touring');try{localStorage.setItem('itinTourSeen','1');}catch(e){}}
 function tourShow(){var t=TSTEPS[TI],el=document.querySelector(t[0]),o=document.getElementById('tour');
  var fixed=getComputedStyle(el).position==='fixed'||el.closest('.fab,.topbar');
  if(!fixed){if(el.getBoundingClientRect().height>innerHeight*.4){el.scrollIntoView({block:'start'});scrollBy(0,-130);}else el.scrollIntoView({block:'center'});}
@@ -2389,13 +2478,15 @@ var itineraryRequestedDay=new URLSearchParams(location.search).get('day');
 if(DAYS.some(function(d){return d.k===itineraryRequestedDay;}))curDay=itineraryRequestedDay;
 
 /* ================= 啟動 ================= */
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+var WXBOOT=wxLoad().catch(function(){});
 loadPlan().then(function(p){
  PLAN=p;ensure(PLAN);applyLocalMins();applyLocalSlots();
  return computeAll();
 }).then(function(){
  renderAll();
  compactBtn();
- return wxLoad();
+ return WXBOOT;
 }).then(function(){
  wxPaint();
 }).catch(function(e){
