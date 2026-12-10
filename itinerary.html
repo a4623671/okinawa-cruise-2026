@@ -475,33 +475,103 @@ body.dark .fabset button .fl{color:#dbe4ec}
 .fabset .dbg{width:48px;height:48px;border-radius:50%;padding:0;justify-content:center}
 .fabset button[hidden]{display:none!important}
 .fabset .geo-toggle::after{top:5px;right:5px}
-/* 頂部收緊：倒數＋兩顆提醒同一排放在藍色區塊裡；天氣併進當日卡片 */
-.herorow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
-.herorow .nowline{flex:1 1 auto;max-width:100%;min-width:0;margin:0;background:none;border:0;padding:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hero .tips{display:flex;flex-wrap:wrap;gap:6px;margin:0;flex:0 1 auto}
-.herorow:has(.customs[open]) .tips{flex-basis:100%}
-.hero .tips .customs:not([open]){background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;padding:4px 10px;border-radius:16px}
-.hero .tips .customs summary{font-size:12.5px;list-style:none}
-.hero .tips .customs summary::-webkit-details-marker{display:none}
-.hero .tips .customs[open]{box-shadow:0 4px 14px rgba(0,0,0,.18)}
-body.printing .hero .tips{display:none!important}
-.dayhead:has(+.wxcard){border-radius:12px 12px 0 0;margin-bottom:0}
-.dayhead+.wxcard{margin-top:0;border-radius:0 0 12px 12px;border-top:1px solid rgba(255,255,255,.1)}
-body:not(.dark) .dayhead+.wxcard{background:#173d5c}
-.wxday{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.wxday>div{flex-basis:100%}
-.wxday>div:has(.risk){flex-basis:auto}
-.wxday .wxmore{margin-top:0}
-.wxday .wxmore[open]{flex-basis:100%}
-.wxday>div[style]{margin-top:0!important}
 /* 手機：頂部壓矮，行程早點出現 */
 @media (max-width:600px){
- .trip-heading{min-height:34px;padding-block:4px}
- .trip-heading h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- .hero{padding:8px 12px 10px}
  .hero #herometa{display:none}
- .herorow{margin-top:0}
 }
+/* ===== 航海日誌（20261211-ui3）：米白紙底、深藍字、橘色只標「今天」與「最晚上船」；深色模式改夜航配色 ===== */
+body{--bg:#f4f0e8;--bg2:#fbf9f5;--card:#fffdf9;--ink:#13263d;--onink:#fbf9f5;--muted:#6f6a5f;--line:#e4dccd;--accent:#d9542b;--keybg:#fdf1ea;--good:#2f7d4f;--warn:#9a6400;--hot:#c2410c;--bad:#b42318;background:var(--bg)}
+body.dark{--bg:#0c1a2a;--bg2:#0f2033;--card:#132a42;--ink:#eaf1f8;--onink:#0c1a2a;--muted:#8fa3b8;--line:rgba(255,255,255,.10);--accent:#f2b544;--keybg:rgba(242,181,68,.10);--good:#5cc98a;--warn:#f2b544;--hot:#ff9d5c;--bad:#ff7a59;background:var(--bg)}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 標題區 */
+body .topbar{background:var(--bg2);border-bottom:0}
+body .topbar .trip-heading{min-height:0;padding:10px 14px 2px;gap:6px}
+body .topbar a.backlink{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--ink);background:none;border:0;padding:4px 4px 4px 0}
+body .topbar .backlink .ico{width:16px;height:16px}
+.th-sp{flex:1}
+body .topbar .trip-heading .ta-ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+body .topbar .trip-title{font-size:18px;font-weight:800;line-height:1.35;color:var(--ink);padding:4px 14px 10px;margin:0;letter-spacing:.01em}
+body .topbar .trip-actions{height:auto;padding:0 14px 12px;gap:6px}
+body .topbar .trip-actions button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;font-weight:700}
+body .topbar .trip-actions .ta-main{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+body .topbar button:active,body .days .day:active,.hero .tips summary:active{transform:scale(.97)}
+body .topbar button:focus-visible,body .days .day:focus-visible,.hero .tips summary:focus-visible,.wxmore summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 倒數＋兩顆提醒 */
+body .hero{background:var(--bg2);color:var(--ink);padding:0}
+.hero .meta{color:var(--muted);font-size:12.5px;padding:0 14px 8px;opacity:1}
+.herorow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.herorow .nowline{flex:1 1 auto;min-width:0;margin:0;background:none;border:0;padding:0;font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowline .cdn{font-size:25px;font-weight:800;color:var(--accent);line-height:1;margin:0 3px;vertical-align:-2px;font-variant-numeric:tabular-nums}
+.hero .tips{display:flex;flex-wrap:wrap;gap:6px;margin:0;flex:0 1 auto}
+.herorow:has(.customs[open]) .tips{flex-basis:100%}
+body .hero .tips .customs{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:16px;margin:0;padding:0}
+body .hero .tips .customs summary{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;font-size:12.5px;font-weight:700;list-style:none;cursor:pointer}
+.hero .tips .customs summary::-webkit-details-marker{display:none}
+.hero .tips .customs summary .ico{width:15px;height:15px}
+body .hero .tips .customs[open]{border-radius:12px;box-shadow:0 6px 18px rgba(19,38,61,.10)}
+body .hero .tips .customs[open] summary{color:var(--accent)}
+body .hero .tips .customs ul{color:var(--ink)!important;margin:0 14px 0 30px;padding:0 0 10px;font-size:13px}
+body.printing .hero .tips{display:none!important}
+/* 日期列 */
+body .day-nav{background:var(--bg2)}
+body .days{gap:0;padding:0 4px;background:var(--bg2);border-bottom:1px solid var(--line)}
+body .days .day{flex:1 0 auto;min-width:62px;border:0;border-radius:0;background:none;padding:9px 6px 9px;position:relative;color:var(--muted);font-weight:400}
+body .days .day b{display:block;font-size:15.5px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+body .days .day small{display:block;font-size:11.5px;color:inherit}
+body .days .day.on{background:none;color:var(--ink);border:0}
+body .days .day.on small{color:var(--ink)}
+body .days .day.on::after{content:"";position:absolute;left:24%;right:24%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+/* 當日卡 */
+body .plan{padding-top:14px}
+body .plan .dayhead{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;margin-bottom:14px;overflow:hidden}
+body .plan .dayhead:has(+.wxcard){border-radius:14px 14px 0 0;margin-bottom:0;border-bottom:0}
+.dh-top{padding:12px 16px 10px}
+.dh-kick{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
+body .plan .dayhead h2{font-size:22px;font-weight:800;line-height:1.3;color:var(--ink)}
+.dh-date{font-size:15px;font-weight:700;color:var(--muted);margin-left:6px}
+body .plan .dayhead .times{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0;margin:0;border-top:1px solid var(--line);font-size:inherit}
+body .plan .dayhead .times>div{padding:8px 2px 9px;text-align:center;min-width:0}
+body .plan .dayhead .times>div+div{border-left:1px solid var(--line)}
+.dayhead .times small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.dayhead .times b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+body .plan .dayhead .times .key{background:var(--keybg)}
+.dayhead .times .key small,.dayhead .times .key b{color:var(--accent)}
+/* 天氣 */
+body .plan .wxday{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;padding:12px 16px;font-size:13px;font-weight:400;display:block}
+body .plan .dayhead+.wxday{border-radius:0 0 14px 14px;margin-top:0}
+.wx-wait{font-size:13px;color:var(--muted)}
+.wx-main{display:flex;align-items:center;gap:14px}
+.wx-temp{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wx-temp small{font-size:15px;font-weight:700;color:var(--muted)}
+.wx-lines{min-width:0}
+.wx-l1{font-size:13.5px;font-weight:700}
+.wx-l2,.wx-sub{font-size:12.5px;color:var(--muted)}
+.wx-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+body .wxday .risk{display:inline-flex;align-items:center;gap:6px;background:none;padding:0;margin:0;border-radius:0;font-size:13px;font-weight:800}
+.wxday .risk::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+body .wxday .risk-ok{color:var(--good)}
+body .wxday .risk-yellow{color:var(--warn)}
+body .wxday .risk-orange{color:var(--hot)}
+body .wxday .risk-red{color:var(--bad)}
+body .wxday .wxmore{margin:0}
+body .wxday .wxmore[open]{flex-basis:100%}
+body .wxday .wxmore summary{background:none;padding:2px 0;border-radius:0;font-size:12.5px;font-weight:700;color:var(--ink);opacity:1;cursor:pointer}
+.wxday .wxmore[open] summary{margin-left:auto;display:flex;justify-content:flex-end}
+.wxday .wxnote{color:var(--muted);opacity:1;font-size:12px;margin-top:6px}
+body .wxday .wxh{background:var(--bg);color:var(--ink)}
+/* 列印 */
+body.printing .dh-kick{display:none}
+body.printing .plan .dayhead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:4px 10px;border-radius:6px}
+body.printing .dh-top{padding:0}
+body.printing .plan .dayhead h2{font-size:15px}
+body.printing .dh-date{font-size:12px}
+body.printing .plan .dayhead .times{display:flex;gap:8px;border:0}
+body.printing .plan .dayhead .times>div{display:flex;gap:3px;padding:0;border:0!important;background:none!important}
+body.printing .dayhead .times small,body.printing .dayhead .times b{display:inline;font-size:12px}
+body.printing .plan .wxday{padding:3px 10px;border-radius:6px;margin-bottom:5px}
+body.printing .wx-temp{font-size:16px}
+body.printing .wx-foot{margin-top:2px;padding-top:2px}
+body.printing .wxmore{display:none}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js?v=20261211-ui"></script>
@@ -510,17 +580,17 @@ body:not(.dark) .dayhead+.wxcard{background:#173d5c}
 <body>
 <div class="topbar">
 <div class="trip-heading">
-<a href="index.html">‹ 首頁</a>
-<h1>喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
+<a href="index.html" class="backlink"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>首頁</a>
+<span class="th-sp"></span>
+<button onclick="toggleHelp(event)" id="btnHelp" class="ta-ic" title="使用說明" aria-label="使用說明"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
+<button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16.5h4"/></svg></button>
+<button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
+<h1 class="trip-title">喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
 <div class="trip-actions" aria-label="行程工具">
-<button onclick="locateNow()" class="ta-main">⏱ 目前行程</button>
-<button onclick="toggleText()" id="btnTxt">📄 文字版</button>
-<button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false">⬇ 下載</button>
-<span class="ta-sep" aria-hidden="true"></span>
-<button onclick="toggleHelp(event)" id="btnHelp" class="ta-ic" title="使用說明" aria-label="使用說明">❓</button>
-<button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小">A</button>
-<button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式">🌙</button>
+<button onclick="locateNow()" class="ta-main"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>目前行程</button>
+<button onclick="toggleText()" id="btnTxt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>文字版</button>
+<button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>下載</button>
 </div>
 <div id="helpMenu" class="dlmenu" role="menu" hidden>
 <button role="menuitem" onclick="hideDl();startTour()">👣 一步步導覽<small>逐一框出每個功能，按下一步</small></button>
@@ -534,10 +604,10 @@ body:not(.dark) .dayhead+.wxcard{background:#173d5c}
 <div class="hero">
 <div class="meta" id="herometa">2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆</div>
 <div class="herorow">
-<div class="nowline" id="nowline">⌛ 讀取排程板…</div>
+<div class="nowline" id="nowline">讀取排程板…</div>
 <div class="tips">
 <details class="customs">
-<summary>🛂 回台禁帶</summary>
+<summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>回台禁帶</summary>
 <ul>
 <li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
 <li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
@@ -547,7 +617,7 @@ body:not(.dark) .dayhead+.wxcard{background:#173d5c}
 </ul>
 </details>
 <details class="customs" style="background:#eef7ff;border-color:#cfe4f7;color:#0e3a5d">
-<summary>🌬 跳港標準</summary>
+<summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>跳港標準</summary>
 <ul>
 <li>一般港口：持續風 <b>34–38 節</b>（約 8 級風）為船長／港務局取消靠港的紅線；預報<b>陣風超過 40 節</b>常直接取消（例如突尼西亞拉古萊特港即以此判定）</li>
 <li>浪高：外海湧浪達 <b>4 公尺</b>＋陣風 45 節 → 船長啟動船內避難管制（關閉戶外甲板、泳池洩水、旅客留在船艙）</li>
@@ -645,6 +715,7 @@ body:not(.dark) .dayhead+.wxcard{background:#173d5c}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ================= 常數 ================= */
+var ICO={doc:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',cards:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg>'};
 var MEMO_BASE=[
  {d:0,id:'p-prep',t:'行前準備清單',n:'證件、服裝、網路、酒水、APP 等都在「搭船準備事項」',link:'prep.html'},
  {d:0,id:'p-taxapp',t:'看懂日本退稅新制（含各店做法、APP 下載）',n:'2026-11 起先付含稅價、12/19 石垣港上船前辦理；多數店家不必先裝 APP',link:'taxfree.html'},
@@ -739,7 +810,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261211-cards2';/* 版本紀錄：20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
+var VER='20261211-ui3';/* 版本紀錄：20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -1094,34 +1165,35 @@ function portRisk(w){
  else if(wind>=22||gust>=28||(wave!=null&&wave>=1.5))up('yellow');
  return {lvl:lvl,wind:wind,gust:gust,wave:wave};
 }
-var RISKN={ok:'🟢 靠港條件良好',yellow:'🟡 風浪偏大・留意船方公告',orange:'🟠 靠港風險偏高・可能延後或改靠',red:'🔴 高風險・有取消靠港可能'};
+var RISKN={ok:'靠港條件良好',yellow:'風浪偏大・留意船方公告',orange:'靠港風險偏高・可能延後或改靠',red:'高風險・有取消靠港可能'};
 function wxPaint(){
  document.querySelectorAll('.wxday').forEach(function(el){
   var di=+el.getAttribute('data-di'),d=DAYS[di];
   var w=wxDayInfo(d.port,d.k,di);
   if(!WXC[d.port]&&!WXDONE)return;
   var wc=WXC[d.port]||{};var cur=(wc.j&&wc.j.current&&wc.j.current.temperature_2m!=null)?Math.round(wc.j.current.temperature_2m):null;
-  if(!w){el.innerHTML='<div>'+esc(d.port)+' 天氣暫無資料</div><small>（連網後自動更新）</small>';return;}
+  if(!w){el.innerHTML='<div class="wx-wait">天氣暫無資料・連網後自動更新</div>';return;}
   if(wc.ts&&Date.now()-wc.ts>=WXFRESH)cur=null;
   var ic=wxIcon(w.code);
-  var line=esc(d.port)+' '+ic[0]+' '+Math.round(w.max)+'°/'+Math.round(w.min)+'°';
-  if(w.p!=null)line+=' 降雨'+w.p+'%';else if(w.mm!=null)line+=' 雨 '+w.mm+'mm';
+  var temp='<div class="wx-temp">'+Math.round(w.max)+'°<small>/'+Math.round(w.min)+'°</small></div>';
+  var line=ic[1]+(w.p!=null?('・降雨 '+w.p+'%'):(w.mm!=null?('・雨 '+w.mm+'mm'):''));
   var sub='';
   if(WXMODE==='fc'){sub=cur!=null?('即時 '+cur+'°'):'';}
   else{sub='去年同日（2025）'+(cur!=null?('・即時 '+cur+'°'):'')+'・出發前 16 天內自動切換預報';}
   if(wc.ts&&Date.now()-wc.ts>=WXFRESH)sub+=(sub?'・':'')+fmtStamp(wc.ts)+' 的資料';
   var extra='';
   if(w.wind!=null){
-   extra='<div style="margin-top:5px;font-size:12.5px">🌬 '+(WXMODE==='fc'?'風 ':'去年同日風 ')+Math.round(w.wind)+'–'+Math.round(w.gust!=null?w.gust:w.wind)+' 節'
-    +(w.wave!=null?('・🌊 浪高 '+w.wave.toFixed(1)+'m'+(w.swell!=null?('（湧浪 '+w.swell.toFixed(1)+'m）'):'')):((WXMODE==='fc')?'・🌊 浪高：出發前約 10 天內顯示':''))+'</div>';
+   extra='<div class="wx-l2">'+(WXMODE==='fc'?'風 ':'去年同日風 ')+Math.round(w.wind)+'–'+Math.round(w.gust!=null?w.gust:w.wind)+' 節'
+    +(w.wave!=null?('・浪高 '+w.wave.toFixed(1)+'m'+(w.swell!=null?('（湧浪 '+w.swell.toFixed(1)+'m）'):'')):((WXMODE==='fc')?'・浪高出發前約 10 天內顯示':''))+'</div>';
   }
   var risk='';
   var r=portRisk(w);
   if(r){
-   risk='<div><span class="risk risk-'+r.lvl+'">'+(WXMODE==='fc'?'靠港評估：':'去年同日參考：')+RISKN[r.lvl]+(WXMODE==='fc'?'':'（僅參考）')+'</span></div>';
+   risk='<span class="risk risk-'+r.lvl+'">'+(WXMODE==='fc'?'':'去年同日參考：')+RISKN[r.lvl]+(WXMODE==='fc'?'':'（僅參考）')+'</span>';
    if(WXMODE==='fc')risk+='<div class="wxnote">依公開預報推估（取消靠港紅線：持續風 34–38 節／陣風 40 節；湧浪 4m 啟動船內管制）・最終由船長與港務局決定</div>';
   }
-  var _op=el.querySelector('details.wxmore');_op=_op&&_op.open;el.innerHTML='<div>'+line+' <small>'+esc(sub)+'</small></div>'+extra+risk.replace(/<div class="wxnote">.*<\/div>$/,'')+'<details class="wxmore"'+(_op?' open':'')+'><summary>逐時・說明</summary>'+(risk.match(/<div class="wxnote">.*<\/div>$/)||[''])[0]+wxStrip(d.port,d.k,di)+'</details>';
+  var _op=el.querySelector('details.wxmore');_op=_op&&_op.open;el.innerHTML='<div class="wx-main">'+temp+'<div class="wx-lines"><div class="wx-l1">'+esc(line)+'</div>'+extra+(sub?'<div class="wx-sub">'+esc(sub)+'</div>':'')+'</div></div>'
+   +'<div class="wx-foot">'+(risk.replace(/<div class="wxnote">.*<\/div>$/,'')||'<span></span>')+'<details class="wxmore"'+(_op?' open':'')+'><summary>逐時預報</summary>'+(risk.match(/<div class="wxnote">.*<\/div>$/)||[''])[0]+wxStrip(d.port,d.k,di)+'</details></div>';
  });
  document.querySelectorAll('.wxchip').forEach(function(el){
   var di=+el.getAttribute('data-di'),k=+el.getAttribute('data-k'),d=DAYS[di];
@@ -1162,9 +1234,14 @@ function wxStrip(port,dayK,di){
 }
 
 /* ================= 繪製 ================= */
+function dayHeadHTML(d,cells,tail){
+ var di=DAYS.indexOf(d),wk='日一二三四五六'.charAt(new Date(d.k+'T12:00:00Z').getUTCDay());
+ return '<div class="dayhead"><div class="dh-top"><div class="dh-kick">DAY '+(di+1)+'</div><h2>'+esc(d.port)+(tail||'')+'<span class="dh-date">'+d.t+'（'+wk+'）</span></h2></div>'
+  +'<div class="times" style="--n:'+cells.length+'">'+cells.map(function(c){return '<div'+(c[2]?' class="key"':'')+'><small>'+c[0]+'</small><b>'+c[1]+'</b></div>';}).join('')+'</div></div>';
+}
 function renderDays(){
  document.getElementById('days').innerHTML=DAYS.map(function(d,i){
-  return '<button class="day'+(d.k===curDay?' on':'')+'" onclick="switchDay('+i+')">'+d.t+'<small>'+esc(d.port)+'</small></button>';}).join('');
+  return '<button class="day'+(d.k===curDay?' on':'')+'" onclick="switchDay('+i+')"><b>'+d.t+'</b><small>'+esc(d.port)+'</small></button>';}).join('');
 }
 function switchDay(i){curDay=DAYS[i].k;try{localStorage.setItem('ok_it_day',curDay);}catch(e){}
  renderDays();
@@ -1303,7 +1380,7 @@ function dayHTML(d,di){
   if(!d.arr)return '<div class="info">'+esc(info)+'</div>';
   // 回港日：列出靠港、下船通關、解散三段（時間以船方當日公告為準）
   var pier=esc(d.port)+'港（碼頭依船方公告）',pimg=PORTIMG[d.port]?('<img class="ph" loading="lazy" src="'+PORTIMG[d.port]+'" alt="'+pier+'">'):'';
-  return '<div class="dayhead"><h2>'+d.t+'・'+esc(d.port)+' 返抵</h2><div class="times"><span>到港 '+d.arr+'</span><span>下船 依船方分批</span></div></div>'
+  return dayHeadHTML(d,[['到港',d.arr],['下船','依公告'],['解散','通關後']],' 返抵')
    +'<div class="tl">'
    +'<div class="stop port"><h3>🚢 抵港</h3><div class="sub">'+d.arr+' 靠港・'+pier+'</div>'+pimg+'</div>'
    +'<div class="stop port"><h3>🧳 下船・入境通關</h3><div class="sub">依船方前一晚公告的時段分批下船，領行李後過證照查驗、海關與動植物檢疫。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/West%20Passenger%20Terminal%2C%20Port%20of%20Keelung%2020140909%20night.jpg?width=960" alt="基隆港西岸旅客中心" onerror="this.style.display=\'none\'"></div>'
@@ -1314,10 +1391,10 @@ function dayHTML(d,di){
  var it=PLAN.items[d.k],seq=flatOf(d);
  var tm=hm(dayOff(d));if(tm==null)tm=8*60;
  var by=dayBoard(d),byt=by?hm(by):null;
- var h='<div class="dayhead"><h2>'+d.t+'・'+esc(d.port)+'</h2><div class="times">'
-  +(d.arr?('<span>到港 '+d.arr+'</span>'):'')+('<span>'+(d.arr?'下船 ':'集合 ')+hm2s(tm)+'</span>')
-  +(by?('<span>上船 '+by+'</span>'):'')+(d.dep?('<span>離港 '+d.dep+'</span>'):'')+'</div></div>';
- h+='<div class="wxcard wxday" data-di="'+di+'">☁️ 天氣讀取中…</div>';
+ var cells=[];if(d.arr)cells.push(['到港',d.arr]);cells.push([d.arr?'下船':'集合',hm2s(tm)]);
+ if(by)cells.push([d.arr?'最晚上船':'上船',by,1]);if(d.dep)cells.push(['離港',d.dep]);
+ var h=dayHeadHTML(d,cells);
+ h+='<div class="wxcard wxday" data-di="'+di+'"><div class="wx-wait">天氣讀取中…</div></div>';
  h+='<div class="tl">';
  h+='<div class="stop port"><h3>'+(d.arr?'🚢 下船':'⚓ 集合')+'</h3><div class="sub">'+(d.arr?esc('到港 '+d.arr+'・下船 '+hm2s(tm)+'・碼頭：'):(hm2s(tm)+'・集合點：'))+esc((PORT[d.port]||{}).n||d.port)+'</div>'+(PORTIMG[d.port]?('<img class="ph" loading="lazy" src="'+PORTIMG[d.port]+'" onerror="this.style.display=\'none\'">'):'')+'</div>';
  var list=[],key='in',n=0,pendGaps=[];
@@ -1485,13 +1562,13 @@ function paintNowline(){
  var now=NOW();
  var tS=dayStart(DAYS[0]),tE=dayStart(DAYS[4])+86400000;
  var el=document.getElementById('nowline');
- if(now<tS){el.textContent='⌛ 還有 '+Math.ceil((tS-now)/86400000)+' 天出發';}
- else if(now>tE){el.textContent='🎉 行程已結束・祝旅途愉快';}
+ if(now<tS){el.innerHTML='出發倒數 <b class="cdn">'+Math.ceil((tS-now)/86400000)+'</b> 天';}
+ else if(now>tE){el.textContent='行程已結束・祝旅途愉快';}
  else{
   var r=findNow();
   if(r&&!r.toast){var t=(TIMES[DAYS[r.di].k]||[])[r.i];
-   el.textContent=(r.kind==='cur'?'📍 目前：':'⏳ 下一站：')+String(t.o.t).replace(/✅/g,'').trim()+'（'+fmtMin(Math.abs(r.ts-now)/60000)+(r.kind==='cur'?'後結束':'後開始')+'）';}
-  else el.textContent='⏱ 按右上「目前行程」定位';
+   el.textContent=(r.kind==='cur'?'目前：':'下一站：')+String(t.o.t).replace(/✅/g,'').trim()+'（'+fmtMin(Math.abs(r.ts-now)/60000)+(r.kind==='cur'?'後結束':'後開始')+'）';}
+  else el.textContent='按上方「目前行程」定位';
  }
 }
 setInterval(function(){paintNowline();paintNow();},30000);
@@ -2331,7 +2408,7 @@ function toggleText(force){
  document.getElementById('textview').style.display=TXT?'block':'none';
  document.getElementById('content').style.display=TXT?'none':'';
  document.getElementById('days').style.display=TXT?'none':'';
- var b=document.getElementById('btnTxt');if(b)b.textContent=TXT?'🗂 卡片版':'📄 文字版';
+ var b=document.getElementById('btnTxt');if(b)b.innerHTML=TXT?ICO.cards+'卡片版':ICO.doc+'文字版';
  compactBtn();
  if(TXT){renderTripText();try{document.getElementById('days').scrollTop=0;}catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});}
