@@ -11,10 +11,10 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .num{font-variant-numeric:tabular-nums}
 
 /* ===== 共用結構 ===== */
-.s .bar{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.s .bar{display:flex;align-items:center;gap:6px;padding:10px 14px 4px}
 .s .back{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:700;text-decoration:none}
 .s .back svg{width:16px;height:16px}
-.s .ttl{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.s .ttlrow{padding:0 14px 10px}.s .ttl{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
 .s .acts{display:flex;align-items:center;gap:6px;padding:0 14px 12px}
 .s .btn{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;white-space:nowrap;flex:none;border-radius:10px;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .s .btn.pri{background:var(--ink);color:var(--onink);border-color:var(--ink)}
@@ -65,7 +65,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 
 /* ===== A 航海日誌（淺色） ===== */
 .A{--bg:#f4f0e8;--bg2:#fbf9f5;--card:#fffdf9;--ink:#13263d;--onink:#fff;--muted:#6f6a5f;--line:#e4dccd;--accent:#d9542b;--keybg:#fdf1ea;--good:#2f7d4f;background:var(--bg2);color:var(--ink)}
-.A .bar,.A .acts{background:var(--bg2)}
+.A .bar,.A .acts,.A .ttlrow{background:var(--bg2)}
 /* ===== B 夜航（深色） ===== */
 .B{--bg:#0c1a2a;--bg2:#0f2033;--card:#132a42;--ink:#eaf1f8;--onink:#0c1a2a;--muted:#8fa3b8;--line:rgba(255,255,255,.09);--accent:#f2b544;--keybg:rgba(242,181,68,.10);--good:#5cc98a;background:var(--bg2);color:var(--ink)}
 .B .btn{background:transparent}
@@ -86,8 +86,9 @@ bag:'<svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 
 wave:'<svg class="i" viewBox="0 0 24 24"><path d="M3 15c2 0 2-2 4.5-2S10 15 12 15s2.5-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2S10 19 12 19s2.5-2 4.5-2 2.5 2 4.5 2M8 9l4-4 4 4"/></svg>',
 down:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'};
 function screen(k,name,note){return '<div class="lab">'+name+'<small>'+note+'</small></div><div class="phone s '+k+'">'+
-'<div class="bar"><a class="back">'+ic.back+'首頁</a><div class="ttl">喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</div></div>'+
-'<div class="acts"><span class="btn pri">'+ic.now+'目前行程</span><span class="btn">'+ic.doc+'文字版</span><span class="btn">'+ic.dl+'下載</span><span class="sp"></span><span class="btn ic">'+ic.help+'</span><span class="btn ic">'+ic.aa+'</span><span class="btn ic">'+ic.moon+'</span></div>'+
+'<div class="bar"><a class="back">'+ic.back+'首頁</a><span class="sp"></span><span class="btn ic">'+ic.help+'</span><span class="btn ic">'+ic.aa+'</span><span class="btn ic">'+ic.moon+'</span></div>'+
+'<div class="ttlrow"><div class="ttl">喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</div></div>'+
+'<div class="acts"><span class="btn pri">'+ic.now+'目前行程</span><span class="btn">'+ic.doc+'文字版</span><span class="btn">'+ic.dl+'下載</span></div>'+
 '<div class="count"><span class="t">出發倒數</span><span class="big num">5</span><span class="t">天</span><span class="sp"></span><span class="chip">'+ic.bag+'回台禁帶</span><span class="chip">'+ic.wave+'跳港標準</span></div>'+
 '<div class="days"><div class="day"><b class="num">12/16</b><small>基隆</small></div><div class="day"><b class="num">12/17</b><small>宮古島</small></div><div class="day on"><b class="num">12/18</b><small>那霸</small></div><div class="day"><b class="num">12/19</b><small>石垣島</small></div><div class="day"><b class="num">12/20</b><small>基隆</small></div></div>'+
 '<div class="body"><div class="card"><div class="head"><div class="kick">DAY 3</div><h2>那霸<span>12/18（五）</span></h2></div>'+
