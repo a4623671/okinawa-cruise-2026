@@ -96,6 +96,7 @@ body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei"
 .kv .v .tm{color:#b3541e;font-weight:700}
 .kv .v .nw{display:inline-block;white-space:nowrap}
 .kv.stack{flex-direction:column;gap:2px}
+.menu{width:100%}.mrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-bottom:1px dashed #e3e6ea}.mn{min-width:0;overflow-wrap:anywhere}.mp{color:#1e7d32;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.mdish{color:#c0392b;font-weight:700;padding:3px 0;word-break:keep-all}.mt{color:#4a5568;padding:2px 0;font-size:.95em}.mh{font-weight:700;padding:3px 0 1px}body.dark .mp{color:#5ec97e}body.dark .mdish{color:#ff8a75}
 .kv.stack .k{flex:none}
 .ph{width:100%;border-radius:10px;margin:8px 0 2px;display:block}
 .credit{font-size:12px;color:#98a4b3;margin:2px 0 0}
@@ -1052,6 +1053,34 @@ function kvHTML(o,mc,late,di,k){
  if(o.from)rows.push(['🕙 預定時段',esc(o.from+(o.to?('–'+o.to):' 起'))]);
  if(o.kind)rows.push(['🎯 類型',esc(KINDN[o.kind]||o.kind)]);
  if(o.dishes&&o.dishes.length)rows.push(['🍴 推薦菜色',o.dishes.map(esc).join('<br>')]);
+// 含價格的情報（餐廳菜單）拆成「左：菜色／右：價格」兩欄，每項一行
+function menuHTML(s){
+ var out=[];
+ function price(t){var m=String(t).match(/^(.*?)\s*(¥[\d,]+)$/);return m?{name:m[1],p:m[2]}:null;}
+ function row(name,p){out.push('<div class="mrow"><span class="mn">'+esc(name)+'</span><span class="mp">'+esc(p)+'</span></div>');}
+ function plain(t,cls){out.push('<div class="'+cls+'">'+esc(t)+'</div>');}
+ String(s).split('。').forEach(function(sent){
+  sent=sent.trim();if(!sent)return;
+  sent.split(/[；，]/).forEach(function(cl){
+   cl=cl.trim();if(!cl)return;
+   var ci=cl.indexOf('：');
+   if(ci>=0){
+    var lead=cl.slice(0,ci).trim();cl=cl.slice(ci+1).trim();
+    var lp=price(lead);
+    if(lp)row(lp.name,lp.p);else plain(lead,'mh');
+   }
+   if(!cl)return;
+   cl.split('、').forEach(function(it){
+    it=it.trim();if(!it)return;
+    var ip=price(it);
+    if(ip)row(ip.name,ip.p);
+    else if(it.indexOf('／')>=0)it.split('／').forEach(function(d){plain(d.trim(),'mdish');});
+    else plain(it,'mt');
+   });
+  });
+ });
+ return '<div class="menu">'+out.join('')+'</div>';
+}
 function colorDesc(s){
  var atoms=[],cur='';
  String(s).split('').forEach(function(ch){cur+=ch;if('：／；、，。'.indexOf(ch)>=0){atoms.push(cur);cur='';}});
@@ -1073,7 +1102,7 @@ function colorDesc(s){
  }).join('');
 }
  var descs=o.desc?[o.desc]:((mc&&mc.desc&&mc.desc.length)?mc.desc.slice(0,3):[]);
- if(descs.length)rows.push(['📖 情報',descs.map(colorDesc).join('<br>')]);
+ if(descs.length)rows.push(['📖 情報',descs.map(function(d){return /¥\d/.test(d)?menuHTML(d):colorDesc(d);}).join('<br>')]);
  if(late)rows.push(['⚠️ 提醒','<span style="color:#b3402a;font-weight:700">超過回船時間，請縮短停留或跳過</span>']);
  return '<div class="kvcard">'+rows.map(function(r){return '<div class="kv'+(r[0].indexOf('情報')>=0?' stack':'')+'"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>';}).join('')+'</div>';
 }
