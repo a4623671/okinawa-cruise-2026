@@ -581,7 +581,7 @@ var MEMO_BASE=[
  {d:1,id:'d1-drill',at:'16:30',t:'救生演習（必須參加）',n:'依廣播到集合站，帶房卡'},
  {d:2,id:'d2-show',at:'09:00',t:'預約今晚劇場',n:'每天開放預約，晚了只剩站位'},
  {d:3,id:'d3-show',at:'09:00',t:'預約今晚劇場',n:''},
- {d:3,id:'d3-cave',at:'20:00',t:'訂鐘乳石門票',n:'明天 12/19 下午石垣島鍾乳洞行程，先訂門票'},
+ {d:3,id:'d3-cave',at:'20:00',t:'訂鐘乳石門票',n:'明天 12/19 下午石垣島鍾乳洞行程，先訂門票',link:'https://tw.trip.com/travel-guide/attraction/ishigaki/ishigaki-stalactite-cave-24652794?poiType=3&curr=TWD&locale=zh-TW&scene=basic',lt:'Trip.com 鐘乳洞門票頁 ›'},
  {d:4,id:'d4-show',at:'09:00',t:'預約今晚劇場',n:''},
  {d:4,id:'d4-tax',at:'14:35',t:'石垣港退稅手續（最後一個日本港）',n:'鍾乳洞後搭計程車回碼頭辦理約 30 分；商品保持未拆封、帶護照與購物紀錄',link:'taxfree.html'},
  {d:4,id:'d4-late',at:'10:00',t:'聯絡櫃台申請明天晚點下船',n:'到服務櫃台或用 APP 申請最後一批（自行提行李）下船時段；行李不要放門外'},
@@ -606,7 +606,7 @@ function paintMemo(){var m=memoLoad(),done=m.done||{},n=NOW();
  document.getElementById('memoTabs').innerHTML=tabs.map(function(x,i){var left=memoItems(i).filter(function(y){return !done[y.id];}).length;return '<button type="button" class="'+(i===MEMOD?'on':'')+'" onclick="MEMOD='+i+';paintMemo()"><b>'+x.t+'</b><small>'+esc(x.p)+'</small>'+(left?'<i> '+left+'</i>':'')+'</button>';}).join('');
  var L=memoItems(MEMOD);
  document.getElementById('memoList').innerHTML=L.length?L.map(function(x){var ts=memoDayTs(x.d,x.at),due=ts&&ts<=n&&!done[x.id];
-  return '<label class="memoi'+(done[x.id]?' done':'')+(due?' due':'')+'"><input type="checkbox"'+(done[x.id]?' checked':'')+' onchange="memoTick(\''+x.id+'\',this.checked)"><div><b>'+esc(x.t)+'</b>'+(x.n?'<p>'+esc(x.n)+'</p>':'')+(x.link?'<p><a href="'+x.link+'" target="_top">打開 ›</a></p>':'')+'</div>'+(x.at?'<span class="at">'+x.at+'</span>':'')+(x.mine?'<button type="button" class="del" onclick="event.preventDefault();memoDel(\''+x.id+'\')" aria-label="刪除">✕</button>':'')+'</label>';}).join(''):'<p style="color:#6b7a8c;padding:16px 4px">這天沒有備忘，可在下方新增。</p>';
+  return '<label class="memoi'+(done[x.id]?' done':'')+(due?' due':'')+'"><input type="checkbox"'+(done[x.id]?' checked':'')+' onchange="memoTick(\''+x.id+'\',this.checked)"><div><b>'+esc(x.t)+'</b>'+(x.n?'<p>'+esc(x.n)+'</p>':'')+(x.link?'<p><a href="'+x.link.replace(/&/g,'&amp;')+'" '+(0===x.link.indexOf('http')?'target="_blank" rel="noopener"':'target="_top"')+'>'+esc(x.lt||'打開 ›')+'</a></p>':'')+'</div>'+(x.at?'<span class="at">'+x.at+'</span>':'')+(x.mine?'<button type="button" class="del" onclick="event.preventDefault();memoDel(\''+x.id+'\')" aria-label="刪除">✕</button>':'')+'</label>';}).join(''):'<p style="color:#6b7a8c;padding:16px 4px">這天沒有備忘，可在下方新增。</p>';
  document.getElementById('memoAt').hidden=MEMOD===0;}
 function memoTick(id,on){var m=memoLoad();m.done=m.done||{};if(on)m.done[id]=1;else delete m.done[id];memoSave(m);paintMemo();paintMemoBadge();}
 function memoAdd(e){e.preventDefault();var t=document.getElementById('memoIn').value.trim();if(!t)return;var at=MEMOD?document.getElementById('memoAt').value:'';var m=memoLoad();m.extra=m.extra||[];m.extra.push({d:MEMOD,id:'u'+Date.now(),t:t,at:at||undefined,n:'',mine:1});memoSave(m);document.getElementById('memoIn').value='';document.getElementById('memoAt').value='';paintMemo();}
@@ -660,7 +660,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
+var VER='20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
