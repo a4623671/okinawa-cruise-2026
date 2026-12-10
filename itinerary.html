@@ -82,6 +82,9 @@ body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei"
 .stoptime{color:#e05307;font-weight:800;font-size:13.5px}
 .stopright{position:absolute;right:10px;top:8px;display:flex;align-items:center;gap:5px}
 .pinbtn{border:1px solid #dbe3ec;background:#fff;border-radius:8px;width:30px;height:30px;font-size:15px;cursor:pointer;padding:0}
+.slotbtn{border:1px solid #dbe3ec;background:#fff;border-radius:8px;height:30px;font-size:12.5px;font-weight:800;color:#8a5a00;cursor:pointer;padding:0 8px;white-space:nowrap}
+.slotlab{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;margin:10px 0}
+.slotlab input{flex:1;max-width:190px;font-size:16px;font-weight:700;padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:inherit}
 .stop h3{font-size:16px;margin:4px 76px 2px 0}
 .stop .sub{font-size:12.5px;color:#667}
 .kvcard{background:#fafbfc;border:1px solid #eef2f7;border-radius:10px;padding:8px 10px;margin-top:8px}
@@ -232,7 +235,8 @@ body.dark .map-route-heading h3,body.dark .map-route-heading span,body.dark .map
 body.dark .map-route-leg{background:#1b2733;color:#dbe4ec;border-color:#567089}
 body.dark .pdots span{background:#2c3a49}
 body.dark .pdots span.on{background:#9fc3ff}
-body.dark .pinbtn{background:#16212c;border-color:#2c3a49;color:#dbe4ec}
+body.dark .pinbtn,body.dark .slotbtn{background:#16212c;border-color:#2c3a49;color:#dbe4ec}
+body.dark .slotlab input{background:#1b2733;border-color:#2c3a49;color:#dbe4ec}
 body.dark .stoptime{color:#ff9d5c}
 body.dark .tl{border-color:#8a5a00}
 body.dark .subhint{background:#241a33;border-color:#4a3a66;color:#c9a8f0}
@@ -552,6 +556,15 @@ body.printing #printtips .customs ul{column-count:1}
  <div class="ednote" id="ednote"></div>
  <div class="edrow"><button onclick="closeMinEdit()">取消</button><button class="save" onclick="saveMinEdit()">儲存</button></div>
 </div></div></div>
+<div class="mov" id="slotov"><div class="movcard" style="bottom:auto;max-height:72%">
+<div class="movhead"><span id="slottitle">🕙 調整時段</span><button onclick="closeSlotEdit()">✕ 關閉</button></div>
+<div class="edsheet">
+ <div class="edname" id="slotname"></div>
+ <label class="slotlab">開始時間 <input id="slotfrom" type="time" step="300"></label>
+ <label class="slotlab">結束時間 <input id="slotto" type="time" step="300"></label>
+ <div class="ednote" id="slotnote"></div>
+ <div class="edrow"><button onclick="clearSlotEdit()">清除時段</button><button onclick="closeSlotEdit()">取消</button><button class="save" onclick="saveSlotEdit()">儲存</button></div>
+</div></div></div>
 <div id="nowtoast"></div>
 <div class="ver" id="ver"></div><div class="ver"><a href="admin.html" style="color:inherit">管理</a></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -647,7 +660,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
+var VER='20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估）';
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -723,6 +736,9 @@ var LOCAL_MIN_KEY='itinLocalMin';
 function localMinKey(dk,s,i,si,t){return dk+'|'+s+'|'+i+'|'+(si==null?'':si)+'|'+t;}
 function localMins(){try{return JSON.parse(localStorage.getItem(LOCAL_MIN_KEY)||'{}');}catch(e){return {};}}
 function applyLocalMins(){var m=localMins();DAYS.forEach(function(d){if(!PLAN.items[d.k])return;flatOf(d).forEach(function(x){var t=x.o.t;var v=m[localMinKey(d.k,x.s,x.i,null,t)];if(v!=null){x.o.min=v;if(x.o.from&&x.o.to&&hm(x.o.from)!=null)x.o.to=hm2s(hm(x.o.from)+v);}(x.o.sub||[]).forEach(function(c,si){var w=m[localMinKey(d.k,x.s,x.i,si,c.t)];if(w!=null)c.min=w;});});});}
+var LOCAL_SLOT_KEY='itinLocalSlot';
+function localSlots(){try{return JSON.parse(localStorage.getItem(LOCAL_SLOT_KEY)||'{}');}catch(e){return {};}}
+function applyLocalSlots(){var m=localSlots();DAYS.forEach(function(d){if(!PLAN.items[d.k])return;flatOf(d).forEach(function(x){var v=m[localMinKey(d.k,x.s,x.i,null,x.o.t)];if(!v)return;if(v.from){x.o.from=v.from;delete x.o.notBefore;}else{delete x.o.from;delete x.o.notBefore;}if(v.to)x.o.to=v.to;else delete x.o.to;if(v.min!=null)x.o.min=v.min;});});}
 function canEdit(){return typeof TripData!=='undefined'&&TripData.canWrite();}
 function votesOf(id){return (VOTES&&VOTES[id])||[];}
 function roster(){return (PLAN&&PLAN.roster)||[];}
@@ -1168,7 +1184,7 @@ function dayHTML(d,di){
    SP.forEach(function(a){if(a[0].test(x.o.t||''))addPic(FP+encodeURIComponent(a[1])+'?width=960');});}
   var hasSub=!!(x.o.sub&&x.o.sub.length);
   var body=''
-   +'<div class="stopright">'+(c?('<button class="pinbtn" title="在地圖看" onclick="event.stopPropagation();switchDay('+di+');openMap()">📌</button>'):'')+'<span class="wxchip" data-di="'+di+'" data-k="'+k+'"></span></div>'
+   +'<div class="stopright">'+(isAct?'<button class="slotbtn" title="調整時段（幾點開始、幾點結束）" aria-label="調整時段" onclick="event.stopPropagation();openSlotEdit('+di+','+k+',\''+hm2s(s)+'\',\''+hm2s(e)+'\')">🕙 時段</button>':'')+(c?('<button class="pinbtn" title="在地圖看" onclick="event.stopPropagation();switchDay('+di+');openMap()">📌</button>'):'')+'<span class="wxchip" data-di="'+di+'" data-k="'+k+'"></span></div>'
    +'<div class="stoptime">'+(isAct?(hm2s(s)+'–'+hm2s(e)):'已跳過・不列入時間')+(ARV!=null?('<span class="arrv">實際 '+hm2s(ARV)+' 到'+(ARV>pS?('・延誤 '+fmtMin(ARV-pS)):'')+'</span>'):'')+'</div>'
    +'<h3>'+(isAct?(n+'. '):'')+esc(nm)+'</h3>'
    +'<div class="sub">'+(kind?(esc(KINDN[kind]||kind)+(x.o.place?('・'+esc(placeName(x.o.place))):'')+' '):'')+tags+'</div>'
@@ -1732,6 +1748,57 @@ function saveMinEdit(){
  if(!canEdit()){var m=localMins();m[localMinKey(DAYS[di].k,x.s,x.i,si,si==null?x.o.t:x.o.sub[si].t)]=v;try{localStorage.setItem(LOCAL_MIN_KEY,JSON.stringify(m));toast('✅ 已改為 '+fmtMin(v)+'（存在這支手機）');}catch(e){toast('無法儲存在這支手機');}return;}
  savePlan('plan: dwell '+(si!=null?'sub ':'')+v+'min (from 定稿)').then(function(){toast('✅ 已儲存 '+fmtMin(v));}).catch(function(e){toast('儲存失敗：'+(e.message||e));});
 }
+/* ================= 時段編輯 ================= */
+var SLOTEDIT=null;
+function openSlotEdit(di,k,cs,ce){
+ var seq=flatOf(DAYS[di]);var x=seq[k];if(!x)return;
+ SLOTEDIT={di:di,k:k,cs:cs,ce:ce};
+ document.getElementById('slotname').textContent=String(x.o.t).replace(/✅/g,'').trim();
+ var f=document.getElementById('slotfrom'),t=document.getElementById('slotto');
+ f.value=x.o.from||x.o.notBefore||'';
+ t.value=x.o.to||'';
+ f.placeholder=cs?('目前 '+cs):'HH:MM';
+ t.placeholder='留空＝只設開始（停留 '+fmtMin(x.o.min||0)+' 不變）';
+ document.getElementById('slotnote').textContent='目前排定 '+(cs||'')+'–'+(ce||'')+'｜結束時間會連動停留時間；只填開始＝最早開始，時間到前自動等待。儲存後自動重排後面行程。';
+ document.getElementById('slotov').classList.add('open');
+}
+function closeSlotEdit(){var el=document.getElementById('slotov');if(el)el.classList.remove('open');SLOTEDIT=null;}
+function applySlotRecord(x,rec){
+ if(rec.from){x.o.from=rec.from;delete x.o.notBefore;}else{delete x.o.from;delete x.o.notBefore;}
+ if(rec.to)x.o.to=rec.to;else delete x.o.to;
+ if(rec.min!=null)x.o.min=rec.min;
+}
+function finishSlotEdit(rec,msg){
+ if(!SLOTEDIT)return;
+ var di=SLOTEDIT.di,k=SLOTEDIT.k;
+ var seq=flatOf(DAYS[di]);var x=seq[k];if(!x){closeSlotEdit();return;}
+ applySlotRecord(x,rec);
+ closeSlotEdit();
+ toast(msg+'・儲存中…');
+ computeAll().then(function(){renderAll();}).then(function(){
+  var el=document.getElementById('stop-'+di+'-'+k);
+  if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+ });
+ if(!canEdit()&&TripData.askKey&&TripData.askKey()){renderAll();}
+ if(!canEdit()){var m=localSlots();m[localMinKey(DAYS[di].k,x.s,x.i,null,x.o.t)]=rec;try{localStorage.setItem(LOCAL_SLOT_KEY,JSON.stringify(m));toast('✅ '+msg+'（存在這支手機）');}catch(e){toast('無法儲存在這支手機');}return;}
+ savePlan('plan: timeslot '+(rec.from||'clear')+' (from 定稿)').then(function(){toast('✅ 已儲存・'+msg);}).catch(function(e){toast('儲存失敗：'+(e.message||e));});
+}
+function saveSlotEdit(){
+ if(!SLOTEDIT)return;
+ if(canEdit()&&!PLAN_SHA){toast('目前為唯讀資料，請連網重新載入排程後再編輯');return;}
+ var fv=document.getElementById('slotfrom').value,tv=document.getElementById('slotto').value;
+ var a=hm(fv),b=tv?hm(tv):null;
+ if(fv&&a==null){toast('開始時間格式不正確');return;}
+ if(tv&&b==null){toast('結束時間格式不正確');return;}
+ if(a==null){toast('請填開始時間，或按「清除時段」');return;}
+ if(b!=null&&b<=a){toast('結束時間需晚於開始');return;}
+ finishSlotEdit({from:hm2s(a),to:b!=null?hm2s(b):null,min:b!=null?b-a:null},'時段改為 '+hm2s(a)+(b!=null?('–'+hm2s(b)):' 起'));
+}
+function clearSlotEdit(){
+ if(!SLOTEDIT)return;
+ if(canEdit()&&!PLAN_SHA){toast('目前為唯讀資料，請連網重新載入排程後再編輯');return;}
+ finishSlotEdit({from:null,to:null,min:null},'已清除時段（改依前站抵達時間開始）');
+}
 /* ================= 離線／PDF ================= */
 function imgData(src){return new Promise(function(res){var im=new Image();im.crossOrigin='anonymous';var done=false,t=setTimeout(function(){if(!done){done=true;res(null);}},15000);
  im.onload=function(){if(done)return;done=true;clearTimeout(t);try{var w=Math.min(720,im.naturalWidth||720),h=Math.round(w*(im.naturalHeight||1)/(im.naturalWidth||1));var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.68));}catch(e){res(null);}};
@@ -2226,7 +2293,7 @@ var TOUR=[
  ['#btnDl','⬇ 下載','離線行程檔（沒網路也能開）或 PDF。出發前先存一份到手機。'],
  ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
  ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車、公車或單軌，時間會跟著重算。'],
- ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按「調整」可改停留時間，大家同步看到；按「導航」開 Google 地圖。'],
+ ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上「🕙 時段」可改開始／結束時間，按「調整」可改停留時間，大家同步看到；按「導航」開 Google 地圖。'],
  ['#fabPress','時間壓力','左條＝回船扣打剩多少，右條＝離最後登船還有多久；數字是扣打剩幾分。點開看詳情。'],
  ['#fabDbg','🐞 模擬時間','測試用：選某天某站、拖時間，看延誤後行程怎麼順延。'],
  ['#btnGift','🎁 我的採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
@@ -2264,7 +2331,7 @@ if(DAYS.some(function(d){return d.k===itineraryRequestedDay;}))curDay=itineraryR
 
 /* ================= 啟動 ================= */
 loadPlan().then(function(p){
- PLAN=p;ensure(PLAN);applyLocalMins();
+ PLAN=p;ensure(PLAN);applyLocalMins();applyLocalSlots();
  return computeAll();
 }).then(function(){
  renderAll();
