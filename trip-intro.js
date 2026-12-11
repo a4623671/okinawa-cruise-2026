@@ -20,10 +20,13 @@
         ] },
         { tab: '資訊', kind: 'facts', rows: [
           ['御朱印', '社務所，約 9:00–17:00，約 ¥500；祭典或婚禮時可能暫停'],
-          ['御守', '家內安全、交通安全，也有貝殼造型的開運御守'],
           ['地址', '宮古島市平良西里 5-1'],
           ['停車', '免費']
-        ] }
+        ] },
+        { tab: '御守', kind: 'menu', items: [
+          { n: '家內安全、交通安全御守', note: '在社務所買；圖是其他神社的御守，讓你看大概的樣子', img: 'omamori' },
+          { n: '貝殼造型開運御守', note: '宮古神社特有款，照片查不到' }
+        ], tips: ['宮古神社自家御守的照片查不到，樣式與價格以現場為準。'] }
       ],
       src: [{ t: 'JEEPE 宮古神社介紹（2026-11-06 更新）', u: 'https://www.jeepe.jp/zh_TW/articles/miyako-jinja-miyakojima-2305' }]
     },
@@ -60,9 +63,9 @@
           ['地址', '宮古島市平良下里 760']
         ] },
         { tab: '點什麼', kind: 'menu', items: [
-          { n: '內臟拼盤', ja: 'ホルモン盛り' },
-          { n: '宮古牛五花', ja: '宮古牛カルビ' },
-          { n: '石鍋拌飯', ja: '石焼ビビンバ' }
+          { n: '內臟拼盤', ja: 'ホルモン盛り', img: 'horumon' },
+          { n: '宮古牛五花', ja: '宮古牛カルビ', img: 'yakiniku' },
+          { n: '石鍋拌飯', ja: '石焼ビビンバ', img: 'bibimbap' }
         ], tips: ['菜色是行程原有資料，官方網站查不到單品價格。'] }
       ],
       src: [{ t: 'Gurunavi 焼肉ホルモンがっつ 宮古島店', u: 'https://gurunavi.com/en/fc2u300/rst' }]
@@ -72,10 +75,10 @@
       label: '推薦點餐', sum: '1969 年的老食堂・宮古麵 ¥700・只收現金',
       sections: [
         { tab: '點什麼', kind: 'menu', items: [
-          { n: '宮古麵（大）', ja: '宮古そば', p: '¥700', note: '2026 年食記照片' },
-          { n: '排骨麵', ja: 'ソーキそば', p: '¥750', note: 'Retty 口碑，較舊' },
+          { n: '宮古麵（大）', ja: '宮古そば', p: '¥700', note: '2026 年食記照片', img: 'miyakosoba' },
+          { n: '排骨麵', ja: 'ソーキそば', p: '¥750', note: 'Retty 口碑，較舊', img: 'soki' },
           { n: '青菜麵', ja: '野菜そば', p: '¥800', note: '2026 年食記照片' },
-          { n: '豬排丼', ja: 'カツ丼', p: '¥850', note: '2026 年食記照片' },
+          { n: '豬排丼', ja: 'カツ丼', p: '¥850', note: '2026 年食記照片', img: 'katsudon' },
           { n: '豬排咖哩', ja: 'カツカレー', p: '¥850', note: '2026 年食記照片' }
         ], tips: ['價格來自網友照片和口碑，不是官方菜單，現場可能不同。', 'Tabelog 午餐預算每人 ¥999 以內。'] },
         { tab: '資訊', kind: 'facts', rows: [
@@ -146,20 +149,20 @@
       label: '店家與價格', sum: '2 家內用丼飯店・生鮪魚丼 ¥1,408 起・22 家鮮魚店',
       sections: [
         { tab: 'みーかがん', kind: 'menu', items: [
-          { n: '生鮪魚丼', ja: '生まぐろ丼', p: '¥1,408', note: '第一次來點這個' },
+          { n: '生鮪魚丼', ja: '生まぐろ丼', p: '¥1,408', note: '第一次來點這個', img: 'maguro' },
           { n: '至福鮪魚丼', ja: '至福のまぐろ丼', p: '¥2,178' },
           { n: '特上本鮪丼', ja: '特上！本まぐろ丼', p: '¥3,278' },
-          { n: '海鮮丼', p: '¥1,738' },
+          { n: '海鮮丼', p: '¥1,738', img: 'kaisen' },
           { n: '特上海鮮丼', p: '¥3,278' },
           { n: '生鮭魚丼', ja: '生サーモン丼', p: '¥1,408' },
-          { n: '生鮭魚鮭魚卵丼', ja: '生サーモンいくら丼', p: '¥2,178' },
+          { n: '生鮭魚鮭魚卵丼', ja: '生サーモンいくら丼', p: '¥2,178', img: 'ikura' },
           { n: '特上生鮭魚丼', p: '¥3,278' },
-          { n: '鰻魚丼', ja: 'うなぎ丼', p: '¥1,738' },
+          { n: '鰻魚丼', ja: 'うなぎ丼', p: '¥1,738', img: 'unadon' },
           { n: '松葉蟹湯', ja: 'ずわいがに汁', p: '¥2,178' },
           { n: '白飯／味噌湯', p: '¥330／¥165' }
         ], tips: ['店名：まぐろ屋 みーかがん 泊いとまん店，2024 年 12 月開的二號店。', '9:00–16:00，最後點餐 15:00；櫃台外帶賣到 17:00。官網沒寫公休日。', '官網價格，含稅；有 Orion 啤酒和清酒。'] },
         { tab: 'まぐろや本舗', kind: 'menu', items: [
-          { n: '鮪魚丼、海鮮丼', note: '近期價格查不到；Tabelog 食記 2019 年每人 ¥1,000 內、2021 年 ¥1,000–1,999' },
+          { n: '鮪魚丼、海鮮丼', note: '近期價格查不到；Tabelog 食記 2019 年每人 ¥1,000 內、2021 年 ¥1,000–1,999', img: 'maguro' },
           { n: '赤身、醬漬鮪魚、蔥花鮪魚', ja: '赤身・づけ・ネギトロ', note: '2023 年食記提到，價格查不到' },
           { n: '湯二選一', ja: 'アラ汁／アーサ汁', note: '魚骨湯或石蓴湯' }
         ], tips: ['點餐要先付錢（舊食記）。', '營業時間各來源不一致：Tabelog 寫 6:00–18:00、週一公休。12/18 是週五，應該有開，賣完就收。'] },
@@ -261,7 +264,7 @@
       label: '推薦點餐', sum: '基本款 ¥450・苦瓜天婦羅等特製款 ¥750',
       sections: [
         { tab: '點什麼', kind: 'menu', items: [
-          { n: '基本款午餐肉蛋飯糰', ja: 'ポーたま', p: '¥450', note: '第一次吃先點這個' },
+          { n: '基本款午餐肉蛋飯糰', ja: 'ポーたま', p: '¥450', note: '第一次吃先點這個', img: 'onigiri' },
           { n: '油味噌、高菜、明太子美乃滋、鮪魚美乃滋等', ja: '油みそ・高菜・明太マヨ・ツナマヨ', p: '¥550' },
           { n: '炸蝦塔塔', ja: 'エビタル', p: '¥750' },
           { n: '苦瓜天婦羅', ja: 'ゴーヤの天ぷら', p: '¥750' },
@@ -293,8 +296,8 @@
         { tab: '吃什麼', kind: 'menu', items: [
           { n: '紅肉鮪魚中腹', ja: 'キハダ中落ち', p: '¥600', note: '一樓 与那嶺鮮魚（Serai 2026-11）' },
           { n: '代煮 3 道內', ja: '持ち上げ', p: '¥550／人', note: '二樓食堂收' },
-          { n: '滷五花肉', ja: 'ラフテー', p: '¥1,100', note: '二樓 食堂「豊年」單點' },
-          { n: '苦瓜炒', ja: 'ゴーヤーチャンプルー', p: '¥990', note: '二樓 食堂「豊年」單點' },
+          { n: '滷五花肉', ja: 'ラフテー', p: '¥1,100', note: '二樓 食堂「豊年」單點', img: 'rafute' },
+          { n: '苦瓜炒', ja: 'ゴーヤーチャンプルー', p: '¥990', note: '二樓 食堂「豊年」單點', img: 'goya' },
           { n: '沖繩善哉（冰紅豆）', ja: '沖縄ぜんざい', p: '¥500', note: '琉球牛乳餅' },
           { n: '牛奶麻糬', ja: '牛乳餅', p: '¥600', note: '琉球牛乳餅' },
           { n: '義式冰淇淋 3 球', p: '¥850', note: 'H&B ジェラ沖縄（MAPPLE 2025-03）' },
@@ -332,7 +335,7 @@
       label: '怎麼買', sum: '只有原味・6 顆 ¥750・只收現金',
       sections: [
         { tab: '怎麼買', kind: 'menu', items: [
-          { n: '原味沖繩甜甜圈 6 顆裝', ja: 'サーターアンダギー', p: '¥750', note: '只收現金，一顆約 ¥125' }
+          { n: '原味沖繩甜甜圈 6 顆裝', ja: 'サーターアンダギー', p: '¥750', note: '只收現金，一顆約 ¥125', img: 'andagi' }
         ], tips: ['只有原味，沒有黑糖、紅芋口味。', '常常提早賣完，早點去。', '已經不接電話預約。', '2026 年 6 月起，附近的小禄青果店 9:00 起也有賣。'] },
         { tab: '資訊', kind: 'facts', rows: [
           ['位置', '第一牧志公設市場 2F 一角'],
@@ -371,7 +374,7 @@
           { n: '元祖紅芋塔', ja: '元祖紅いもタルト', note: '招牌，有單顆賣' },
           { n: '紅芋蛋糕捲', ja: '紅いもロール' },
           { n: '紅芋起司塔', ja: '紅いもチーズタルト' },
-          { n: '金楚糕、黑糖點心、沖繩甜甜圈' }
+          { n: '金楚糕、黑糖點心、沖繩甜甜圈', img: 'chinsuko' }
         ], tips: ['官方店家頁沒有列價格。'] },
         { tab: '資訊', kind: 'facts', rows: [
           ['營業', '9:00–22:00，全年營業'],
@@ -422,7 +425,7 @@
       label: '推薦點餐', sum: '公設市場現炸甜甜圈・配石垣乳酸飲料',
       sections: [
         { tab: '點什麼', kind: 'menu', items: [
-          { n: '現炸沖繩甜甜圈', ja: 'サーターアンダギー', note: '公設市場內用區現做現賣' },
+          { n: '現炸沖繩甜甜圈', ja: 'サーターアンダギー', note: '公設市場內用區現做現賣', img: 'andagi' },
           { n: 'ゲンキクール', note: '八重山ゲンキ乳業的乳酸飲料，石垣在地口味' }
         ], tips: ['站內攻略寫乳酸飲料 ¥200，這次沒查到官方價格。'] }
       ],
@@ -467,9 +470,9 @@
           { n: '定食加肉 50g', p: '¥150' },
           { n: '定食加肉 100g', p: '¥300' },
           { n: '生蛋', p: '¥100' },
-          { n: '石垣牛五花', ja: '石垣牛カルビ', p: '¥1,400' },
+          { n: '石垣牛五花', ja: '石垣牛カルビ', p: '¥1,400', img: 'yakiniku' },
           { n: '石垣牛里肌', ja: '石垣牛ロース', p: '¥1,400' },
-          { n: '炙燒握壽司 2 貫', ja: '炙り寿司', p: '¥1,200' }
+          { n: '炙燒握壽司 2 貫', ja: '炙り寿司', p: '¥1,200', img: 'ishigakisushi' }
         ], tips: ['白飯加大免費。', '菜單是行程原有資料，這次沒有重新查證。'] },
         { tab: '資訊', kind: 'facts', rows: [['地址', '石垣市大川 270-2']] }
       ],
@@ -527,6 +530,35 @@
   }
   function byId(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
 
+  /* 菜色與御守的示意照片：Wikimedia Commons 的自由授權照片，不是店家實拍（2026-12-11 查授權） */
+  var PHOTO = {
+    maguro: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Maguro-don.jpg/250px-Maguro-don.jpg', f: 'Maguro-don.jpg', by: 'Kanko*', lic: 'CC BY 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Maguro-don.jpg' },
+    kaisen: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Kaisendon.jpg/250px-Kaisendon.jpg', f: 'Kaisendon.jpg', by: '海鮮ドン', lic: 'CC BY-SA 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Kaisendon.jpg' },
+    miyakosoba: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Miyako_soba.jpg/250px-Miyako_soba.jpg', f: 'Miyako soba.jpg', by: 'Tgokinawa', lic: 'CC BY-SA 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Miyako_soba.jpg' },
+    soki: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Soki_soba_-_Miyako_island_-_Mar_27_2020_01-20PM.jpeg/250px-Soki_soba_-_Miyako_island_-_Mar_27_2020_01-20PM.jpeg', f: 'Soki soba - Miyako island - Mar 27 2020 01-20PM.jpeg', by: 'Nesnad', lic: 'CC BY 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Soki_soba_-_Miyako_island_-_Mar_27_2020_01-20PM.jpeg' },
+    omamori: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Variousomamori.jpg/250px-Variousomamori.jpg', f: 'Variousomamori.jpg', by: 'Leongboy1', lic: '公有領域', pg: 'https://commons.wikimedia.org/wiki/File:Variousomamori.jpg' },
+    andagi: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Sata_andagi.jpg/250px-Sata_andagi.jpg', f: 'Sata andagi.jpg', by: 'Yatobi', lic: '公有領域', pg: 'https://commons.wikimedia.org/wiki/File:Sata_andagi.jpg' },
+    goya: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Goya_Champuru_at_Yumenoya.jpg/250px-Goya_Champuru_at_Yumenoya.jpg', f: 'Goya Champuru at Yumenoya.jpg', by: 'Jpatokal', lic: 'CC BY-SA 3.0', pg: 'https://commons.wikimedia.org/wiki/File:Goya_Champuru_at_Yumenoya.jpg' },
+    rafute: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Okinawan_Rafute.jpg/250px-Okinawan_Rafute.jpg', f: 'Okinawan Rafute.jpg', by: 'David Iwaoka', lic: 'CC BY-SA 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Okinawan_Rafute.jpg' },
+    katsudon: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Katsudon_of_Fujisoba.jpg/250px-Katsudon_of_Fujisoba.jpg', f: 'Katsudon of Fujisoba.jpg', by: 'ノボホショコロトソ', lic: 'CC BY 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Katsudon_of_Fujisoba.jpg' },
+    unadon: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Unadon_at_an_unagi_restaurant_in_Tsukiji_by_ayustety.jpg/250px-Unadon_at_an_unagi_restaurant_in_Tsukiji_by_ayustety.jpg', f: 'Unadon at an unagi restaurant in Tsukiji by ayustety.jpg', by: 'ayustety', lic: 'CC BY-SA 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Unadon_at_an_unagi_restaurant_in_Tsukiji_by_ayustety.jpg' },
+    onigiri: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Pork_and_tamago_onigiri_001.jpg/250px-Pork_and_tamago_onigiri_001.jpg', f: 'Pork and tamago onigiri 001.jpg', by: 'Ocdp', lic: 'CC0', pg: 'https://commons.wikimedia.org/wiki/File:Pork_and_tamago_onigiri_001.jpg' },
+    chinsuko: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Chinsuko.jpg/250px-Chinsuko.jpg', f: 'Chinsuko.jpg', by: 'Kkkdc', lic: 'CC BY-SA 3.0', pg: 'https://commons.wikimedia.org/wiki/File:Chinsuko.jpg' },
+    ikura: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Ikura_don.jpg/250px-Ikura_don.jpg', f: 'Ikura don.jpg', by: 'Blue Lotus', lic: 'CC BY 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Ikura_don.jpg' },
+    horumon: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Horumonyaki.jpg/250px-Horumonyaki.jpg', f: 'Horumonyaki.jpg', by: 'Anzai Keisuke', lic: 'CC BY 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Horumonyaki.jpg' },
+    ishigakisushi: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Ishigaki_beef_sushi_%2820586849502%29.jpg/250px-Ishigaki_beef_sushi_%2820586849502%29.jpg', f: 'Ishigaki beef sushi (20586849502).jpg', by: 'pelican', lic: 'CC BY-SA 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Ishigaki_beef_sushi_%2820586849502%29.jpg' },
+    bibimbap: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Dolsot-bibimbap.jpg/250px-Dolsot-bibimbap.jpg', f: 'Dolsot-bibimbap.jpg', by: 'Sous Chef', lic: 'CC BY 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg' },
+    yakiniku: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Yakiniku_002.jpg/250px-Yakiniku_002.jpg', f: 'Yakiniku 002.jpg', by: 'Jonathan Lin', lic: 'CC BY-SA 2.0', pg: 'https://commons.wikimedia.org/wiki/File:Yakiniku_002.jpg' }
+
+  };
+  function photo(m) { return m && m.img ? PHOTO[m.img] || null : null; }
+  /* 一個分頁裡用到的照片，去重後列出作者與授權 */
+  function photoCredits(sec) {
+    var seen = {}, out = [];
+    (sec.items || []).forEach(function (m) { var ph = photo(m); if (ph && !seen[m.img]) { seen[m.img] = 1; out.push(ph); } });
+    return out;
+  }
+
   /* 離線檔用：一張可收合的靜態介紹（不需要 JS，樓層全部列出） */
   var PLACE = { miyako: '宮古島', naha: '那霸', ishigaki: '石垣島' };
   function h(v) {
@@ -538,9 +570,12 @@
     var o = '';
     if (sec.kind === 'menu') {
       o += '<ul class="xi-menu">' + (sec.items || []).map(function (m) {
-        return '<li><span>' + h(m.n) + (m.ja ? '<i>' + h(m.ja) + '</i>' : '') + (m.note ? '<i>' + h(m.note) + '</i>' : '') +
+        var ph = photo(m);
+        return '<li>' + (ph ? '<img class="xi-ph" src="' + h(ph.u) + '" alt="' + h(m.n) + '示意" loading="lazy" decoding="async" width="56" height="56">' : '') + '<span>' + h(m.n) + (m.ja ? '<i>' + h(m.ja) + '</i>' : '') + (m.note ? '<i>' + h(m.note) + '</i>' : '') +
           '</span>' + (m.p ? '<b>' + h(m.p) + '</b>' : '') + '</li>';
       }).join('') + '</ul>';
+      var cr = photoCredits(sec);
+      if (cr.length) o += '<p class="xi-cr">圖是示意，不是店家實拍。來源 Wikimedia Commons：' + cr.map(function (c) { return h(c.by) + '（' + h(c.lic) + '）'; }).join('、') + '</p>';
     } else if (sec.kind === 'facts') {
       o += '<dl class="xi-facts">' + (sec.rows || []).map(function (r) {
         return '<div><dt>' + h(r[0]) + '</dt><dd>' + h(r[1]) + '</dd></div>';
@@ -578,11 +613,12 @@
     '.xi-body{padding:0 10px 10px;border-top:1px solid #e3e8ef}.xi-body h4{margin:10px 0 4px;font-size:13px;color:#0e3a5d}.xi-body p{margin:4px 0}' +
     '.xi-warn{margin-top:8px;border:1px solid #b42318;border-left-width:4px;border-radius:8px;padding:6px 9px;background:#fdf1ea}.xi-warn b{color:#b42318}' +
     '.xi-menu{list-style:none;margin:0;padding:0}.xi-menu li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid #eef1f5}' +
+    '.xi-ph{flex:none;width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eef1f5;align-self:center}.xi-cr{font-size:11.5px;color:#5b6b7c;margin:6px 0 0}' +
     '.xi-menu li span{flex:1;font-weight:700}.xi-menu i{display:block;font-style:normal;font-weight:400;font-size:12px;color:#5b6b7c}.xi-menu li b{white-space:nowrap}' +
     '.xi-facts{margin:0}.xi-facts div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;padding:4px 0;border-bottom:1px solid #eef1f5}.xi-facts dt{font-weight:800}.xi-facts dd{margin:0;overflow-wrap:anywhere}' +
     '.xi-floor{margin:6px 0}.xi-floor>b{display:inline-block;background:#0e3a5d;color:#fff;border-radius:6px;padding:0 7px;font-size:12px}.xi-floor p span{display:block;font-size:12px;color:#5b6b7c}' +
     '.xi-tips{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#5b6b7c}.xi-src{font-size:12px;color:#5b6b7c;overflow-wrap:anywhere}.xi-src a{color:#146b8c}' +
     '@media print{.xintro .xi-body{display:block}}';
 
-  root.TripIntro = { list: LIST, find: find, byId: byId, checked: CHECKED, staticHTML: staticHTML, css: CSS };
+  root.TripIntro = { list: LIST, find: find, byId: byId, checked: CHECKED, staticHTML: staticHTML, css: CSS, photo: photo, photoCredits: photoCredits };
 })(typeof window !== 'undefined' ? window : globalThis);
