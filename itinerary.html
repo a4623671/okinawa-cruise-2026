@@ -154,7 +154,15 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .moreh b{font-size:16px}.moreh button{border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
 .mores>button,.mores>a{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line,#e4dccd);padding:11px 6px;font:inherit;font-size:15px;font-weight:700;color:inherit;text-decoration:none;cursor:pointer}
 .mores small{display:block;font-size:12.5px;font-weight:500;color:var(--muted,#64748b)}
-.mores #tbMe[aria-pressed="true"]{color:var(--accent,#e05307)}
+.mores #tbMe[aria-pressed="true"],.mores #mLite[aria-pressed="true"],.mores #mDark[aria-pressed="true"]{color:var(--accent,#e05307)}
+.mores #mLite[aria-pressed="true"]::after,.mores #mDark[aria-pressed="true"]::after{content:"已開啟";float:right;font-size:12px;font-weight:700;margin-top:-34px}
+.mores>details{border-top:1px solid var(--line,#e4dccd)}
+.mores>details>summary{padding:11px 6px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}
+.mores>details>summary::-webkit-details-marker{display:none}
+.mores>details>summary::after{content:"›";float:right;color:var(--muted,#64748b);transition:transform .15s}
+.mores>details[open]>summary::after{transform:rotate(90deg)}
+.mores .cupanel .cuh{display:none}
+.mores .cupanel ul{margin:0 6px 10px 22px;padding:0;font-size:13.5px;line-height:1.6}
 body.printing .tabbar,body.printing .gobar{display:none!important}
 @media print{.tabbar,.gobar,.morev{display:none!important}}
 body.lite .stop .picwrap,body.lite .stop .kv,body.lite .stop .kvcard,body.lite .stop .introbar,body.lite .stop .subhint,body.lite .stop .subbody,body.lite .stop:not(.port)>.sub,body.lite .legbox .modes,body.lite .stop.port .ph,body.lite .stop.port img,body.lite .health{display:none!important}
@@ -848,33 +856,8 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 <div class="trip-actions" aria-label="行程工具">
 <button onclick="locateNow()" class="ta-main" title="目前行程" aria-label="目前行程"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><b class="fl">目前行程</b></button>
 <button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false" title="存行程檔" aria-label="存行程檔"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><b class="fl">存檔</b></button>
-<details class="customs tipd" id="tipCustoms">
-<summary title="回台禁帶" aria-label="回台禁帶"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="fl">回台禁帶</b></summary>
-<div class="cupanel"><b class="cuh">回台禁帶</b>
-<ul>
-<li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
-<li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
-<li>❌ 新鮮蔬果、生乳、種子苗木、活體動植物不可帶</li>
-<li>✅ 酒類免稅限額 1.5 公升（年滿 18 歲，泡盛超量主動申報）；捲菸 200 支</li>
-<li>✅ 完全去殼鹹蛋可、無肉餡糕餅可；含肉鬆／蛋黃酥不可</li>
-</ul></div>
-</details>
-<details class="customs tipd" id="tipJump">
-<summary title="跳港標準" aria-label="跳港標準"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg><b class="fl">跳港標準</b></summary>
-<div class="cupanel"><b class="cuh">跳港標準</b>
-<ul>
-<li>一般港口：持續風 <b>34–38 節</b>（約 8 級風）為船長／港務局取消靠港的紅線；預報<b>陣風超過 40 節</b>常直接取消（例如突尼西亞拉古萊特港即以此判定）</li>
-<li>浪高：外海湧浪達 <b>4 公尺</b>＋陣風 45 節 → 船長啟動船內避難管制（關閉戶外甲板、泳池洩水、旅客留在船艙）</li>
-<li>船型差異：新世代巨輪（7 具側推）約 30 節仍可能靠泊；中型舊船在 25 節以上強側風就可能提早放棄</li>
-<li>12 月沖繩為<b>東北季風期</b>：宮古島・石垣島海岸空曠、風浪偏大，冬季郵輪延後或取消靠港時有所聞</li>
-<li>本頁風險等級僅為公開預報推估；<b>是否靠港一律由船長與當地港務局現場決定</b></li>
-</ul></div>
-</details>
 <span class="th-sp"></span>
 <button onclick="toggleHelp(event)" id="btnHelp" class="ta-ic" title="使用說明" aria-label="使用說明"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
-<button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16.5h4"/></svg></button>
-<button onclick="toggleLite()" id="btnLite" class="ta-ic" title="精簡模式：只留時間、店名、導航" aria-label="精簡模式" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
-<button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <div id="helpMenu" class="dlmenu" role="menu" hidden>
 <button role="menuitem" onclick="hideDl();startTour()">👣 一步步導覽<small>逐一框出每個功能，按下一步</small></button>
@@ -950,10 +933,31 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 <button type="button" id="tbMe" aria-pressed="false" onclick="closeMore();locateMe()">📍 顯示我的位置<small>在地圖上標出你現在在哪，再按一次關掉</small></button>
 <a href="emergency.html" target="_top">🆘 緊急資訊<small>110／119、駐那霸辦事處、走散怎麼辦</small></a>
 <a href="split.html" target="_top">💴 分帳<small>記帳、日圓／台幣結算</small></a>
-<button type="button" onclick="closeMore();toggleLite()">☰ 精簡模式<small>卡片只留時間、店名、導航，再按一次還原</small></button>
+<button type="button" id="mLite" aria-pressed="false" onclick="closeMore();toggleLite()">☰ 精簡模式<small>卡片只留時間、店名、導航，再按一次還原</small></button>
 <button type="button" onclick="closeMore();cycleFs()">🔠 字體大小<small>每按一次換一個大小</small></button>
-<button type="button" onclick="closeMore();toggleDark()">🌙 深色模式</button>
-<button type="button" onclick="closeMore();var t=document.getElementById('tipCustoms');if(t){window.scrollTo(0,0);t.open=true;}">🧳 回台禁帶<small>不能帶回台灣的東西、免稅額度</small></button>
+<button type="button" id="mDark" aria-pressed="false" onclick="closeMore();toggleDark()">🌙 深色模式<small>再按一次切回淺色</small></button>
+<details class="customs tipd" id="tipCustoms">
+<summary>🧳 回台禁帶</summary>
+<div class="cupanel"><b class="cuh">回台禁帶</b>
+<ul>
+<li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
+<li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
+<li>❌ 新鮮蔬果、生乳、種子苗木、活體動植物不可帶</li>
+<li>✅ 酒類免稅限額 1.5 公升（年滿 18 歲，泡盛超量主動申報）；捲菸 200 支</li>
+<li>✅ 完全去殼鹹蛋可、無肉餡糕餅可；含肉鬆／蛋黃酥不可</li>
+</ul></div>
+</details>
+<details class="customs tipd" id="tipJump">
+<summary>⚓ 跳港標準</summary>
+<div class="cupanel"><b class="cuh">跳港標準</b>
+<ul>
+<li>一般港口：持續風 <b>34–38 節</b>（約 8 級風）為船長／港務局取消靠港的紅線；預報<b>陣風超過 40 節</b>常直接取消（例如突尼西亞拉古萊特港即以此判定）</li>
+<li>浪高：外海湧浪達 <b>4 公尺</b>＋陣風 45 節 → 船長啟動船內避難管制（關閉戶外甲板、泳池洩水、旅客留在船艙）</li>
+<li>船型差異：新世代巨輪（7 具側推）約 30 節仍可能靠泊；中型舊船在 25 節以上強側風就可能提早放棄</li>
+<li>12 月沖繩為<b>東北季風期</b>：宮古島・石垣島海岸空曠、風浪偏大，冬季郵輪延後或取消靠港時有所聞</li>
+<li>本頁風險等級僅為公開預報推估；<b>是否靠港一律由船長與當地港務局現場決定</b></li>
+</ul></div>
+</details>
 <button type="button" onclick="closeMore();debugTime()">🐞 模擬時間<small>測試用：假裝現在是某個時間</small></button>
 </div></div>
 <div class="introv" id="introv" hidden onclick="if(event.target===this)closeIntro()"><div class="intros" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="ih-grip" aria-hidden="true"></div><div class="ih"><div><h2 id="introTitle"></h2><small id="introSub"></small></div><button type="button" onclick="closeIntro()" aria-label="關閉介紹">✕</button></div><div id="introWarn"></div><div class="itabs" id="introTabs" role="tablist"></div><div class="ipanel" id="introPanel" role="tabpanel" tabindex="0"></div><div class="isrc" id="introSrc"></div></div></div>
@@ -3139,7 +3143,7 @@ var TOUR=[
  ['#btnDl','⬇ 下載','離線行程檔（沒網路也能開）、文字檔（.txt）或 PDF。出發前先存一份到手機。'],
  ['#tipCustoms','🧳 回台禁帶','回台灣不能帶的東西（肉製品、蔬果等）和免稅額度。'],
  ['#tipJump','⚓ 跳港標準','風浪多大時船可能不靠港，搭配每天的靠港條件看。'],
- ['#btnHelp','❓ 說明・字體・深色','右邊三顆：使用說明、字體大小、深色模式。'],
+ ['#btnHelp','❓ 使用說明','再看一次導覽，或一頁看完所有功能。'],
  ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
  ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車或公車（那霸另有單軌），時間會跟著重算。離島公車班次少，等車抓 30 分鐘。'],
  ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上筆形圖示可改停留時間和開始／結束時間，大家同步看到；按「導航」開 Google 地圖。'],
@@ -3147,7 +3151,7 @@ var TOUR=[
  ['#tbMap','🗺️ 地圖','當天所有站點與路線畫在地圖上。'],
  ['#tbGift','🎁 採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
  ['#tbMemo','📝 備忘','每天的提醒事項，可設時間、加進手機行事曆。紅色數字＝今天待辦。'],
- ['#tbMore','⋯ 更多','定位、緊急資訊、精簡模式、字體、深色、回台禁帶、模擬時間。']
+ ['#tbMore','⋯ 更多','定位、緊急資訊、分帳、精簡模式、字體、深色、回台禁帶、跳港標準、模擬時間。']
 ];
 var TI=0,TSTEPS=[];
 function tourVis(sel){var el=document.querySelector(sel);if(!el||el.hidden)return null;var r=el.getBoundingClientRect();return (r.width||r.height)?el:null;}
@@ -3170,12 +3174,14 @@ function tourShow(){var t=TSTEPS[TI],el=document.querySelector(t[0]),o=document.
 function cycleFs(){FSI=(FSI+1)%FS.length;document.body.style.zoom=FS[FSI];try{localStorage.setItem('ok_it_fs',FSI);}catch(e){}}
 function openMore(){var m=document.getElementById('morev');if(m)m.hidden=false;}
 function closeMore(){var m=document.getElementById('morev');if(m)m.hidden=true;}
-function toggleLite(on){if(on==null)on=!document.body.classList.contains('lite');document.body.classList.toggle('lite',on);var b=document.getElementById('btnLite');if(b)b.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem('ok_it_compact',on?'1':'0');}catch(e){}if(arguments.length===0&&typeof toast==='function')toast(on?'精簡模式：只留時間、店名、導航（再按一次還原）':'已切回完整卡片');}
+function toggleLite(on){if(on==null)on=!document.body.classList.contains('lite');document.body.classList.toggle('lite',on);['btnLite','mLite'].forEach(function(id){var b=document.getElementById(id);if(b)b.setAttribute('aria-pressed',on?'true':'false');});try{localStorage.setItem('ok_it_compact',on?'1':'0');}catch(e){}if(arguments.length===0&&typeof toast==='function')toast(on?'精簡模式：只留時間、店名、導航（再按一次還原）':'已切回完整卡片');}
 try{if(localStorage.getItem('ok_it_compact')==='1')document.addEventListener('DOMContentLoaded',function(){toggleLite(true);});}catch(e){}
-function toggleDark(){document.body.classList.toggle('dark');try{localStorage.setItem('ok_it_dark',document.body.classList.contains('dark')?'1':'0');}catch(e){}}
+document.addEventListener('DOMContentLoaded',function(){syncDarkBtn();});
+function syncDarkBtn(){var b=document.getElementById('mDark');if(b)b.setAttribute('aria-pressed',document.body.classList.contains('dark')?'true':'false');}
+function toggleDark(){document.body.classList.toggle('dark');syncDarkBtn();try{localStorage.setItem('ok_it_dark',document.body.classList.contains('dark')?'1':'0');}catch(e){}}
 try{
  var _dk=localStorage.getItem('ok_it_dark');if(_dk==='1'||(_dk==null&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');
- if(window.matchMedia){var _mq=matchMedia('(prefers-color-scheme: dark)');var _f=function(e){try{if(localStorage.getItem('ok_it_dark')==null)document.body.classList.toggle('dark',e.matches);}catch(x){}};if(_mq.addEventListener)_mq.addEventListener('change',_f);else if(_mq.addListener)_mq.addListener(_f);}
+ if(window.matchMedia){var _mq=matchMedia('(prefers-color-scheme: dark)');var _f=function(e){try{if(localStorage.getItem('ok_it_dark')==null){document.body.classList.toggle('dark',e.matches);syncDarkBtn();}}catch(x){}};if(_mq.addEventListener)_mq.addEventListener('change',_f);else if(_mq.addListener)_mq.addListener(_f);}
  var f=+localStorage.getItem('ok_it_fs');if(f>=0&&f<FS.length){FSI=f;document.body.style.zoom=FS[FSI];}
  var sd=new URLSearchParams(location.search).get('day'),_n=NOW(),_last=DAYS[DAYS.length-1];if(!sd){if(_n<dayStart(DAYS[0]))sd=DAYS[0].k;else if(_n<dayStart(_last)+864e5){for(var _i=DAYS.length-1;_i>=0;_i--){if(_n>=dayStart(DAYS[_i])){sd=DAYS[_i].k;break;}}}else sd=localStorage.getItem('ok_it_day');}if(sd&&DAYS.some(function(d){return d.k===sd;}))curDay=sd;
 }catch(e){}

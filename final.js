@@ -1,4 +1,15 @@
 const frame = document.getElementById("final-frame");
+
+// 從主畫面打開時，有些手機的 100dvh 會比看得到的畫面高，底部工具列就被系統按鍵蓋住。
+// 改用實際看得到的高度。
+function fitHeight() {
+  const h = window.innerHeight;
+  if (h > 0) document.documentElement.style.setProperty("--app-h", h + "px");
+}
+fitHeight();
+addEventListener("resize", fitHeight);
+addEventListener("orientationchange", () => setTimeout(fitHeight, 300));
+addEventListener("pageshow", fitHeight);
 const day = new URLSearchParams(location.search).get("day");
 const memo = new URLSearchParams(location.search).get("memo");
 
