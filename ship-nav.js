@@ -6,7 +6,7 @@
 'use strict';
 var SHIP_LEN=316; /* 公尺 */
 var DECKS=[19,18,16,15,14,13,12,11,10,9,8,7,6,5,4];
-var DECK_INFO={19:'水上樂園、高空步道',18:'兒童俱樂部、天空酒廊',16:'運動區、保齡球、健身房',15:'自助餐、泳池甲板',14:'客房',13:'客房',12:'客房',11:'客房',10:'客房',9:'客房',8:'客房',7:'特色餐廳、賭場、SPA',6:'劇院、星空長廊、主餐廳',5:'服務台、主餐廳',4:'上下船口、醫務室'};
+var DECK_INFO={19:'水上樂園、高空步道',18:'兒童俱樂部、天空酒廊',16:'運動區、保齡球、健身房、露天步道',15:'自助餐、露天泳池甲板、SPA 按摩池',14:'客房',13:'客房',12:'客房',11:'客房',10:'客房',9:'客房',8:'客房',7:'特色餐廳、賭場、付費熱療區',6:'劇院、星空長廊、主餐廳',5:'服務台、主餐廳',4:'上下船口、醫務室'};
 var BANKS=[
  {id:'A',name:'船尾電梯',sub:'旁邊有樓梯',f:0.363,lo:4,hi:19,stairs:true},
  {id:'B',name:'船中電梯',sub:'只有電梯',f:0.45,lo:5,hi:15,stairs:false},
@@ -39,7 +39,8 @@ var P=[
  ['dance','露天舞池','Dancing Floor',15,.542,'💃','派對 舞池 白色派對'],
  ['barnorth','泳池酒吧（北）','Atmosphere Bar North',15,.575,'🍹','酒吧 泳池'],
  ['gcbar','大峽谷酒吧','Grand Canyon Bar',15,.63,'🍹','酒吧'],
- ['gcpool','大峽谷泳池','Grand Canyon Pool',15,.665,'🏊','泳池 游泳'],
+ ['gcpool','大峽谷泳池','Grand Canyon Pool',15,.665,'🏊','泳池 游泳 室內 屋頂'],
+ ['spa','SPA 按摩池（免費）','Grand Canyon Pool · Whirlpools',15,.665,'🛁','spa 按摩池 熱水池 按摩浴池 jacuzzi 免費','15 樓船頭段大峽谷泳池區，可開合玻璃屋頂，有大型按摩池，16 樓上層還有 2 個。免費；部分資料寫限成人，以現場告示為準'],
  ['hpool','船尾泳池','Horizon Pool',16,.03,'🏊','泳池 游泳 戶外'],
  ['hamphi','船尾露天劇場','Horizon Amphitheatre',16,.059,'🎵','露天 表演'],
  ['sportsbar','運動酒吧','Sports Bar',16,.141,'🍺','酒吧 運動'],
@@ -75,7 +76,7 @@ var P=[
  ['sushi','Kaito 壽司吧','Kaito Sushi Bar',7,.535,'🍣','壽司 餐廳 付費'],
  ['masters','Masters of the Sea 酒吧','Masters of the Sea',7,.647,'🍺','酒吧 啤酒'],
  ['tvstudio','電視攝影棚酒吧','TV Studio & Bar',7,.677,'📺','酒吧 表演'],
- ['spa','水療 SPA','MSC Aurea Spa',7,.82,'💆','spa 按摩 水療 預約','7 樓船頭，SPA 預約也在這裡'],
+ ['thermal','熱療區（付費）','MSC Aurea Spa · Thermal Area',7,.82,'♨️','熱療 三溫暖 蒸氣 水療 按摩 付費 預約 aurea spa','7 樓船頭的 Aurea Spa 裡，要付費買通行證；按摩預約也在這個櫃台'],
  ['lighthouse','燈塔主餐廳','Lighthouse Restaurant',6,.049,'🍴','主餐廳 晚餐'],
  ['ciliegio','Il Ciliegio 主餐廳','Il Ciliegio',6,.163,'🍴','主餐廳 晚餐'],
  ['cerisier','Le Cerisier 主餐廳','Le Cerisier',6,.21,'🍴','主餐廳 晚餐'],
@@ -213,47 +214,79 @@ function T(d){return Y(d)-ROW/2;}function B(d){return Y(d)+ROW/2;}
 /* 船形照 MSC 官方甲板圖側面：船尾階梯式甲板、船尾段頂上的大煙囪罩、船中段只到 16 樓、船頭段游艇俱樂部高到 19 樓、斜的船頭 */
 function P2(f,y){return X(f).toFixed(1)+' '+y.toFixed(1);}
 function hullPath(){
- var r=ROW;
- return 'M'+P2(0,B(4))+' L'+P2(0,T(7))+' L'+P2(.01,T(7))+' L'+P2(.01,B(15))+' L'+P2(.004,B(15))+' L'+P2(.004,T(16))
+ return 'M'+P2(.016,B(4))+' Q'+P2(0,B(4))+' '+P2(0,B(4)-9)+' L'+P2(0,T(7))+' L'+P2(.01,T(7))+' L'+P2(.01,B(15))+' L'+P2(.004,B(15))+' L'+P2(.004,T(16))
   +' L'+P2(.074,T(16))+' L'+P2(.074,T(18))+' L'+P2(.093,T(18))+' L'+P2(.093,T(19))
   +' L'+P2(.444,T(19))+' Q'+P2(.464,T(19))+' '+P2(.464,Y(18))+' L'+P2(.464,B(18))
   +' L'+P2(.703,B(18))+' L'+P2(.703,T(19))+' L'+P2(.85,T(19))
-  +' L'+P2(.916,T(7))+' L'+P2(1,T(7))
-  +' Q'+P2(.992,Y(5))+' '+P2(.966,B(4))+' Z';
+  +' L'+P2(.916,T(7))+' L'+P2(.995,T(7)-7)
+  +' C'+P2(.99,Y(6))+' '+P2(.975,Y(5))+' '+P2(.958,B(4))+' Z';
 }
 function slantX(y){var y0=T(19),y1=T(7);return .85+(.916-.85)*(y-y0)/(y1-y0);}
+/* 露天甲板（依官方甲板圖與 cruisemapper、cruisecritic 的甲板說明；位置是估的） */
+var OPEN=[[19,.093,.444],[19,.72,.85],[18,.074,.115],[16,.004,.074],[16,.464,.615],[15,.415,.615]];
+/* 大峽谷泳池區：可開合玻璃屋頂 */
+var ROOF=[[15,.615,.703],[16,.615,.703]];
+var POOLS=[[15,.455,.525],[15,.645,.69],[16,.012,.05],[19,.128,.172],[19,.812,.845]];
 function svgBase(){
  var s='',r=ROW,wy=B(4)-5,t=T(19);
  s+='<defs><clipPath id="snhullclip"><path d="'+hullPath()+'"/></clipPath>'
-  +'<linearGradient id="sndome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset="1" stop-color="#c3ccd8"/></linearGradient></defs>';
+  +'<linearGradient id="sndome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4668"/><stop offset="1" stop-color="#132a45"/></linearGradient>'
+  +'<linearGradient id="snsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7f3f7"/><stop offset="1" stop-color="#d3e8f0"/></linearGradient>'
+  +'<pattern id="snbal" width="12" height="'+r+'" patternUnits="userSpaceOnUse"><rect width="12" height="'+r+'" fill="#eef2f5"/><rect y="'+(r-8)+'" width="12" height="8" fill="#dfe7ee"/><line x1="0" x2="0" y1="'+(r-8)+'" y2="'+r+'" stroke="#c9d4de" stroke-width="1"/></pattern>'
+  +'</defs>';
  s+='<rect class="sn-sea" x="0" y="'+wy+'" width="'+W+'" height="'+(H-wy)+'"/>';
  var wv='M0 '+(wy+12);for(var wx=0;wx<W;wx+=40)wv+=' q10 -6 20 0 t20 0';s+='<path class="sn-wave" d="'+wv+'"/>';
- /* 船尾高空步道、桅杆 */
- s+='<path class="sn-deco" d="M'+P2(.112,t)+' L'+P2(.128,t-1.7*r)+' L'+P2(.137,t-1.6*r)+' L'+P2(.126,t)+'"/>';
- s+='<path class="sn-deco" d="M'+P2(.762,t)+' L'+P2(.775,t-1.8*r)+' M'+P2(.773,t-1.3*r)+' L'+P2(.795,t-.9*r)+'"/>';
+ /* 船尾：喜馬拉雅高空步道（兩根支架、中間吊橋） */
+ s+='<path class="sn-deco" d="M'+P2(.1,t)+' L'+P2(.104,t-1.7*r)+' M'+P2(.132,t)+' L'+P2(.128,t-1.7*r)+' M'+P2(.098,t-1.7*r)+' L'+P2(.134,t-1.7*r)+'"/>';
+ s+='<path class="sn-deco thin" d="M'+P2(.104,t-1.55*r)+' Q'+P2(.116,t-1.05*r)+' '+P2(.128,t-1.55*r)+'"/>';
+ /* 船頭雷達桅 */
+ s+='<path class="sn-deco" d="M'+P2(.758,t)+' L'+P2(.768,t-1.9*r)+' M'+P2(.756,t-1.35*r)+' L'+P2(.786,t-1.35*r)+'"/><circle class="sn-radar" cx="'+X(.768)+'" cy="'+(t-1.9*r)+'" r="3"/>';
  /* 水上樂園滑水道 */
- s+='<path class="sn-slide" d="M'+P2(.15,t)+' C'+P2(.16,t-.9*r)+' '+P2(.2,t-.2*r)+' '+P2(.215,t-.8*r)+' S'+P2(.24,t-1.1*r)+' '+P2(.25,t-.5*r)+'"/>';
- s+='<path class="sn-slide" d="M'+P2(.17,t)+' C'+P2(.18,t-1.4*r)+' '+P2(.225,t-.3*r)+' '+P2(.25,t-1.3*r)+'"/>';
- /* 煙囪 */
- [.262,.276,.29,.304].forEach(function(f){s+='<line class="sn-stack" x1="'+X(f)+'" y1="'+(t-1.9*r)+'" x2="'+(X(f)-4)+'" y2="'+(t-2.9*r)+'"/>';});
- /* 船尾段的大煙囪罩 */
+ s+='<path class="sn-slide s1" d="M'+P2(.15,t)+' C'+P2(.16,t-.9*r)+' '+P2(.2,t-.2*r)+' '+P2(.215,t-.8*r)+' S'+P2(.24,t-1.1*r)+' '+P2(.25,t-.5*r)+'"/>';
+ s+='<path class="sn-slide s2" d="M'+P2(.17,t)+' C'+P2(.18,t-1.4*r)+' '+P2(.225,t-.3*r)+' '+P2(.25,t-1.3*r)+'"/>';
+ s+='<path class="sn-slide s3" d="M'+P2(.19,t)+' C'+P2(.2,t-.6*r)+' '+P2(.22,t-1.5*r)+' '+P2(.236,t-1.6*r)+'"/>';
+ /* 煙囪罩：深藍圓頂、格線、後半段排氣管、金色羅盤標誌 */
+ [.258,.27,.282,.294,.306].forEach(function(f,i){s+='<line class="sn-stack" x1="'+X(f)+'" y1="'+(t-1.8*r)+'" x2="'+(X(f)-5)+'" y2="'+(t-(2.55+(i%2)*.2)*r)+'"/>';});
  var dome='M'+P2(.236,t)+' C'+P2(.238,t-1.3*r)+' '+P2(.25,t-2.2*r)+' '+P2(.3,t-2.3*r)+' C'+P2(.37,t-2.35*r)+' '+P2(.41,t-1.3*r)+' '+P2(.418,t)+' Z';
  s+='<path class="sn-dome" d="'+dome+'"/>';
  s+='<clipPath id="sndomeclip"><path d="'+dome+'"/></clipPath><g clip-path="url(#sndomeclip)">';
- for(var k=0;k<4;k++)s+='<line class="sn-domeline" x1="'+X(.23)+'" x2="'+X(.43)+'" y1="'+(t-3-k*4.2)+'" y2="'+(t-3-k*4.2)+'"/>';
- s+='</g><circle class="sn-logo" cx="'+X(.3)+'" cy="'+(t-1.25*r)+'" r="5.5"/>';
+ for(var k=0;k<5;k++)s+='<line class="sn-domeline" x1="'+X(.23)+'" x2="'+X(.43)+'" y1="'+(t-6-k*9)+'" y2="'+(t-6-k*9)+'"/>';
+ for(var g=.25;g<.42;g+=.018)s+='<line class="sn-domeline" x1="'+X(g)+'" x2="'+X(g)+'" y1="'+(t-3*r)+'" y2="'+t+'"/>';
+ s+='</g><g class="sn-logo" transform="translate('+X(.33).toFixed(1)+','+(t-1.15*r).toFixed(1)+')"><circle r="9"/><path d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2 Z"/></g>';
+ /* 大峽谷可開合玻璃屋頂 */
+ s+='<path class="sn-roof" d="M'+P2(.6,T(16))+' C'+P2(.61,T(16)-.55*r)+' '+P2(.69,T(16)-.6*r)+' '+P2(.703,T(16)-.45*r)+' L'+P2(.703,T(16))+' Z"/>';
+ [.62,.64,.66,.68].forEach(function(f){s+='<line class="sn-rooframe" x1="'+X(f)+'" x2="'+X(f)+'" y1="'+(T(16)-.5*r)+'" y2="'+T(16)+'"/>';});
  /* 船身 */
  s+='<path class="sn-hull" d="'+hullPath()+'"/>';
  s+='<g clip-path="url(#snhullclip)">';
+ /* 8–14 樓客房陽台 */
+ s+='<rect x="0" y="'+T(14)+'" width="'+W+'" height="'+(B(8)-T(14))+'" fill="url(#snbal)"/>';
  /* 游艇俱樂部（官方圖的金色區） */
  s+='<polygon class="sn-yc" points="'+X(.772)+','+T(19)+' '+X(.85)+','+T(19)+' '+X(slantX(B(13)))+','+B(13)+' '+X(.772)+','+B(13)+'"/>';
+ /* 船頭斜面的玻璃帶 */
+ s+='<path class="sn-glass" d="M'+P2(.85,T(19))+' L'+P2(slantX(B(8)),B(8))+' L'+P2(slantX(B(8))-.008,B(8))+' L'+P2(.842,T(19))+' Z"/>';
+ /* 露天甲板：天空色、木甲板、欄杆 */
+ OPEN.forEach(function(o){var x1=X(o[1]),x2=X(o[2]),top=T(o[0]),bot=B(o[0]);
+  s+='<rect class="sn-open" x="'+x1+'" y="'+top+'" width="'+(x2-x1)+'" height="'+ROW+'"/>';
+  var rl='M'+x1+' '+(bot-9)+' H'+x2;for(var px=x1+4;px<x2;px+=9)rl+=' M'+px.toFixed(1)+' '+(bot-9)+' V'+(bot-2);
+  s+='<path class="sn-rail" d="'+rl+'"/><rect class="sn-wood" x="'+x1+'" y="'+(bot-2.5)+'" width="'+(x2-x1)+'" height="2.5"/>';
+ });
+ ROOF.forEach(function(o){var x1=X(o[1]),x2=X(o[2]);s+='<rect class="sn-open roof" x="'+x1+'" y="'+T(o[0])+'" width="'+(x2-x1)+'" height="'+ROW+'"/><rect class="sn-wood" x="'+x1+'" y="'+(B(o[0])-2.5)+'" width="'+(x2-x1)+'" height="2.5"/>';});
+ POOLS.forEach(function(o){s+='<rect class="sn-pool" x="'+X(o[1])+'" y="'+(B(o[0])-8)+'" width="'+(X(o[2])-X(o[1]))+'" height="6" rx="3"/>';});
+ /* 救生艇（裝飾） */
+ for(var lb=.47;lb<.71;lb+=.034)s+='<rect class="sn-boat" x="'+X(lb)+'" y="'+(B(8)-6)+'" width="'+(XW*.026)+'" height="8" rx="4"/>';
  DECKS.forEach(function(d){
   s+='<g class="sn-deck" data-d="'+d+'"><rect class="sn-band" x="0" y="'+T(d)+'" width="'+W+'" height="'+ROW+'"/>'
    +(d!==4?'<line x1="0" x2="'+W+'" y1="'+B(d)+'" y2="'+B(d)+'"/>':'')+'</g>';
  });
+ /* 吃水線 */
+ s+='<rect class="sn-boot" x="0" y="'+(B(4)-6)+'" width="'+W+'" height="6"/>';
  s+='</g><path class="sn-hullline" d="'+hullPath()+'"/>';
  /* 慢跑步道斜坡 */
  s+='<path class="sn-deco thin" d="M'+P2(.464,Y(18)+2)+' L'+P2(.52,B(18))+'"/>';
+ /* 圖例 */
+ s+='<g class="sn-leg" transform="translate('+X(.81).toFixed(1)+',16)"><rect class="sn-open" width="16" height="11" rx="2"/><rect class="sn-wood" y="9" width="16" height="2"/><text x="22" y="10">露天甲板</text>'
+  +'<path class="sn-roof" transform="translate(0,20)" d="M0 11 C2 2 14 2 16 6 L16 11 Z"/><text x="22" y="30">可開合屋頂</text></g>';
  BANKS.forEach(function(b){var top=T(b.hi),bot=B(b.lo);
   s+='<g class="sn-bank"><rect x="'+(X(b.f)-7)+'" y="'+top+'" width="14" height="'+(bot-top)+'" rx="3"/><text x="'+X(b.f)+'" y="'+(top-6)+'">'+(b.id==='A'?'船尾電梯':b.id==='B'?'船中':'船頭電梯')+'</text></g>';
  });
@@ -266,7 +299,7 @@ function deckSvg(){
  return s;
 }
 /* 設施小圖示：常去的做成有名字的大圓章，其他的小圖示，擠在一起的會略過 */
-var BIG={buffet:'自助餐',pool:'泳池',theatre:'劇院',reception:'服務台',gangway:'上下船',spa:'SPA',aqua:'水上樂園',galleria:'星空長廊',casino:'賭場'};
+var BIG={buffet:'自助餐',pool:'泳池',theatre:'劇院',reception:'服務台',gangway:'上下船',spa:'SPA',thermal:'熱療',aqua:'水上樂園',galleria:'星空長廊',casino:'賭場'};
 var LSIDE={reception:'r'};
 function labelDeck(d){return d===4?0:DECKS[DECKS.indexOf(d)-1];}
 function iconLayer(){
@@ -324,7 +357,7 @@ var CSS='\
 .sn-room circle{fill:#13263d;stroke:#fff;stroke-width:2.4}.sn-room .e{font-size:15px;text-anchor:middle}.sn-room .l{font-size:12.5px;font-weight:800;fill:#13263d;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px}\
 .sn-tip{display:flex;gap:10px;align-items:flex-start;margin:6px 2px 0;background:#13263d;color:#fff;border-radius:12px;padding:10px 12px}.sn-tip[hidden]{display:none}.sn-tip .i{font-size:24px;line-height:1}.sn-tip .t{flex:1;min-width:0}.sn-tip b{display:block;font-size:15.5px}.sn-tip small{display:block;font-size:12.5px;opacity:.8;margin-top:2px;line-height:1.4}.sn-tip .bs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sn-tip .bs button{border:0;border-radius:8px;padding:7px 11px;font-size:13.5px;font-weight:700;background:#fff;color:#13263d}.sn-tip .bs .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}\
 .sn-near{margin:8px -14px 0 0;padding-right:14px;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none}.sn-near::-webkit-scrollbar{display:none}.sn-near>*{flex:none}.sn-near>span{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}.sn-nc{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:5px 10px;font-size:13.5px;font-weight:600;white-space:nowrap}\
-.sn-hull{fill:#fffdf9}.sn-hullline{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-yc{fill:#e9c77a;opacity:.45}.sn-dome{fill:url(#sndome);stroke:#2a4563;stroke-width:1.4}.sn-domeline{stroke:#1d3a5c;stroke-width:2.2}.sn-logo{fill:#1d3a5c;stroke:#fff;stroke-width:1.4}.sn-stack{stroke:#2a4563;stroke-width:4;stroke-linecap:round}.sn-deco{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-deco.thin{stroke-width:1.2}.sn-slide{fill:none;stroke:#3b86b5;stroke-width:3;stroke-linecap:round}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}\
+.sn-hull{fill:#fffdf9}.sn-hullline{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-yc{fill:#e9c77a;opacity:.42}.sn-glass{fill:#2a4563;opacity:.45}.sn-dome{fill:url(#sndome);stroke:#13263d;stroke-width:1.4}.sn-domeline{stroke:#fff;stroke-opacity:.13;stroke-width:1.2}.sn-logo circle{fill:#13263d;stroke:#d9b25f;stroke-width:1.6}.sn-logo path{fill:#d9b25f}.sn-stack{stroke:#1b2a3d;stroke-width:5;stroke-linecap:round}.sn-deco{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.sn-deco.thin{stroke-width:1.2}.sn-radar{fill:#2a4563}.sn-slide{fill:none;stroke-width:3.4;stroke-linecap:round}.sn-slide.s1{stroke:#2f8fc4}.sn-slide.s2{stroke:#f2b134}.sn-slide.s3{stroke:#e0603a}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}.sn-open{fill:url(#snsky)}.sn-open.roof{fill:#e3eef3}.sn-rail{fill:none;stroke:#8aa4b8;stroke-width:1}.sn-wood{fill:#c9a372}.sn-pool{fill:#5fb3d6}.sn-roof{fill:#bcd8e6;fill-opacity:.7;stroke:#5b8aa8;stroke-width:1.2}.sn-rooframe{stroke:#5b8aa8;stroke-width:1;opacity:.7}.sn-boat{fill:#ee7a2f;stroke:#c75d1c;stroke-width:.8}.sn-boot{fill:#13263d}.sn-leg text{font-size:12px;fill:#6f6a5f;font-weight:600}\
 .sn-deck line{stroke:#e4dccd;stroke-width:1}\
 .sn-band{fill:transparent}\
 .sn-deck.cur .sn-band{fill:rgba(217,84,43,.10)}\
@@ -537,7 +570,7 @@ function mount(el,opt){
   }
   if(!q&&r)h+=item(r,'room',true);
   var hit=P.filter(function(p){return !q||digits.length>=4?!q:((p.zh+' '+p.en+' '+p.kw).toLowerCase().indexOf(q)>=0||String(p.d)===q||q===p.d+'樓');});
-  if(q&&!digits&&!hit.length)h+='<div class="sn-empty">找不到「'+esc(q)+'」。可以試試：自助餐、泳池、劇院、SPA、服務台。</div>';
+  if(q&&!digits&&!hit.length)h+='<div class="sn-empty">找不到「'+esc(q)+'」。可以試試：自助餐、泳池、劇院、SPA、熱療、服務台。</div>';
   DECKS.forEach(function(d){var ps=hit.filter(function(p){return p.d===d;}).sort(function(a,b){return a.f-b.f;});
    if(ps.length)h+='<div class="sn-gh">'+d+' 樓<span>'+DECK_INFO[d]+'</span></div>'+ps.map(function(p){return item(p,p.id);}).join('');});
   $('.sn-res').innerHTML=h;
