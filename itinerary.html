@@ -512,6 +512,24 @@ body .hero .tips .customs[open]{border-radius:12px;box-shadow:0 6px 18px rgba(19
 body .hero .tips .customs[open] summary{color:var(--accent)}
 body .hero .tips .customs ul{color:var(--ink)!important;margin:0 14px 0 30px;padding:0 0 10px;font-size:13px}
 body.printing .hero .tips{display:none!important}
+/* hdr：頂部壓成兩列（返回＋標題一列；所有按鈕一列只留圖示） */
+body .topbar .trip-heading{padding:10px 14px 6px;gap:2px;align-items:center}
+body .topbar .trip-heading a.backlink{flex:none;width:26px;height:32px;justify-content:center;padding:0;margin-left:-6px}
+body .topbar .trip-heading a.backlink .ico{width:20px;height:20px}
+body .topbar .trip-heading .trip-title{flex:1 1 auto;min-width:0;padding:0;font-size:clamp(14px,4.1vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .topbar .trip-actions{position:relative;flex-wrap:nowrap;overflow:visible;gap:5px;padding:0 14px 10px}
+body .topbar .trip-actions>button,body .topbar .trip-actions .customs>summary{flex:none;width:clamp(32px,calc((100vw - 63px)/8),38px);height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:0;border-radius:10px}
+body .topbar .trip-actions .ico{width:19px;height:19px}
+.trip-actions .fl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body .topbar .trip-actions .customs{position:static;flex:none;margin:0;padding:0;background:none;border:0;border-radius:0;font-size:inherit;color:inherit}
+body .topbar .trip-actions .customs>summary{border:1px solid var(--line);background:var(--card);color:var(--ink);list-style:none;cursor:pointer}
+.trip-actions .customs>summary::-webkit-details-marker{display:none}
+body .topbar .trip-actions .customs[open]>summary{color:var(--accent);border-color:var(--accent)}
+.trip-actions .customs>summary:active{transform:scale(.97)}
+.trip-actions .customs>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trip-actions .cupanel{position:absolute;left:14px;right:14px;top:calc(100% - 4px);z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(19,38,61,.14);padding:10px 14px 4px}
+.trip-actions .cuh{display:block;font-size:14px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.trip-actions .cupanel ul{margin:0 0 0 16px;padding:0 0 8px;font-size:13px;line-height:1.55;color:var(--ink)}
 /* 日期列 */
 body .day-nav{background:var(--bg2)}
 body .days{gap:0;padding:0 4px;background:var(--bg2);border-bottom:1px solid var(--line)}
@@ -685,17 +703,39 @@ body:not(.printing) .fab .dbg.on{background:var(--accent);color:#fff}body:not(.p
 <body>
 <div class="topbar">
 <div class="trip-heading">
-<a href="index.html" class="backlink"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>首頁</a>
+<a href="index.html" class="backlink" title="回首頁" aria-label="回首頁"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<h1 class="trip-title">喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
+</div>
+<div class="trip-actions" aria-label="行程工具">
+<button onclick="locateNow()" class="ta-main" title="目前行程" aria-label="目前行程"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><b class="fl">目前行程</b></button>
+<button onclick="toggleText()" id="btnTxt" title="文字版" aria-label="文字版"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><b class="fl">文字版</b></button>
+<button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false" title="下載" aria-label="下載"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><b class="fl">下載</b></button>
+<details class="customs tipd" id="tipCustoms">
+<summary title="回台禁帶" aria-label="回台禁帶"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="fl">回台禁帶</b></summary>
+<div class="cupanel"><b class="cuh">回台禁帶</b>
+<ul>
+<li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
+<li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
+<li>❌ 新鮮蔬果、生乳、種子苗木、活體動植物不可帶</li>
+<li>✅ 酒類免稅限額 1.5 公升（年滿 18 歲，泡盛超量主動申報）；捲菸 200 支</li>
+<li>✅ 完全去殼鹹蛋可、無肉餡糕餅可；含肉鬆／蛋黃酥不可</li>
+</ul></div>
+</details>
+<details class="customs tipd" id="tipJump">
+<summary title="跳港標準" aria-label="跳港標準"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg><b class="fl">跳港標準</b></summary>
+<div class="cupanel"><b class="cuh">跳港標準</b>
+<ul>
+<li>一般港口：持續風 <b>34–38 節</b>（約 8 級風）為船長／港務局取消靠港的紅線；預報<b>陣風超過 40 節</b>常直接取消（例如突尼西亞拉古萊特港即以此判定）</li>
+<li>浪高：外海湧浪達 <b>4 公尺</b>＋陣風 45 節 → 船長啟動船內避難管制（關閉戶外甲板、泳池洩水、旅客留在船艙）</li>
+<li>船型差異：新世代巨輪（7 具側推）約 30 節仍可能靠泊；中型舊船在 25 節以上強側風就可能提早放棄</li>
+<li>12 月沖繩為<b>東北季風期</b>：宮古島・石垣島海岸空曠、風浪偏大，冬季郵輪延後或取消靠港時有所聞</li>
+<li>本頁風險等級僅為公開預報推估；<b>是否靠港一律由船長與當地港務局現場決定</b></li>
+</ul></div>
+</details>
 <span class="th-sp"></span>
 <button onclick="toggleHelp(event)" id="btnHelp" class="ta-ic" title="使用說明" aria-label="使用說明"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
 <button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16.5h4"/></svg></button>
 <button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
-</div>
-<h1 class="trip-title">喝光船長的蘭姆酒！沖繩5天4夜海盜宿醉團</h1>
-<div class="trip-actions" aria-label="行程工具">
-<button onclick="locateNow()" class="ta-main"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>目前行程</button>
-<button onclick="toggleText()" id="btnTxt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>文字版</button>
-<button onclick="toggleDl(event)" id="btnDl" aria-haspopup="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>下載</button>
 </div>
 <div id="helpMenu" class="dlmenu" role="menu" hidden>
 <button role="menuitem" onclick="hideDl();startTour()">👣 一步步導覽<small>逐一框出每個功能，按下一步</small></button>
@@ -710,28 +750,6 @@ body:not(.printing) .fab .dbg.on{background:var(--accent);color:#fff}body:not(.p
 <div class="meta" id="herometa">2026/12/16 基隆 → 宮古島 → 那霸 → 石垣島 → 12/20 基隆</div>
 <div class="herorow">
 <div class="nowline" id="nowline">讀取排程板…</div>
-<div class="tips">
-<details class="customs">
-<summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>回台禁帶</summary>
-<ul>
-<li>❌ 豬肉製品一律不可帶：香腸、肉鬆、火腿、豬肉乾、含肉月餅（非洲豬瘟，初犯罰 20 萬）</li>
-<li>❌ 其他肉類：牛／雞／鴨真空包、肉類罐頭建議都不帶（石垣牛加工品、肉乾類注意）</li>
-<li>❌ 新鮮蔬果、生乳、種子苗木、活體動植物不可帶</li>
-<li>✅ 酒類免稅限額 1.5 公升（年滿 18 歲，泡盛超量主動申報）；捲菸 200 支</li>
-<li>✅ 完全去殼鹹蛋可、無肉餡糕餅可；含肉鬆／蛋黃酥不可</li>
-</ul>
-</details>
-<details class="customs" style="background:#eef7ff;border-color:#cfe4f7;color:#0e3a5d">
-<summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>跳港標準</summary>
-<ul>
-<li>一般港口：持續風 <b>34–38 節</b>（約 8 級風）為船長／港務局取消靠港的紅線；預報<b>陣風超過 40 節</b>常直接取消（例如突尼西亞拉古萊特港即以此判定）</li>
-<li>浪高：外海湧浪達 <b>4 公尺</b>＋陣風 45 節 → 船長啟動船內避難管制（關閉戶外甲板、泳池洩水、旅客留在船艙）</li>
-<li>船型差異：新世代巨輪（7 具側推）約 30 節仍可能靠泊；中型舊船在 25 節以上強側風就可能提早放棄</li>
-<li>12 月沖繩為<b>東北季風期</b>：宮古島・石垣島海岸空曠、風浪偏大，冬季郵輪延後或取消靠港時有所聞</li>
-<li>本頁風險等級僅為公開預報推估；<b>是否靠港一律由船長與當地港務局現場決定</b></li>
-</ul>
-</details>
-</div>
 </div>
 <div class="offbar" id="offbar" role="status" hidden></div>
 <div class="meline" id="meline"></div>
@@ -919,7 +937,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261211-dbg5';/* 版本紀錄：20261211-dbg5（停留時間「調整」併進卡片右上：一顆筆形鈕同時改停留時間與時段）；原 20261211-dbg4（停留時間「調整」只留筆形圖示；卡片右上地圖小鈕拿掉，和卡片下方「地圖」重複）；原 20261211-dbg3（地圖鈕固定用彩色地圖圖示）；原 20261211-dbg2（🐞 模擬時間收回右下選單、放採買上面，所有人可見；模擬中選單鈕有橘點；右下選單與卡片「時段」只留圖示）；原 20261211-dbg（🐞 模擬時間鈕放回右下外面、所有人可見）；原 20261211-ui4b（時間軸直線加深）；原 20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
+var VER='20261211-hdr';/* 版本紀錄：20261211-hdr（頂部壓成兩列：返回＋標題一列；目前行程、文字版、下載、回台禁帶、跳港標準、說明、字體、深色八顆圖示一列）；原 20261211-dbg5（停留時間「調整」併進卡片右上：一顆筆形鈕同時改停留時間與時段）；原 20261211-dbg4（停留時間「調整」只留筆形圖示；卡片右上地圖小鈕拿掉，和卡片下方「地圖」重複）；原 20261211-dbg3（地圖鈕固定用彩色地圖圖示）；原 20261211-dbg2（🐞 模擬時間收回右下選單、放採買上面，所有人可見；模擬中選單鈕有橘點；右下選單與卡片「時段」只留圖示）；原 20261211-dbg（🐞 模擬時間鈕放回右下外面、所有人可見）；原 20261211-ui4b（時間軸直線加深）；原 20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -2213,7 +2231,7 @@ async function downloadRichOffline(){
    if(cache[src]){imgs[i].setAttribute('src',cache[src]);ok++;}imgs[i].removeAttribute('loading');imgs[i].removeAttribute('onerror');}
   var tabs=DAYS.map(function(d,di){return '<a href="#day'+di+'">'+d.t+'<small>'+esc(d.port)+'</small></a>';}).join('');
   var css=[].map.call(document.querySelectorAll('style'),function(x){return x.textContent;}).join('\n');
-  var tips=[].map.call(document.querySelectorAll('.tips>.customs'),function(c){return '<details class="customs" style="'+(c.getAttribute('style')||'')+'"><summary>'+c.querySelector('summary').innerHTML+'</summary>'+c.querySelector('ul').outerHTML+'</details>';}).join('');
+  var tips=[].map.call(document.querySelectorAll('details.customs.tipd'),function(c){return '<details class="customs" style="'+(c.getAttribute('style')||'')+'"><summary>'+c.querySelector('summary').innerHTML+'</summary>'+c.querySelector('ul').outerHTML+'</details>';}).join('');
   var stamp=new Date().toLocaleString('zh-TW',{hour12:false});
   var doc='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>沖繩郵輪離線行程</title><style>'+css+'\n.plan{display:block!important}.offnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e8ef}.offnav a{flex:none;text-decoration:none;color:#14294a;border:1px solid #d8e0ea;border-radius:12px;padding:5px 12px;text-align:center;font-weight:700}.offnav small{display:block;font-weight:400;color:#6b7a8c}.plan{scroll-margin-top:70px}.offhead{background:linear-gradient(135deg,#0e3a5d,#146b8c);color:#fff;padding:12px 14px}.offhead h1{font-size:18px;margin:0 0 4px}.offhead p{margin:0;font-size:12px;opacity:.9}</style></head><body>'
    +'<div class="offhead"><h1>喝光船長的蘭姆酒！沖繩5天4夜</h1><p>離線版・匯出 '+stamp+'・時間為當地時間，以船上公告為準</p></div>'
@@ -2239,7 +2257,7 @@ function printAppendix(){
  var el=document.getElementById('printgifts');if(!el)return;
  var voted=(CATALOG||[]).filter(function(c){return c.kind==='souv'&&votesOf(c.id).length>0;});
  var tips=document.getElementById('printtips');
- if(tips)tips.innerHTML='<h2>📌 出發前提醒</h2>'+[].map.call(document.querySelectorAll('.tips>.customs'),function(c){return '<div class="customs" style="'+(c.getAttribute('style')||'')+'"><b>'+c.querySelector('summary').innerHTML+'</b>'+c.querySelector('ul').outerHTML+'</div>';}).join('');
+ if(tips)tips.innerHTML='<h2>📌 出發前提醒</h2>'+[].map.call(document.querySelectorAll('details.customs.tipd'),function(c){return '<div class="customs" style="'+(c.getAttribute('style')||'')+'"><b>'+c.querySelector('summary').innerHTML+'</b>'+c.querySelector('ul').outerHTML+'</div>';}).join('');
  var h='';
  h+='<h2>🎁 伴手禮（已勾選 '+voted.length+' 項）</h2>';
  if(!voted.length){h+='<p style="font-size:10.5pt;color:#555">尚未勾選伴手禮。</p>';}
@@ -2529,7 +2547,7 @@ function toggleText(force){
  document.getElementById('textview').style.display=TXT?'block':'none';
  document.getElementById('content').style.display=TXT?'none':'';
  document.getElementById('days').style.display=TXT?'none':'';
- var b=document.getElementById('btnTxt');if(b)b.innerHTML=TXT?ICO.cards+'卡片版':ICO.doc+'文字版';
+ var b=document.getElementById('btnTxt');if(b)b.innerHTML=TXT?ICO.cards+'<b class="fl">卡片版</b>':ICO.doc+'<b class="fl">文字版</b>';b.title=TXT?'卡片版':'文字版';b.setAttribute('aria-label',b.title);
  compactBtn();
  if(TXT){renderTripText();try{document.getElementById('days').scrollTop=0;}catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});}
@@ -2684,10 +2702,15 @@ function startGuide(){
 function endGuide(){var g=document.getElementById('guide');if(g)g.hidden=true;fabOpen(false);}
 function hideDl(){var hm=document.getElementById('helpMenu');if(hm)hm.hidden=true;var m=document.getElementById('dlMenu');if(m)m.hidden=true;var b=document.getElementById('btnDl');if(b)b.setAttribute('aria-expanded','false');}
 document.addEventListener('click',function(e){if(!e.target.closest('#dlMenu,#helpMenu'))hideDl();});
+document.addEventListener('toggle',function(e){var d=e.target;if(!d.classList||!d.classList.contains('tipd')||!d.open)return;document.querySelectorAll('details.tipd[open]').forEach(function(x){if(x!==d)x.open=false;});},true);
+document.addEventListener('click',function(e){if(!e.target.closest('details.tipd'))document.querySelectorAll('details.tipd[open]').forEach(function(x){x.open=false;});});
 var TOUR=[
  ['.trip-actions .ta-main','⏱ 目前行程','行程當天按這裡，自動跳到現在正在進行或下一站的卡片。'],
  ['#btnTxt','📄 文字版','整趟行程變成純文字，方便複製貼到 LINE。'],
  ['#btnDl','⬇ 下載','離線行程檔（沒網路也能開）或 PDF。出發前先存一份到手機。'],
+ ['#tipCustoms','🧳 回台禁帶','回台灣不能帶的東西（肉製品、蔬果等）和免稅額度。'],
+ ['#tipJump','⚓ 跳港標準','風浪多大時船可能不靠港，搭配每天的靠港條件看。'],
+ ['#btnHelp','❓ 說明・字體・深色','右邊三顆：使用說明、字體大小、深色模式。'],
  ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
  ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車或公車（那霸另有單軌），時間會跟著重算。離島公車班次少，等車抓 30 分鐘。'],
  ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上筆形圖示可改停留時間和開始／結束時間，大家同步看到；按「導航」開 Google 地圖。'],
