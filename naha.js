@@ -966,9 +966,7 @@ document.addEventListener("DOMContentLoaded", () => {
     count.textContent = String(remaining);
     count.setAttribute("aria-label", `待買 ${remaining} 件`);
     count.hidden = !remaining;
-    const identity = $("shopping-identity");
-    identity.textContent = name || "選擇身分";
-    identity.setAttribute("aria-label", name ? "切換採買名字，目前是 " + name : "設定採買名字");
+    /* 第 16 點：選名字只留頁首一顆「目前身分」，採買區不再放第二顆 */
     const target = $("shopping-list");
     if (!cards.length) {
       const message = !name ? "選擇名字後，就能建立自己的採買清單。" :
@@ -1029,7 +1027,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderSync() {
-    $("identity-button").textContent = name || "目前身分";
+    $("identity-button").textContent = name ? "👤 " + name : "👤 設定名字";
     $("identity-button").setAttribute("aria-label", name ? "切換名字，目前是 " + name : "設定我的名字");
     $("data-status").textContent = displayStatus;
     $("reload-data").disabled = loading || syncing;
@@ -1316,7 +1314,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("sync-button").addEventListener("click", () => void syncPending());
   $("identity-button").addEventListener("click", () => askName());
-  $("shopping-identity").addEventListener("click", () => askName());
   $("catalog-shopping-toggle").addEventListener("click", event => toggleShoppingItem(event.currentTarget.dataset.shoppingItem));
   window.addEventListener("storage", event => {
     if (!name || event.key !== shoppingKey(name)) return;

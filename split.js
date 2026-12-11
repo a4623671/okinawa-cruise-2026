@@ -105,7 +105,16 @@
   var remote = norm(load(LS_DOC, null));
   var pending = norm(load(LS_PEND, null));
   var hasPending = function () { return Object.keys(pending.entries).length || Object.keys(pending.members).length || pending.rates.ts || pending.settle.ts; };
-  var view = function () { return merge(remote, pending); };
+  /* 成員：投過票、留過言的人自動算進來（不寫進帳本，刪掉時才記一筆刪除） */
+  var LS_VOTERS = "ok_split_voters_v1", voters = load(LS_VOTERS, []);
+  if (!Array.isArray(voters)) voters = [];
+  var view = function () {
+    var d = merge(remote, pending);
+    var mine = me(), auto = voters.slice();
+    if (mine && auto.indexOf(mine) < 0) auto.unshift(mine);
+    auto.forEach(function (n) { if (n && n.length <= 12 && !/[<>\x00-\x1f\x7f]/.test(n) && !d.members[n]) d.members[n] = { ts: "0", auto: 1 }; });
+    return d;
+  };
   var syncing = false, syncMsg = "", syncBad = false, lastOk = load("ok_split_ok_v1", "");
 
   function change(fn) {
@@ -175,6 +184,23 @@
       if (!syncBad && hasPending()) sync();
     });
   }
+  function okName(x) { return typeof x === "string" && !!x.trim() && x.length <= 12 && !/[<>\x00-\x1f\x7f]/.test(x); }
+  function readShared(name) {
+    return TripData.read("https://api.github.com/repos/a4623671/cruise-votes/contents/" + name + "?t=" + Date.now(), { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (!j || !j.content) return null; try { return JSON.parse(b64d(j.content)); } catch (e) { return null; } })
+      .catch(function () { return null; });
+  }
+  function loadVoters() {
+    Promise.all([readShared("votes.json"), readShared("comments.json")]).then(function (r) {
+      var v = r[0], c = r[1], seen = {}, list = [];
+      function add(n) { if (okName(n) && !seen[n]) { seen[n] = 1; list.push(n.trim()); } }
+      if (v && typeof v === "object") Object.keys(v).forEach(function (k) { if (Array.isArray(v[k])) v[k].forEach(add); });
+      if (c && typeof c === "object") Object.keys(c).forEach(function (k) { if (Array.isArray(c[k])) c[k].forEach(function (x) { if (x) add(x.n); }); });
+      if (!v && !c) return;
+      voters = list; save(LS_VOTERS, voters); render();
+    });
+  }
   window.addEventListener("online", sync);
   window.addEventListener("trip-sync-settings-changed", function () { sync.asked = false; sync(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
@@ -221,7 +247,7 @@
       var how = e.mode === "eq" ? (who.length === members.length && members.length > 1 ? "全員平分" : who.join("、") + " 平分")
         : e.mode === "shr" ? who.map(function (n) { return n + "×" + (+e.parts[n]); }).join("、")
         : who.map(function (n) { return n + " " + fmt(s[n], e.cur); }).join("、");
-      html += '<div class="ent' + (pending.entries[e.id] ? " wait" : "") + '"><div class="t"><span class="ti">' + esc(e.title || "（沒寫名稱）") + '</span><span class="am">' + fmt(e.amt, e.cur) + '</span></div><div class="m">' + esc(e.payer) + " 付・" + esc(how) + (e.by ? "・" + esc(e.by) + " 記" : "") + '</div><div class="a"><button class="btn sm" type="button" data-edit="' + esc(e.id) + '">修改</button></div></div>';
+      html += '<div class="ent' + (pending.entries[e.id] ? " wait" : "") + '"><div class="t"><span class="ti">' + esc(e.title || "（沒寫名稱）") + '</span><span class="am">' + fmt(e.amt, e.cur) + '</span></div><div class="m">' + esc(e.payer) + " 付・" + esc(how) + (e.by ? "・" + esc(e.by) + " 記" : "") + '</div>' + itemsHtml(e.items, e.cur, true) + '<div class="a"><button class="btn sm" type="button" data-edit="' + esc(e.id) + '">修改</button></div></div>';
     });
     $("list").innerHTML = html || '<p class="empty">還沒有帳目。</p>';
     /* 成員 */
@@ -292,6 +318,7 @@
     if (e) Object.keys(e.parts || {}).forEach(function (n) { parts[n] = e.parts[n]; });
     else members.forEach(function (n) { parts[n] = 1; });
     $("fDel").hidden = !e; $("fErr").textContent = "";
+    scanned = null; paintScanItems(); scanMsg("照片會傳給 Google Gemini 辨識金額和品項，填好後再自己看一眼。");
     paintParts();
     $("dlg").showModal();
     if (!e) $("fTitle").focus();
@@ -361,10 +388,107 @@
     }
     var id = editing ? editing.id : uid(), t = now();
     var e = { id: id, ts: t, created: editing ? (editing.created || editing.ts) : t, by: me() || (editing && editing.by) || "", title: $("fTitle").value.trim().slice(0, 40), amt: amt, cur: cur, date: $("fDate").value || localDate(), payer: $("fPayer").value, mode: mode, parts: on };
+    var its = scanned || (editing && editing.items);
+    if (its && its.length) e.items = its;
     save("ok_split_cur_v1", cur);
     change(function (p) { p.entries[id] = e; });
     $("dlg").close();
   });
+  /* ---------- 拍收據自動填（Google Gemini） ----------
+     金鑰不放在程式裡（網站是公開的）：每支手機自己貼一次，只存在這支手機。 */
+  var LS_GKEY = "ok_gemini_key_v1", MODEL = "gemini-3.1-flash-lite", scanned = null;
+  function itemsHtml(items, cur, fold) {
+    if (!Array.isArray(items) || !items.length) return "";
+    var rows = items.map(function (it) {
+      return "<div><span>" + esc(it.zh || it.n || "") + (it.zh && it.n && it.zh !== it.n ? " <small>" + esc(it.n) + "</small>" : "") + "</span><span>" + (it.q > 1 ? "×" + it.q + " " : "") + (it.p ? fmt(it.p, cur) : "") + "</span></div>";
+    }).join("");
+    return fold ? '<details><summary>收據明細 ' + items.length + ' 項</summary><div class="its">' + rows + "</div></details>" : rows;
+  }
+  function paintScanItems() {
+    var d = $("scanItems"), it = scanned || (editing && editing.items) || null;
+    d.hidden = !(it && it.length);
+    if (!d.hidden) { d.querySelector("summary").textContent = "收據明細 " + it.length + " 項"; d.querySelector(".its").innerHTML = itemsHtml(it, $("fCur").value, false); }
+  }
+  function scanMsg(t, bad) { var m = $("scanMsg"); m.textContent = t; m.className = "muted" + (bad ? " bad" : ""); }
+  function askGKey(again) {
+    var k = load(LS_GKEY, "");
+    if (k && !again) return k;
+    var v = prompt((again ? "換一把" : "第一次用要貼上") + " Gemini API 金鑰（到 Google AI Studio 申請，只存在這支手機，不會傳給其他人）：", "");
+    if (v == null) return "";
+    v = v.trim();
+    if (!/^[A-Za-z0-9_\-]{20,}$/.test(v)) { alert("看起來不像 API 金鑰，請整串貼上。"); return ""; }
+    save(LS_GKEY, v);
+    return v;
+  }
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error("img")); };
+      img.src = url;
+    });
+  }
+  var SCHEMA = { type: "OBJECT", properties: {
+    store: { type: "STRING" }, date: { type: "STRING" }, currency: { type: "STRING", enum: ["JPY", "TWD", "USD"] }, total: { type: "NUMBER" },
+    items: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, name_zh: { type: "STRING" }, qty: { type: "NUMBER" }, price: { type: "NUMBER" } }, required: ["name", "price"] } }
+  }, required: ["total", "items"] };
+  var ASK = "這是一張收據或發票的照片。請讀出：store＝店名（原文）；date＝日期，格式 YYYY-MM-DD，看不到就留空；currency＝幣別 JPY、TWD 或 USD；total＝實際付款總額（含稅、扣掉折扣）；items＝每個品項，name 是收據上的原文，name_zh 是繁體中文翻譯，qty 是數量，price 是這個品項的小計金額。稅、折扣也各列一項。看不清楚的不要猜。";
+  function cleanScan(j) {
+    var num = function (x) { x = +x; return isFinite(x) && x > 0 ? Math.round(x * 100) / 100 : 0; };
+    var str = function (x, n) { return typeof x === "string" ? x.replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, n) : ""; };
+    var items = (Array.isArray(j.items) ? j.items : []).slice(0, 40).map(function (it) {
+      it = it || {};
+      return { n: str(it.name, 40), zh: str(it.name_zh, 40), q: Math.min(999, Math.round(+it.qty || 0)) || 1, p: isFinite(+it.price) ? Math.round(+it.price * 100) / 100 : 0 };
+    }).filter(function (it) { return it.n || it.zh; });
+    return { store: str(j.store, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(j.date || "") ? j.date : "", cur: CURS[j.currency] ? j.currency : "", total: num(j.total), items: items };
+  }
+  function scan(file) {
+    var key = askGKey(false);
+    if (!key) { scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true); return; }
+    if (!navigator.onLine) { scanMsg("現在沒有網路，連上後再拍，或先手動填。", true); return; }
+    $("scanBtn").disabled = true; scanMsg("辨識中…");
+    shrink(file).then(function (data) {
+      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: data } }, { text: ASK }] }],
+          generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 } })
+      });
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { var e = new Error("http"); e.status = r.status; e.body = t; throw e; });
+      return r.json();
+    }).then(function (j) {
+      var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
+      var txt = t.map(function (p) { return p.text || ""; }).join("");
+      var s = cleanScan(JSON.parse(txt));
+      if (!s.total && !s.items.length) { scanMsg("這張照片讀不出金額，換個角度再拍一次，或手動填。", true); return; }
+      if (s.store && !$("fTitle").value.trim()) $("fTitle").value = s.store;
+      if (s.total) $("fAmt").value = s.total;
+      if (s.cur) $("fCur").value = s.cur;
+      if (s.date) $("fDate").value = s.date;
+      scanned = s.items;
+      paintParts(); paintScanItems();
+      scanMsg("填好了" + (s.total ? "：總額 " + fmt(s.total, s.cur || $("fCur").value) : "") + "，" + s.items.length + " 個品項。請對一下金額再儲存。");
+    }).catch(function (e) {
+      var b = String(e && e.body || "");
+      if (e && e.message === "img") scanMsg("這個檔案打不開，請用相機拍或選一張照片。", true);
+      else if (e && (e.status === 400 && /API_KEY|api key/i.test(b) || e.status === 401 || e.status === 403)) scanMsg("金鑰不能用，按「換金鑰」重新貼一次。", true);
+      else if (e && e.status === 429) scanMsg("Gemini 用量到上限了，等一下再試，或先手動填。", true);
+      else if (e && e.status === 404) scanMsg("找不到辨識模型（" + MODEL + "），先手動填。", true);
+      else if (e && e.status) scanMsg("辨識失敗（代碼 " + e.status + "），先手動填。", true);
+      else if (e instanceof SyntaxError) scanMsg("辨識結果看不懂，再拍一次或手動填。", true);
+      else scanMsg("連不上 Gemini，檢查網路後再試，或先手動填。", true);
+    }).then(function () { $("scanBtn").disabled = false; $("scanFile").value = ""; });
+  }
+  $("scanBtn").onclick = function () { if (askGKey(false)) $("scanFile").click(); else scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true); };
+  $("scanKey").onclick = function () { if (askGKey(true)) scanMsg("金鑰已換好，只存在這支手機。"); };
+  $("scanFile").onchange = function () { if (this.files && this.files[0]) scan(this.files[0]); };
+
   $("addBtn").onclick = function () { openForm(null); };
   $("list").onclick = function (e) { var b = e.target.closest("[data-edit]"); if (b) openForm(b.dataset.edit); };
 
@@ -372,7 +496,7 @@
   (function seed() {
     var names = load(NAMES_KEY, []), n = me();
     if (n && names.indexOf(n) < 0) names.unshift(n);
-    if (!liveMembers(view()).length && names.length) {
+    if (!liveMembers(merge(remote, pending)).length && names.length) {
       var t = Date.now();
       names.filter(function (x) { return typeof x === "string" && x && x.length <= 12; }).slice(0, 12).forEach(function (x, i) {
         pending.members[x] = { ts: new Date(t + i).toISOString() };
@@ -382,4 +506,5 @@
   })();
   render();
   sync();
+  loadVoters();
 })();

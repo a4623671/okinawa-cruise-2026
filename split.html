@@ -63,6 +63,16 @@ dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92
 dialog::backdrop{background:rgba(10,20,30,.45)}
 .dlg{padding:14px 16px}
 .dlg h3{font-size:18px;margin-bottom:4px}
+.scan{display:flex;gap:8px;align-items:center;margin:6px 0 2px}
+.scan .btn{flex:1}
+.lnk{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:14px;padding:8px 4px;opacity:.75}
+#scanMsg.bad{color:#b3261e;opacity:1}
+.its{font-size:14px;margin:4px 0 2px}
+.its div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(127,127,127,.3)}
+.its div span:first-child{flex:1}
+.its small{opacity:.7}
+.ent details{margin-top:4px;font-size:14px}
+.ent summary{cursor:pointer;opacity:.8}
 .dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:inherit;padding-top:8px}
 .err{color:#b91c1c;font-size:13px;min-height:18px;margin-top:6px}
 .empty{color:#5b6b7c;font-size:14px;padding:6px 0}
@@ -120,6 +130,9 @@ label.f{color:#c9d6e2}
 <dialog id="dlg" aria-labelledby="dlgTitle">
 <form class="dlg" id="form" method="dialog" novalidate>
 <h3 id="dlgTitle">記一筆</h3>
+<div class="scan"><button class="btn" type="button" id="scanBtn">📷 拍收據自動填</button><input type="file" id="scanFile" accept="image/*" hidden><button class="lnk" type="button" id="scanKey">換金鑰</button></div>
+<p class="muted" id="scanMsg" aria-live="polite">照片會傳給 Google Gemini 辨識金額和品項，填好後再自己看一眼。</p>
+<details id="scanItems" hidden><summary></summary><div class="its"></div></details>
 <label class="f" for="fTitle">買了什麼</label>
 <input type="text" id="fTitle" maxlength="40" placeholder="例：泊港漁市場午餐" required>
 <div class="row">
@@ -140,7 +153,7 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js"></script>
-<script src="split.js?v=20261211-split2"></script>
+<script src="split.js?v=20261211-scan1"></script>
 <script src="site-info.js?v=20261211-split" data-ver="20261211-split" data-anchor=".topbar" defer></script>
 </body>
 </html>
