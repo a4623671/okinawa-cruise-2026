@@ -4,7 +4,7 @@
  * 排程、天氣、路線這些資料請求不經過這裡，由頁面自己逾時並用手機裡存的資料。
  * 改了核心檔案清單或策略時，把 CACHE 版本號加一。
  */
-const CACHE = "okc-v3";
+const CACHE = "okc-v4";
 const IMG_CACHE = "okc-img-v1";
 const IMG_MAX = 160;
 const NET_WAIT = 6000;

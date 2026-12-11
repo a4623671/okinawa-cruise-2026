@@ -131,7 +131,7 @@ function placeOf(key){
 function roomPlace(c,zh,ours){
  var b=nearBank(c.f);
  return {id:ours?'room':'c'+c.n,zh:zh,en:'Cabin '+c.n,d:c.d,f:c.f,ic:'🛏',room:true,guess:!!c.guess,
-  note:c.guess?'官方圖上找不到這個房號，先用船中段計算':(b?'就在'+b.name+'附近':zone(c.f))};
+  note:c.guess?'官方圖上找不到這個房號，先用船中段計算':'出電梯後看走廊口的房號指示牌（寫著號碼範圍和箭頭），照箭頭找 '+c.n};
 }
 function where(p){return p.d+' 樓・'+(p.room&&!p.guess?(nearBank(p.f)?nearBank(p.f).name+'附近':zone(p.f)):zone(p.f));}
 
