@@ -47,7 +47,13 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .dl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .dl button:disabled{cursor:default}
 .dl button svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dl button i{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--gold);transition:width .25s}
+.dl button>*{position:relative;z-index:1}
+.dl button i{position:absolute;z-index:0;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,rgba(214,168,90,.14),rgba(214,168,90,.34));box-shadow:inset -1.5px 0 0 rgba(240,205,140,.9);transition:width .35s ease}
+.dl button.run{color:#f6dfb0;min-width:136px;justify-content:center;cursor:progress;font-variant-numeric:tabular-nums}
+.dl button.run:disabled{opacity:1}
+.dl button.run i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:translateX(-100%);animation:dl-shine 1.6s ease-in-out infinite}
+@keyframes dl-shine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.dl button i{transition:none}.dl button.run i::after{animation:none}}
 .dl button.ok{border-color:rgba(159,224,180,.55);background:rgba(159,224,180,.07);color:#a9e3bd}
 .dl button.warn{border-color:rgba(240,180,110,.8);color:#f3c27e}
 .dl small{font-size:11px;line-height:1.4;color:rgba(255,255,255,.62);text-align:right;max-width:260px;overflow-wrap:anywhere}
@@ -104,6 +110,7 @@ var ICON={dl:'M12 4v11M7 10l5 5 5-5M5 20h14',ok:'M5 12.5l4.5 4.5L19 7.5',retry:'
 function when(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 /* label 按鈕字、note 下方小字、kind: ok／warn／''、icon、disabled */
 function paint(label,note,kind,icon,disabled){t.textContent=label;s.textContent=note||'';b.className=kind||'';ic.setAttribute('d',ICON[icon||'dl']);b.disabled=!!disabled;b.hidden=false;if(!busy)fill.style.width='0';}
+function mb(n){return n<1e5?'不到 0.1 MB':OfflinePack.mb(n)+' MB';}
 function extra(st){return st.skipped?'，'+st.skipped+' 張圖庫照片需連網':'';}
 function show(st){
  if(st.state==='unsupported'){b.hidden=true;s.textContent='這個瀏覽器不能離線使用，請改用 Chrome 或 Safari';return;}
@@ -114,18 +121,21 @@ function show(st){
  if(st.state==='ready')return paint('已可離線',at+'・'+st.total+' 個檔案都在手機'+extra(st),'ok','ok');
  if(st.state==='update'){
   var gap=st.missing.length&&st.updateCount===st.missing.length;
-  return paint(gap?'補齊離線檔':'更新離線版',(gap?'還有 '+st.missing.length+' 個檔案沒存到':at+'・有新版')+'，約 '+OfflinePack.mb(st.updateBytes)+' MB',gap?'warn':'',gap?'retry':'dl');}
+  return paint(gap?'補齊離線檔':'更新離線版',(gap?'還有 '+st.missing.length+' 個檔案沒存到':at+'・有新版')+'，約 '+mb(st.updateBytes),gap?'warn':'',gap?'retry':'dl');}
  if(st.state==='partial')return paint('補齊離線檔','已存 '+st.have+'/'+st.total+' 個'+(st.online?'':'，連網後再補'),'warn','retry',!st.online);
 }
 function refresh(){OfflinePack.status().then(show).catch(function(){paint('離線下載','');});}
 b.addEventListener('click',function(){
  if(busy)return;
  if(b.className==='ok'){s.textContent='正在逐一確認…';refresh();return;}
- busy=true;paint('準備中','正在讀取檔案清單','', 'dl',true);
+ busy=true;paint('準備中','正在讀取檔案清單','run','dl',true);fill.style.width='3%';
  OfflinePack.download(function(p){
   var pct=p.totalBytes?Math.min(100,Math.round(p.bytes/p.totalBytes*100)):100;
-  fill.style.width=pct+'%';t.textContent='下載中 '+pct+'%';
-  s.textContent=p.total?OfflinePack.mb(p.bytes)+' / '+OfflinePack.mb(p.totalBytes)+' MB・'+p.done+'/'+p.total+' 個檔案':'檔案都是最新，正在逐一確認';
+  fill.style.width=Math.max(3,pct)+'%';t.textContent='下載中 '+pct+'%';
+  s.textContent=p.total?'已存 '+p.done+' / '+p.total+' 個檔案・'+OfflinePack.mb(p.bytes)+' / '+OfflinePack.mb(p.totalBytes)+' MB':'檔案都是最新，正在逐一確認';
+ }).then(function(r){
+  fill.style.width='100%';
+  return new Promise(function(ok){setTimeout(function(){ok(r);},450);});
  }).then(function(r){
   busy=false;
   var note=(r.dataOk<r.dataTotal?'，排程資料 '+r.dataOk+'/'+r.dataTotal+' 份':'')+extra(r);
