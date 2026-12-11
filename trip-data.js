@@ -82,6 +82,23 @@
     });
   }
 
+  // 拍收據辨識：金鑰放在 Worker 的 secret，網頁只帶通行碼。
+  // 回傳 null 表示代理還沒上線（或連不上），呼叫端改用手機自己的金鑰。
+  async function gemini(body) {
+    if (!service) return null;
+    const credential = key();
+    try {
+      const r = await fetch(new URL("/gemini", service), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(credential ? { Authorization: "Bearer " + credential } : {}) },
+        body,
+      });
+      let j = null;
+      try { j = await r.json(); } catch {}
+      return j && j.proxy === true ? j : null;
+    } catch { return null; }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     if (!service || !existing0()) return; // 開放編輯：只在有管理標記的頁面顯示設定按鈕
     const existing = document.querySelector("[data-trip-sync]");
@@ -104,5 +121,5 @@
     });
   });
 
-  window.TripData = { read, write, askKey, canWrite: () => Boolean(service) };
+  window.TripData = { read, write, askKey, gemini, canWrite: () => Boolean(service) };
 })();

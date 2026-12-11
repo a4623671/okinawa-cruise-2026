@@ -449,11 +449,32 @@
     return { store: str(j.store, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(j.date || "") ? j.date : "", cur: CURS[j.currency] ? j.currency : "", total: num(j.total), items: items };
   }
   function scan(file) {
-    var key = askGKey(false);
-    if (!key) { scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true); return; }
+    var key = "";
     if (!navigator.onLine) { scanMsg("現在沒有網路，連上後再拍，或先手動填。", true); return; }
     $("scanBtn").disabled = true; scanMsg("辨識中…");
     /* 先用 3.5 Flash-Lite；找不到、額度用完或暫時出錯就改用 3.1 Flash-Lite */
+    function reqBody(data) {
+      return JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: data } }, { text: ASK }] }],
+        generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 } });
+    }
+    function fail(st) { var e = new Error("http"); e.status = st; e.body = ""; throw e; }
+    /* 先走同步服務（金鑰放在 Worker，不在網頁）；服務還沒有這條路時才用手機自己的金鑰 */
+    function viaProxy(data, retried) {
+      if (!window.TripData || !TripData.gemini) return Promise.resolve(null);
+      return TripData.gemini(reqBody(data)).then(function (res) {
+        if (!res) return null;
+        if (res.ok) return res.data;
+        if (res.status === 401 && !retried && TripData.askKey && TripData.askKey()) return viaProxy(data, true);
+        if (res.status === 401) { var e = new Error("auth"); e.auth = true; throw e; }
+        if (res.status === 503) return null;
+        return fail(res.status);
+      });
+    }
+    function viaOwnKey(data) {
+      key = askGKey(false);
+      if (!key) { var e = new Error("nokey"); e.nokey = true; throw e; }
+      return ask(data, 0);
+    }
     function ask(data, i) {
       return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODELS[i] + ":generateContent", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -467,7 +488,9 @@
         });
       });
     }
-    shrink(file).then(function (data) { return ask(data, 0); }).then(function (j) {
+    shrink(file).then(function (data) {
+      return viaProxy(data, false).then(function (j) { return j || viaOwnKey(data); });
+    }).then(function (j) {
       var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
       var txt = t.map(function (p) { return p.text || ""; }).join("");
       var s = cleanScan(JSON.parse(txt));
@@ -481,7 +504,9 @@
       scanMsg("填好了" + (s.total ? "：總額 " + fmt(s.total, s.cur || $("fCur").value) : "") + "，" + s.items.length + " 個品項。請對一下金額再儲存。");
     }).catch(function (e) {
       var b = String(e && e.body || "");
-      if (e && e.message === "img") scanMsg("這個檔案打不開，請用相機拍或選一張照片。", true);
+      if (e && e.nokey) scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true);
+      else if (e && e.auth) scanMsg("要先輸入同步通行碼才能辨識，或按「換金鑰」貼自己的金鑰。", true);
+      else if (e && e.message === "img") scanMsg("這個檔案打不開，請用相機拍或選一張照片。", true);
       else if (e && (e.status === 400 && /API_KEY|api key/i.test(b) || e.status === 401 || e.status === 403)) scanMsg("金鑰不能用，按「換金鑰」重新貼一次。", true);
       else if (e && e.status === 429) scanMsg("Gemini 用量到上限了，等一下再試，或先手動填。", true);
       else if (e && e.status === 404) scanMsg("找不到辨識模型，先手動填。", true);
@@ -490,7 +515,7 @@
       else scanMsg("連不上 Gemini，檢查網路後再試，或先手動填。", true);
     }).then(function () { $("scanBtn").disabled = false; $("scanFile").value = ""; });
   }
-  $("scanBtn").onclick = function () { if (askGKey(false)) $("scanFile").click(); else scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true); };
+  $("scanBtn").onclick = function () { $("scanFile").click(); };
   $("scanKey").onclick = function () { if (askGKey(true)) scanMsg("金鑰已換好，只存在這支手機。"); };
   $("scanFile").onchange = function () { if (this.files && this.files[0]) scan(this.files[0]); };
 
