@@ -67,6 +67,20 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 @media (prefers-reduced-motion:reduce){.dl button i{transition:none}.dl button.run i::after{animation:none}}
 .dl button.ok{border-color:rgba(159,224,180,.55);background:rgba(159,224,180,.07);color:#a9e3bd}
 .dl button.warn{border-color:rgba(240,180,110,.8);color:#f3c27e}
+.dl .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dl button.inst{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.dl button.inst:hover{background:#e2b86c}
+.inst-d{border:0;border-radius:16px;padding:0;max-width:340px;width:calc(100% - 32px);background:var(--paper);color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.4)}
+.inst-d::backdrop{background:rgba(6,20,33,.6)}
+.inst-d .hd{display:flex;align-items:center;gap:12px;padding:18px 18px 6px}
+.inst-d .hd img{width:52px;height:52px;border-radius:12px;flex:none}
+.inst-d h2{font-size:17px;line-height:1.3}
+.inst-d .hd p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.inst-d ol{margin:10px 18px 4px 36px;font-size:14.5px;line-height:1.6}
+.inst-d ol li+li{margin-top:6px}
+.inst-d b.k{display:inline-block;min-width:24px;padding:0 6px;border:1px solid rgba(16,38,58,.25);border-radius:6px;background:#fff;text-align:center;font-weight:700}
+.inst-d .ft{display:flex;justify-content:flex-end;padding:12px 18px 16px}
+.inst-d .ft button{height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .dl small{font-size:11px;line-height:1.4;color:rgba(255,255,255,.62);text-align:right;max-width:260px;overflow-wrap:anywhere}
 .dl small:empty{display:none}
 @media (min-width:480px){h1{font-size:32px}.grid a.card{padding:16px}}
@@ -77,7 +91,7 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <div class="eyebrow">MSC 榮耀號 BELLISSIMA</div>
 <h1>沖繩五日郵輪</h1>
 <div class="top"><span class="cd" id="cd"></span>
-<div class="dl" id="dl"><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button><small id="dl-s" aria-live="polite"></small></div>
+<div class="dl" id="dl"><div class="btns"><button type="button" class="inst" id="inst-b" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>安裝到手機</span></button><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button></div><small id="dl-s" aria-live="polite"></small></div>
 </div>
 <ol class="route" id="route" aria-label="航程">
 <li data-d="2026-12-16"><a href="final.html?day=2026-12-16" aria-label="看 12/16 基隆 的行程"><i></i><b>基隆</b><small>12/16</small></a></li>
@@ -114,6 +128,35 @@ try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||na
 <script>
 /* 管理導航：僅 sessionStorage 有 admin_ok 才建出「管理首頁」連結（無旗標時 DOM 不存在） */
 try{if(sessionStorage.getItem('admin_ok')==='1'){var a=document.createElement('a');a.href='https://a4623671.github.io/trips-hub/';a.textContent='‹‹ 管理首頁';a.style.cssText='position:fixed;top:14px;left:14px;background:rgba(16,41,63,.55);color:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.2)';document.body.appendChild(a);}}catch(e){}
+</script>
+<dialog class="inst-d" id="inst-d" aria-labelledby="inst-h"><div class="hd"><img src="images/app-icon-v3-180.png" alt=""><div><h2 id="inst-h">把沖繩郵輪裝到手機</h2><p>裝好後從主畫面的圖示打開，像 app 一樣全螢幕。</p></div></div><ol id="inst-steps"></ol><div class="ft"><button type="button" id="inst-x">知道了</button></div></dialog>
+<script>
+/* 安裝到手機：Android Chrome 有 beforeinstallprompt 就直接跳安裝；沒有（iPhone、剛刪掉、別的瀏覽器）就顯示步驟 */
+(function(){
+var b=document.getElementById('inst-b'),d=document.getElementById('inst-d'),ev=null,ua=navigator.userAgent||'';
+var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+var inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua),sam=/SamsungBrowser/i.test(ua);
+function standalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
+function hide(){b.hidden=true;var t=document.getElementById('a2hs');if(t)t.hidden=true;}
+if(standalone())return hide();
+if(ios||and)b.hidden=false;
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false;});
+addEventListener('appinstalled',function(){ev=null;hide();});
+if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length)hide();}).catch(function(){});
+function steps(){
+ if(inApp)return ios?['點右下或右上的 <b class="k">⋯</b>，選「用 Safari 開啟」','在 Safari 再按一次「安裝到手機」']:['點右上角 <b class="k">⋮</b>，選「用 Chrome 開啟」','在 Chrome 再按一次「安裝到手機」'];
+ if(ios)return['點下方或網址列旁的分享鈕 <b class="k">⬆︎</b>','往下滑，選「加入主畫面」','右上角按「新增」'];
+ if(sam)return['點下方選單 <b class="k">≡</b>','選「加入頁面至」→「主螢幕」'];
+ return['點右上角 <b class="k">⋮</b>','選「安裝應用程式」或「加到主畫面」','按「安裝」'];
+}
+b.onclick=function(){
+ if(ev){var e=ev;ev=null;e.prompt();(e.userChoice||Promise.resolve({})).then(function(r){if(r&&r.outcome==='accepted')hide();});return;}
+ document.getElementById('inst-steps').innerHTML=steps().map(function(s){return'<li>'+s+'</li>';}).join('');
+ if(d.showModal)d.showModal();else d.setAttribute('open','');
+};
+document.getElementById('inst-x').onclick=function(){if(d.close)d.close();else d.removeAttribute('open');};
+d.addEventListener('click',function(e){if(e.target===d&&d.close)d.close();});
+})();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 <script src="site-info.js?v=20261211-offline" data-ver="20261211-offline" defer></script>
