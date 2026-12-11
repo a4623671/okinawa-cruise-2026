@@ -190,7 +190,7 @@
       id: 'naha-parco', place: 'naha', type: 'mall', match: ['PARCO CITY', 'パルコシティ'],
       label: '樓層導覽', sum: '1–3F 全部店家可依分類篩選・退稅 1F・ATM',
       sections: [
-        { tab: '樓層', kind: 'floors', filter: true, floors: [
+        { tab: '樓層', kind: 'floors', filter: true, cats: ['吃喝', '超市伴手禮', '藥妝美妝', '服飾配件', '珠寶鐘錶', '眼鏡', '電器手機', '生活雜貨', '玩具動漫', '母嬰兒童', '服務設施'], floors: [
           { f: '1F', g: [
             ['吃喝', 'ちいかわレストラン（吉伊卡哇餐廳）、ブルーシール（Blue Seal 冰淇淋）、丸亀製麺、大阪王将、ケンタッキー（肯德基）、Soup Stock Tokyo、築地銀だこ、ミスタードーナツ、HAPPY BOWLS、ピッピのおにぎりセンター、PIER\'S BAKERY、アンティ・アンズ（椒鹽脆餅）、しゃぶしゃぶ美山、旬果屋フルーツスタンド、LITTLE MERMAID（麵包）、Ameri'],
             ['超市伴手禮', 'サンエー食品館（超市）、沖縄宝島、カルディコーヒーファーム、久世福商店、ルピシア（茶葉）、杉養蜂園（蜂蜜）、プーゾ＆檸檬とスパイス、OKINAWA CERRADO COFFEE BeansStore'],
@@ -215,7 +215,7 @@
           ] },
           { f: '3F', g: [
             ['吃喝', '叙々苑（燒肉）、廻転寿司まぐろ問屋やざえもん、THE PLATINUM（自助餐）、かつ乃屋（豬排）、和風亭、博多天ぷら たかお、月島もんじゃ くうや、ピッツェリア マリノ、北海道キッチン YOSHIMI、PANDA EXPRESS、ゴンチャ（貢茶）、nana\'s green tea、スターバックス（星巴克）、無印良品（餐飲）'],
-            ['伴手禮', 'シーサーのおみやげやさん'],
+            ['超市伴手禮', 'シーサーのおみやげやさん'],
             ['服飾配件', 'ユニクロ、GLOBAL WORK、WEGO、コムサイズム、2nd STREET（二手）、OSHMAN\'S、ABC-MART GRANDSTAGE、crocs、SKECHERS、shoes shop MATSUMOTO／REGAL SHOES、SUIT SELECT、DIFFERENCE、aimerfeel、HUND RED JAPAN、illusie300、F.O.Store、GORGE、JAY AMAMI、Top of the hill、NANTENuraraka、LOVETOXIC、RETRO GIRL、MARKEY\'S'],
             ['眼鏡', 'JINS'],
             ['電器手機', 'au Style、ドコモショップ、ソフトバンク／ワイモバイル、楽天モバイル'],
