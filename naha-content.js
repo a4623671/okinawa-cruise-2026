@@ -36,7 +36,8 @@ const NAHA_CARDS = [
     videos: [{ id: "AUTkIiIg5Jc", start: 608, author: "オキチル", label: "看海景餐區 10:08" }],
     image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg/960px-SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg",
     imageAlt: "浦添西海岸 PARCO CITY 外觀（非海景餐區內部）",
-    sources: [{ label: "照片：Recom／CC0（Wikimedia Commons）", url: "https://commons.wikimedia.org/wiki/File:SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg" }, { label: "商場設施與餐區", url: "https://www.parcocity.jp/facilities/" }],
+    price: "逛店免費",
+    sources: [{ label: "費用來源：GLTJP 旅遊資訊（2026-12-11 查，價格可能變動）", url: "https://www.gltjp.com/ja/directory/item/16778/" }, { label: "照片：Recom／CC0（Wikimedia Commons）", url: "https://commons.wikimedia.org/wiki/File:SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg" }, { label: "商場設施與餐區", url: "https://www.parcocity.jp/facilities/" }],
   },
   {
     id: "s-naha#7",
@@ -293,7 +294,8 @@ const OKINAWA_PORTS = [
         videos: [{ id: "rDIBi_wQfkk", start: 294, author: "旅する会社員まっひー", label: "看洞內實拍 04:54" }],
         image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Ishigaki_Stalactite_Cave_%2852117117523%29.jpg/960px-Ishigaki_Stalactite_Cave_%2852117117523%29.jpg",
         imageAlt: "石垣島鍾乳洞內部打燈的鐘乳石",
-        sources: [{ label: "照片：Raita Futo／CC BY 2.0（Wikimedia Commons）", url: "https://commons.wikimedia.org/wiki/File:Ishigaki_Stalactite_Cave_(52117117523).jpg" }, { label: "鍾乳洞路線與營業資訊", url: "https://www.ishigaki-cave.com/" }],
+        price: "成人 ¥1,200",
+        sources: [{ label: "費用來源：GLTJP 旅遊資訊（2026-12-11 查，價格可能變動）", url: "https://www.gltjp.com/ja/directory/item/16112/" }, { label: "照片：Raita Futo／CC BY 2.0（Wikimedia Commons）", url: "https://commons.wikimedia.org/wiki/File:Ishigaki_Stalactite_Cave_(52117117523).jpg" }, { label: "鍾乳洞路線與營業資訊", url: "https://www.ishigaki-cave.com/" }],
       },
       {
         id: "ishigaki-sayoko-andagi", category: "現場吃",
@@ -304,7 +306,8 @@ const OKINAWA_PORTS = [
         image: "https://i.ytimg.com/vi/JIM99zALL0U/hqdefault.jpg",
         imageAlt: "ヨコ旅拜訪石垣島さよこの店及來夏世的影片封面",
         videos: [{ id: "JIM99zALL0U", author: "ヨコ旅・感じる旅", label: "看さよこ探店" }],
-        sources: [
+        price: "一顆 ¥100",
+        sources: [{ label: "費用來源：るるぶ&more.（2026-12-11 查，價格可能變動）", url: "https://rurubu.jp/andmore/spot/80042794" }, 
           { label: "VOICE3 現炸黑糖款試吃", url: "https://tabelog.com/okinawa/A4705/A470501/47001012/dtlrvwlst/B442700125/" },
           { label: "沖繩在地食材合作店", url: "https://okinawashokuzainomise.kuwachii-okinawa.com/registered-shop/shop-2435/" },
         ],
@@ -363,7 +366,8 @@ const OKINAWA_PORTS = [
         description: "逛市區看到「石垣の塩」款，可以先買一小瓶。鹽味襯出奶香，想比較也可以兩人分原味，吃完再繼續逛。",
         tip: "要冷藏的布丁適合當天吃。確認市區店當天營業和口味供應。",
         videos: [{ id: "QXEpNIXj1wI", start: 480, author: "おきぴよ!沖縄観光紹介チャンネル", label: "看布丁品項 08:00" }],
-        sources: [
+        price: "鹽布丁 ¥480",
+        sources: [{ label: "費用來源：石垣島プリン本舗官方網店（2026-12-11 查，價格可能變動）", url: "https://shop.ishigakijima-purin.com/items/61896463" }, 
           { label: "鹽布丁原料與品項", url: "https://www.atpress.ne.jp/news/47275" },
           { label: "市區店開箱食記", url: "https://ameblo.jp/bnr34nismo/entry-12873054837.html" },
         ],
