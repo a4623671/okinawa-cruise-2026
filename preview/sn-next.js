@@ -273,11 +273,16 @@ function iconLayer(){
  function hit(d,a,b){return (occ[d]||[]).some(function(o){return a<o[1]&&b>o[0];});}
  function take(d,a,b){(occ[d]=occ[d]||[]).push([a,b]);}
  BANKS.forEach(function(b){DECKS.forEach(function(d){if(d>=b.lo&&d<=b.hi)take(d,X(b.f)-9,X(b.f)+9);});});
- var big='',small='';
+ var big='',small='',bigs=[];
  P.forEach(function(p){var lb=BIG[p.id];if(!lb)return;var x=X(p.f),y=Y(p.d),w=lb.length*12+10;
-  take(p.d,x-17,x+17);var ld=labelDeck(p.d);if(ld)take(ld,x-w/2,x+w/2);
-  var ly=p.d===4?y+31:y-19;
-  big+='<g class="sn-pi big" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><circle r="14"/><text class="e" y="5.5">'+p.ic+'</text><text class="l" y="'+(ly-y)+'">'+lb+'</text></g>';
+  bigs.push({p:p,lb:lb,x:x,y:y,w:w});take(p.d,x-17,x+17);
+ });
+ bigs.forEach(function(o){var p=o.p,x=o.x,w=o.w,i=DECKS.indexOf(p.d),up=DECKS[i-1],dn=DECKS[i+1],lx=0,ly,anc='middle';
+  if(!up){ly=-19;}
+  else if(p.d!==4&&!hit(up,x-w/2,x+w/2)){ly=-19;take(up,x-w/2,x+w/2);}
+  else if(p.d===4||(dn&&!hit(dn,x-w/2,x+w/2))){ly=31;if(dn)take(dn,x-w/2,x+w/2);}
+  else{lx=18;ly=5;anc='start';take(p.d,x+17,x+17+w);}
+  big+='<g class="sn-pi big" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+o.y.toFixed(1)+')"><circle r="14"/><text class="e" y="5.5">'+p.ic+'</text><text class="l" x="'+lx+'" y="'+ly+'" style="text-anchor:'+anc+'">'+o.lb+'</text></g>';
  });
  P.forEach(function(p){if(BIG[p.id])return;var x=X(p.f);if(hit(p.d,x-10,x+10))return;take(p.d,x-10,x+10);
   small+='<g class="sn-pi" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+Y(p.d).toFixed(1)+')"><circle r="9.5"/><text class="e" y="4.5">'+p.ic+'</text></g>';
