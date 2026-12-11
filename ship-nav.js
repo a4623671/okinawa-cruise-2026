@@ -211,7 +211,9 @@ function X(f){return X0+f*XW;}
 function Y(d){var i=DECKS.indexOf(d);return Y0+i*ROW+ROW/2;}
 var DECK_END={19:[.1,.86],18:[.07,.88],16:[.02,.9],15:[.02,.91],14:[.03,.92],13:[.03,.925],12:[.03,.93],11:[.035,.935],10:[.04,.94],9:[.045,.945],8:[.02,.955],7:[.01,.965],6:[.02,.975],5:[.03,.985],4:[.05,.97]};
 function svgBase(){
- var s='';
+ var s='',wy=Y(4)+ROW/2-6;
+ s+='<rect class="sn-sea" x="0" y="'+wy+'" width="'+W+'" height="'+(H-wy)+'"/>';
+ var wv='M0 '+(wy+12);for(var wx=0;wx<W;wx+=40)wv+=' q10 -6 20 0 t20 0';s+='<path class="sn-wave" d="'+wv+'"/>';
  /* 船身 */
  var pts=[];DECKS.forEach(function(d){pts.push(X(DECK_END[d][1])+','+(Y(d)-ROW/2));});
  pts.push(X(.94)+','+(Y(4)+ROW/2));pts.push(X(.08)+','+(Y(4)+ROW/2));
@@ -252,17 +254,17 @@ var CSS='\
 .sn-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}\
 .sn-qlab{font-size:12px;color:var(--muted);padding:10px 14px 0}\
 .sn-map{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 8px 4px;margin-top:8px;border-bottom:1px solid var(--line)}\
-.sn-map svg{display:block;width:100%;height:auto;max-height:46vh}\
-.sn-hull{fill:#fffdf9;stroke:#9aa7b4;stroke-width:1.4}\
+.sn-map svg{display:block;width:100%;height:auto;max-height:34vh}\
+.sn-hull{fill:#fffdf9;stroke:#9aa7b4;stroke-width:1.4}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}\
 .sn-deck line{stroke:#e4dccd;stroke-width:1}\
 .sn-band{fill:transparent}\
 .sn-deck.cur .sn-band{fill:rgba(217,84,43,.10)}\
 .sn-deck.end .sn-band{fill:rgba(19,38,61,.06)}\
-.sn-dn{font-size:13px;fill:#6f6a5f;text-anchor:end;font-weight:600}\
+.sn-dn{font-size:15px;fill:#6f6a5f;text-anchor:end;font-weight:600}\
 .sn-deck.cur .sn-dn{fill:#d9542b;font-weight:800}\
 .sn-bank rect{fill:#3f9a4f;opacity:.85}\
-.sn-bank text{font-size:12px;fill:#2f7d4f;text-anchor:middle;font-weight:700}\
-.sn-dir{font-size:13px;fill:#6f6a5f;font-weight:700}\
+.sn-bank text{font-size:14px;fill:#2f7d4f;text-anchor:middle;font-weight:700}\
+.sn-dir{font-size:15px;fill:#6f6a5f;font-weight:700}\
 .sn-r{fill:none;stroke-linecap:round;stroke-linejoin:round}\
 .sn-r.todo{stroke:#13263d;stroke-width:3;stroke-dasharray:2 7}\
 .sn-r.next{stroke:#d9542b;stroke-width:5}\
@@ -273,15 +275,15 @@ var CSS='\
 .sn-me{transition:transform .45s cubic-bezier(.3,.7,.3,1)}\
 .sn-me circle.d{fill:#d9542b;stroke:#fff;stroke-width:3}\
 .sn-me circle.p{fill:#d9542b;opacity:.35;transform-box:fill-box;transform-origin:center;animation:snp 1.6s ease-out infinite}\
-.sn-me text{font-size:14px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#d9542b;stroke-width:5px;stroke-linejoin:round}\
+.sn-me text{font-size:18px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#d9542b;stroke-width:5px;stroke-linejoin:round}\
 @keyframes snp{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2.4);opacity:0}}\
 .sn-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:4px 6px 2px}\
 .sn-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}\
-.sn-now{margin:12px 12px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:14px 16px;touch-action:pan-y}\
+.sn-now{margin:6px 2px 4px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:10px 14px;touch-action:pan-y}\
 .sn-now .sn-k{font-size:12.5px;color:var(--accent);font-weight:800;letter-spacing:.04em}\
-.sn-now h2{font-size:21px;line-height:1.35;margin:4px 0 0;font-weight:800}\
-.sn-now p{font-size:14px;color:var(--muted);margin:6px 0 0;line-height:1.5}\
-.sn-now .sn-again{margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:700}\
+.sn-now h2{font-size:18.5px;line-height:1.35;margin:3px 0 0;font-weight:800}\
+.sn-now p{font-size:13.5px;color:var(--muted);margin:4px 0 0;line-height:1.45}\
+.sn-now .sn-again{margin-top:8px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:700}\
 .sn-list{list-style:none;margin:12px 12px 0;padding:0}\
 .sn-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}\
 .sn-list .n{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;margin-top:1px}\
@@ -340,7 +342,7 @@ function mount(el,opt){
   +'<div class="sn-qlab">常去的地方（點一下當目的地）</div><div class="sn-quick"></div>'
   +'<div class="sn-pref" role="group" aria-label="上下樓方式"><button data-p="lift">🛗 搭電梯</button><button data-p="stairs">🚶 走樓梯</button></div>'
   +'<div class="sn-map"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="榮耀號側面圖"><g class="sn-base">'+svgBase()+'</g><g class="sn-route"></g></svg>'
-  +'<div class="sn-legend"><span><i style="background:#a9a397"></i>走過</span><span><i style="background:#d9542b"></i>下一段</span><span><i style="background:repeating-linear-gradient(90deg,#13263d 0 3px,transparent 3px 7px)"></i>還沒走</span><span><i style="background:#3f9a4f;height:10px;width:6px"></i>電梯／樓梯</span></div></div>'
+  +'<div class="sn-legend"><span><i style="background:#a9a397"></i>走過</span><span><i style="background:#d9542b"></i>下一段</span><span><i style="background:repeating-linear-gradient(90deg,#13263d 0 3px,transparent 3px 7px)"></i>還沒走</span><span><i style="background:#3f9a4f;height:10px;width:6px"></i>電梯／樓梯</span></div><div class="sn-nowslot"></div></div>'
   +'<div class="sn-body"></div>'
   +'<div class="sn-foot">位置依 MSC 官方甲板圖估算，只分船頭、船中、船尾；房號以外的設施名稱照船上英文指標。船上實際開放與動線以現場公告為準。<br>我們房間：<b class="sn-rn"></b>　<button class="sn-chg">改房號</button></div>'
   +'<div class="sn-bar"><button class="pv">‹ 上一步</button><span class="c"></span><button class="nx go">下一步 ›</button></div>'
@@ -366,7 +368,7 @@ function mount(el,opt){
   var a=placeOf(S.from),b=placeOf(S.to);
   if(!a||!b||(a.id===b.id)){
    S.steps=a?[{d:a.d,f:a.f,t:'',s:'',kind:'start'}]:[];S.cur=0;
-   $('.sn-body').innerHTML='<div class="sn-empty">'+(a&&b?'起點和終點一樣，換一個目的地吧。':'選好「要去」哪裡，下面就會一步步教你怎麼走、搭哪部電梯。<br>側面圖會標出你現在在哪，走過的路變灰色。')+'</div>';
+   $('.sn-nowslot').innerHTML='';$('.sn-body').innerHTML='<div class="sn-empty">'+(a&&b?'起點和終點一樣，換一個目的地吧。':'選好「要去」哪裡，下面就會一步步教你怎麼走、搭哪部電梯。<br>側面圖會標出你現在在哪，走過的路變灰色。')+'</div>';
    draw();bar();return;
   }
   S.steps=plan(a,b,S.pref);S.cur=0;render();
@@ -374,9 +376,9 @@ function mount(el,opt){
  function render(){
   var st=S.steps,c=S.cur,s=st[c];
   var mins=minutes(st.reduce(function(m,x,i){return i?m+meters(x.f-st[i-1].f)+Math.abs(x.d-st[i-1].d)*6:m;},0));
-  $('.sn-body').innerHTML='<div class="sn-now" aria-live="polite"><div class="sn-k">'+(s.kind==='end'?'到了':'第 '+(c+1)+' 步，共 '+st.length+' 步')+(c===0?'・全程約 '+mins+' 分鐘':'')+'</div><h2>'+esc(s.t)+'</h2>'+(s.s?'<p>'+esc(s.s)+'</p>':'')
-   +(s.kind==='end'?'<button class="sn-again">📍 我到了，從這裡出發去別的地方</button>':'')+'</div>'
-   +'<ol class="sn-list">'+st.map(function(x,i){return '<li class="'+(i<c?'done':i===c?'cur':'')+'" data-i="'+i+'"><span class="n">'+(i<c?'✓':i+1)+'</span><span class="tx">'+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></li>';}).join('')+'</ol>';
+  $('.sn-nowslot').innerHTML='<div class="sn-now" aria-live="polite"><div class="sn-k">'+(s.kind==='end'?'到了':'第 '+(c+1)+' 步，共 '+st.length+' 步')+(c===0?'・全程約 '+mins+' 分鐘':'')+'</div><h2>'+esc(s.t)+'</h2>'+(s.s?'<p>'+esc(s.s)+'</p>':'')
+   +(s.kind==='end'?'<button class="sn-again">📍 我到了，從這裡出發去別的地方</button>':'')+'</div>';
+  $('.sn-body').innerHTML='<ol class="sn-list">'+st.map(function(x,i){return '<li class="'+(i<c?'done':i===c?'cur':'')+'" data-i="'+i+'"><span class="n">'+(i<c?'✓':i+1)+'</span><span class="tx">'+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></li>';}).join('')+'</ol>';
   draw();bar();
  }
  function bar(){
@@ -452,8 +454,8 @@ function mount(el,opt){
  document.addEventListener('keydown',function(e){if(!el.offsetParent)return;if(e.key==='Escape'&&S.pick)closePick();else if(!S.pick&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')go(S.cur+1);if(e.key==='ArrowLeft')go(S.cur-1);}});
  /* 左右滑換步驟 */
  var sx=null,sy=0;
- $('.sn-body').addEventListener('touchstart',function(e){if(!e.target.closest('.sn-now'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
- $('.sn-body').addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(S.cur+(dx<0?1:-1));},{passive:true});
+ $('.sn-map').addEventListener('touchstart',function(e){if(!e.target.closest('.sn-now'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+ $('.sn-map').addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(S.cur+(dx<0?1:-1));},{passive:true});
  function scrollToMap(){var m=$('.sn-map');if(m.getBoundingClientRect().top<0||m.getBoundingClientRect().top>innerHeight*.5)m.scrollIntoView({behavior:'smooth',block:'start'});}
  build();
  return {go:go,state:S,plan:plan,cabin:cabin};
