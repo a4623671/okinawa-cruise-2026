@@ -3,6 +3,7 @@
  * 圖上位置：照官方樓層圖 img_floor-1f/2f/3f.png 目測，座標是那張圖縮成 1280 寬時的位置，約略位置，到現場以館內指標為準。
  * 細分類和「高單價」是整理的，官網只分流行、生活雜貨、美食、服務四類。
  * 高單價：精品、珠寶婚戒、名牌包、專櫃保養、家電，以及高價燒肉；依品牌一般售價判斷。
+ * 人氣：9 篇台灣人寫的 PARCO CITY 文章（清單在 POP_SRC），有 3 篇以上提到、而且還在官方導覽裡的店才標；數字是提到的篇數，不是排名。
  * 自成一體、不連網：parco.html 直接用。
  */
 (function factory(root){
@@ -324,6 +325,35 @@ var SHOPS=S.map(function(r,i){
 });
 function title(s){return s.zh&&s.zh!==s.ja?s.zh+'（'+s.ja+'）':s.ja;}
 
+/* 圖上短名（台灣人常講的叫法優先；沒列的用中文名或官方名） */
+var LAB={"サンエー食品館":"San-A 超市","ハンズ":"HANDS","マツモトキヨシ":"松本清","エディオン":"EDION 家電","ジーユー":"GU","ユニクロ":"UNIQLO","ローソン・ユナイテッドシネマ":"電影院","PIER’S BAKERY":"PIER’S BAKERY","ピッピのおにぎりセンター":"ピッピ飯糰","Soup Stock Tokyo":"Soup Stock","ATM・外貨両替機":"ATM 換匯","カルディコーヒーファーム":"KALDI","旬果屋フルーツスタンド":"旬果屋","OKINAWA CERRADO COFFEE":"CERRADO 咖啡","HAPPY BOWLS":"HAPPY BOWLS","クイックウォッシュ":"洗車","Ameri ジェラート":"Ameri 冰淇淋","アンティ・アンズ":"Auntie Anne’s","プーゾ＆檸檬とスパイス":"プーゾ","サンエー化粧品コーナー":"San-A 化妝品","ハウス オブ ローゼ":"HOUSE OF ROSE","3COINS＋plus":"3COINS","ペットショップ ワンラブ":"寵物店","しゃぶしゃぶ美山":"美山涮涮鍋","サンキューマート":"Thank you mart","キャラトラステーション":"キャラトラ","ガシャポンバンダイオフィシャルショップ":"萬代扭蛋","TUTU wedding produce":"TUTU","P.R.S カトレアサックス":"カトレアサックス","琉球アスティーダ×ReCORE鍼灸接骨院":"針灸接骨","漢方みず堂薬局":"みず堂薬局","スマートクール":"SMARTCOOL","アイプリモ":"I-PRIMO","F PREMIUM-PLAZA":"F PREMIUM","ゲオモバイル":"GEO 手機","サンエーパルコシティチャンスセンター":"彩券行",
+"サンエー衣料館（メンズ）":"San-A 男裝","サンエー衣料館（インナー）":"San-A 內衣","サンエー衣料館（文具・ホビー）":"San-A 文具玩具","サンエー衣料館（ファッション雑貨）":"San-A 配件","サンエー衣料館（寝具・インテリア）":"San-A 寢具","サンエー衣料館（シューズ）":"San-A 鞋","フルーツギャザリング":"Fruit GATHERING","ヘアカラー専門店fufu":"fufu 染髮","AVO.HANDMADE":"AVO.","CHELSEA New York":"CHELSEA","ステーキハウス88Jr.":"88 牛排","タコライスcafé きじむなぁ":"きじむなぁ","サーティワンアイスクリーム":"31 冰淇淋","仙台牛たん物語":"仙台牛舌","オ肉ヤ YOSHIMI":"オ肉ヤ","Lindt":"Lindt","博多めんたい やまや食堂":"やまや食堂","麦とろヘルシー村":"麦とろ","鳥と卵の専門店 鳥玉":"鳥玉","銀座ダイヤモンドシライシ":"シライシ","サンマルクカフェ":"聖瑪克咖啡","BIBI'S BOUTIQUE":"BIBI’S","ムラサキスポーツ":"ムラサキ","docomo howlive":"docomo","VIS／ROPÉ PICNIC":"VIS / ROPÉ","SWAROVSKI":"SWAROVSKI","Dr.Martens／OKI★ROCK":"Dr.Martens","URBAN RESEARCH DOORS":"URBAN RESEARCH","THE NORTH FACE／HELLY HANSEN":"THE NORTH FACE","コスメテリア":"cosmeteria","ALBION DRESSER":"ALBION","Pandora":"Pandora","GRACE CONTINENTAL":"GRACE","A|X ARMANI EXCHANGE":"A|X","festaria VOYAGE":"festaria","ポロ ラルフ ローレン":"POLO","LEVI'S® STORE":"LEVI’S","タリーズコーヒー＆TEA":"TULLY’S","Chocolate Jesus":"Chocolate Jesus",
+"銀座グラティア・ラココ":"ラココ","ALBA歯科＆矯正歯科":"ALBA 牙科","nana’s green tea":"nana’s green tea","サーモス ストア":"膳魔師","shoes shop MATSUMOTO／REGAL SHOES":"REGAL","スーモカウンター":"SUUMO","ネイス体操教室":"體操教室","HUND RED JAPAN":"HUND RED","ローソン浦添西海岸":"LAWSON","スタジオアリス":"照相館","KOMEHYO買取センター":"KOMEHYO","うみそら眼科":"眼科","中央コンタクト":"中央隱眼","ソフトバンク／ワイモバイル":"SoftBank","コムサイズム":"COMME ÇA ISM","楽天モバイル":"樂天行動","サンエーNintendo Area":"任天堂","POP MART":"POP MART","どんぐり共和国":"橡子共和國","シーサーのおみやげやさん":"シーサー伴手禮","Hobby shop G-SouL":"G-SouL","レゴ®ストア":"樂高","浦添市子育て支援センター てぃんさぐ":"育兒中心","シルバニアファミリー森のお家／マスターピース":"森林家族","博多天ぷら たかお":"天ぷら たかお","北海道キッチンYOSHIMI":"YOSHIMI","廻転寿司まぐろ問屋やざえもん":"やざえもん壽司","ベビーパーク／トイズアカデミー":"ベビーパーク","BeBe Petits Pois Vert":"BeBe","にしむらゆうじ購買部 出張所":"にしむらゆうじ","ほけんの110番":"保險諮詢","ヴィレッジヴァンガード":"Village Vanguard","カプセルトイ専門店 オトナモ":"オトナモ扭蛋","月島もんじゃ くうや":"もんじゃ くうや","Nuna Baby Okinawa":"Nuna Baby","HMV&BOOKS OKINAWA":"HMV&BOOKS","バンダイナムコ オフィシャルショップ":"萬代南夢宮","ピッツェリア マリノ":"マリノ披薩","スターバックス コーヒー":"星巴克","ABC-MART GRANDSTAGE":"ABC-MART","OSHMAN’S":"OSHMAN’S","GLOBAL TAX FREE":"免稅櫃台"};
+/* 大型店：在圖上是整塊，店名寫在塊裡。官方店名 → VIEW.blocks 裡的字 */
+var BLK={'サンエー食品館':'サンエー食品館','ハンズ':'ハンズ','マツモトキヨシ':'マツキヨ','エディオン':'エディオン','H&M':'H&M','ZARA':'ZARA','ジーユー':'ジーユー','ユニクロ':'ユニクロ','無印良品':'無印良品','ローソン・ユナイテッドシネマ':'ユナイテッドシネマ','namco':'namco'};
+var BLOCK_SUB={'サンエー食品館':'サンエー食品館','ハンズ':'ハンズ','エディオン':'エディオン','ジーユー':'ジーユー','ユニクロ':'ユニクロ','無印良品':'MUJI','ローソン・ユナイテッドシネマ':'ユナイテッドシネマ','namco':'遊樂場'};
+/* ---------- 台灣人氣 ----------
+ * 依據：下面 9 篇台灣（繁中）旅遊文章／部落格。一家店有 3 篇以上點名推薦或介紹，就標「人氣」。
+ * 只算現在官方樓層導覽上還有的店；數字是「幾篇有提到」。 */
+var POP_SRC=[
+ ['Japaholic（LINE TODAY）','坐擁無敵海景！沖繩必去最大的購物天堂PARCO CITY 讓你吃喝玩樂一次搞定','2023-12','https://today.line.me/tw/v3/article/oqrjpXN'],
+ ['Klook 客路部落格','【沖繩自由行】沖繩最新購物中心登場！SAN-A 浦添西海岸 PARCO CITY 商家/美食/娛樂/交通完整情報','2023-05','https://www.klook.com/zh-TW/blog/tip-parco-city-shopping-mall-okinawa/'],
+ ['ajunfun.tw','沖繩 PARCO CITY 攻略｜交通、樓層、退稅、海景美食與吉伊卡哇餐廳','2026-11','https://ajunfun.tw/parco-city/'],
+ ['小企鵝生活趣','SAN-A浦添西海岸 PARCO CITY｜一日逛街指南：購物、美食、海景一次滿足','2025-11','https://pingu.blog/parco-city/'],
+ ['stancylife.com','沖繩PARCO CITY攻略｜超市必買伴手禮附標價、吉伊卡哇店、美食與26號公車交通','2026-11','https://stancylife.com/parco-city-okinawa/'],
+ ['ShixiNote','沖繩 PARCO CITY 逛街一整天','2025-05','https://shixinote.com/parcocity/'],
+ ['cruisetraveljessica.com','2026最新二訪沖繩Parco City樓層攻略：大嘴鳥咖啡、沖繩衫、Blue Seal周邊必買','2026-09','https://cruisetraveljessica.com/journey/parcocity'],
+ ['貝哥照玩誌','沖繩海景購物中心「San-A浦添西海岸PARCO CITY」逛街指南','2025-07','https://baygolee.com/san-a-parco-city/'],
+ ['alwa1919（痞客邦）','【沖繩購物天堂】SAN-A 浦添西海岸PARCO CITY必逛攻略！','2024-09','https://alwa1919.pixnet.net/blog/posts/7122444897']
+];
+var POP={"ブルーシール":4,"OKINAWA CERRADO COFFEE":4,"マツモトキヨシ":8,"サンエー食品館":6,"SuiSavon 首里石鹸":3,"3COINS＋plus":7,"ちいかわレストラン":3,"ハンズ":7,"エディオン":8,"アカチャンホンポ":4,"niko and ...":3,"A&W":5,"ステーキハウス88Jr.":4,"サーティワンアイスクリーム":3,"一風堂":5,"鳥と卵の専門店 鳥玉":5,"PLAZA":3,"ジーユー":5,"THE NORTH FACE／HELLY HANSEN":5,"H&M":7,"ZARA":7,"ユニクロ":7,"無印良品":7,"Standard Products":4,"DAISO":6,"どんぐり共和国":3,"シーサーのおみやげやさん":5,"レゴ®ストア":4,"petit main":5,"叙々苑":5,"HMV&BOOKS OKINAWA":4,"namco":3,"ABC-MART GRANDSTAGE":7};
+var POP_N=POP_SRC.length,POP_MIN=3;
+SHOPS.forEach(function(s){
+ s.lab=LAB[s.ja]||(s.zh&&s.zh.length<=7&&!/[、・]/.test(s.zh)?s.zh:s.ja);
+ s.blk=BLK[s.ja]||'';s.pop=POP[s.ja]||0;
+ s.key+=' '+s.lab.toLowerCase()+(s.pop?' 人氣':'');
+});
+
 /* ---------- 工具 ---------- */
 function h(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96);});}
@@ -338,62 +368,112 @@ function terms(raw){
 }
 
 /* ---------- 地圖 ---------- */
-var LABEL_W=function(t){var w=0;for(var i=0;i<t.length;i++)w+=/[\x00-\x7f]/.test(t[i])?9.5:17;return w;};
+/* ---------- 地圖：每家店直接寫店名 ---------- */
+var FS=10;            /* 店名字級（地圖座標單位）；預設縮放讓手機上約 11.5px 以上 */
+function emOf(c){var k=c.charCodeAt(0);
+ if(k>0x2E80||(k>=0xFF00&&k<=0xFFEF))return 1;
+ if(/[WM@%]/.test(c))return .92;if(c==='&')return .74;if(c===' ')return .3;
+ if(/[A-Z0-9]/.test(c))return .7;if(/[iljtfr.,'’|!:;]/.test(c))return .34;if(/[a-z]/.test(c))return .58;
+ if(c==='℃'||c==='®'||c==='★')return 1;return .55;}
+function wOf(t){var w=0;for(var i=0;i<t.length;i++)w+=emOf(t[i]);return w*1.05;}
+function wrapLab(t,max){
+ if(wOf(t)<=max)return [t];
+ var best=null,i,a,b,m,sp=[];for(i=1;i<t.length-1;i++)if(t[i]===' ')sp.push(i);
+ if(sp.length)sp.forEach(function(i){a=t.slice(0,i);b=t.slice(i+1);m=Math.max(wOf(a),wOf(b));if(!best||m<best[0])best=[m,[a,b]];});
+ else for(i=1;i<t.length;i++){a=t.slice(0,i);b=t.slice(i);m=Math.max(wOf(a),wOf(b));if(!best||m<best[0])best=[m,[a,b]];}
+ return best[1];
+}
+function polyOf(d){var pts=[],x=0,y=0,re=/([MLHVZ])([^MLHVZ]*)/g,m;while((m=re.exec(d))){var n=m[2].split(/[ ,]+/).filter(Boolean).map(Number);
+ if(m[1]==='M'||m[1]==='L'){x=n[0];y=n[1];pts.push([x,y]);}else if(m[1]==='H'){x=n[0];pts.push([x,y]);}else if(m[1]==='V'){y=n[0];pts.push([x,y]);}}return pts;}
+function inPoly(px,py,pts){var c=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
+/* 店名標籤的位置：先放在店的位置上，被擋到才往旁邊挪（挪開的拉一條細線回原位）。只算一次，篩選時位置不變。 */
+var LAYOUT={};
+function layoutFloor(f){
+ if(LAYOUT[f])return LAYOUT[f];
+ var v=VIEW[f],polys=[polyOf(v.body[0][0])];if(v.annex)polys.push(polyOf(v.annex));
+ var vb=v.vb,obst=[],placed=[],out={};
+ v.blocks.forEach(function(b){obst.push([b[0],b[1],b[2],b[3]]);});
+ FAC.forEach(function(a){if(a[0]===f)obst.push([a[1]-10,a[2]-10,a[1]+10,a[2]+10]);});
+ var shops=SHOPS.filter(function(s){return s.f===f&&!s.blk;});
+ shops.forEach(function(s){obst.push([s.x-2.5,s.y-2.5,s.x+2.5,s.y+2.5,s.i]);});
+ function inside(b){return [[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].every(function(p){return polys.some(function(P){return inPoly(p[0],p[1],P);});});}
+ function inView(b){return b[0]>vb[0]+2&&b[2]<vb[0]+vb[2]-2&&b[1]>vb[1]+42&&b[3]<vb[1]+vb[3]-2;}
+ function hit(b,me){var i,q;for(i=0;i<obst.length;i++){q=obst[i];if(q[4]===me)continue;if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return true;}
+  for(i=0;i<placed.length;i++){q=placed[i];if(b[0]<q[2]+1.4&&b[2]+1.4>q[0]&&b[1]<q[3]+1.4&&b[3]+1.4>q[1])return true;}return false;}
+ shops.forEach(function(s){s._n=shops.filter(function(t){return Math.hypot(t.x-s.x,t.y-s.y)<45;}).length;});
+ var order=shops.slice().sort(function(a,b){return (b.cat==='tax')-(a.cat==='tax')||b._n-a._n||a.i-b.i;});
+ var cand=[],stp=FS*.5,r,n,k,a;
+ for(r=0;r<=170;r+=stp){n=r?Math.max(8,Math.round(2*Math.PI*r/stp)):1;for(k=0;k<n;k++){a=2*Math.PI*k/n;cand.push([r*Math.cos(a)*1.25,r*Math.sin(a)*.8]);}}
+ cand.sort(function(p,q){return Math.hypot(p[0],p[1]*1.4)-Math.hypot(q[0],q[1]*1.4);});
+ order.forEach(function(s){
+  var L=wrapLab(s.lab,6.6),ic=(s.pop?1.15:0)+(s.cat==='tax'?2.3:0);
+  var w=(Math.max.apply(null,L.map(wOf))+ic)*FS+FS*.7,hh=L.length*FS*1.15+FS*.5,ok=null,pass,c,cx,cy,b;
+  for(pass=0;pass<2&&!ok;pass++)for(k=0;k<cand.length;k++){c=cand[k];if(!pass&&Math.hypot(c[0],c[1])>95)break;
+   cx=s.x+c[0];cy=s.y+c[1];b=[cx-w/2,cy-hh/2,cx+w/2,cy+hh/2];
+   if(pass?!inView(b):!inside(b))continue;if(hit(b,s.i))continue;ok=b;break;}
+  if(!ok)ok=[s.x-w/2,s.y-hh/2,s.x+w/2,s.y+hh/2];
+  placed.push(ok);
+  var lead=!(s.x>ok[0]&&s.x<ok[2]&&s.y>ok[1]&&s.y<ok[3]);
+  out[s.i]={b:ok,L:L,ic:ic,lead:lead};
+ });
+ LAYOUT[f]=out;return out;
+}
+var STAR='M0,-3.6L1.06,-1.15L3.6,-1.1L1.6,.55L2.3,3.2L0,1.75L-2.3,3.2L-1.6,.55L-3.6,-1.1L-1.06,-1.15Z';
 function svgFloor(f,st){
- var v=VIEW[f],vb=v.vb,o='';
- var x0=vb[0],y0=vb[1],W=vb[2],H=vb[3],bandY=y0+8;
- o+='<svg class="pm-svg" viewBox="'+vb.join(' ')+'" role="img" aria-label="PARCO CITY '+f+' 平面示意圖">';
+ var v=VIEW[f],vb=v.vb,o='',lay=layoutFloor(f);
+ var x0=vb[0],y0=vb[1],W=vb[2],H=vb[3],bandY=y0+8,c=v.cut;
+ o+='<svg class="pm-svg" viewBox="'+vb.join(' ')+'" role="img" aria-label="PARCO CITY '+f+' 平面圖，每家店寫上店名">';
  o+='<defs><clipPath id="pmclip'+f+'"><path d="'+v.body[0][0]+'"/>'+(v.annex?'<path d="'+v.annex+'"/>':'')+'</clipPath></defs>';
- /* 區域色帶（和官方圖一樣在上方） */
- var c=v.cut;
  o+='<g class="pm-band"><rect class="zo" x="0" y="'+bandY+'" width="'+c[0]+'" height="12"/><rect class="zg" x="'+c[0]+'" y="'+bandY+'" width="'+(c[1]-c[0])+'" height="12"/><rect class="zb" x="'+c[1]+'" y="'+bandY+'" width="'+(1280-c[1])+'" height="12"/>'
   +'<text x="'+(c[0]/2)+'" y="'+(bandY+28)+'">橘區</text><text x="'+((c[0]+c[1])/2)+'" y="'+(bandY+28)+'">綠區</text><text x="'+((c[1]+1280)/2)+'" y="'+(bandY+28)+'">藍區</text></g>';
  o+=v.extra;
  o+='<path class="pm-body" d="'+v.body[0][0]+'"/>'+(v.annex?'<path class="pm-body" d="'+v.annex+'"/>':'');
  o+='<g clip-path="url(#pmclip'+f+')"><rect class="pm-zt zo" x="0" y="'+y0+'" width="'+c[0]+'" height="'+H+'"/><rect class="pm-zt zg" x="'+c[0]+'" y="'+y0+'" width="'+(c[1]-c[0])+'" height="'+H+'"/><rect class="pm-zt zb" x="'+c[1]+'" y="'+y0+'" width="'+(1280-c[1])+'" height="'+H+'"/></g>';
  o+='<path class="pm-edge" d="'+v.body[0][0]+'"/>'+(v.annex?'<path class="pm-edge" d="'+v.annex+'"/>':'');
+ var active=st.active;
+ /* 大型店：整塊就是那家店，可以點 */
  v.blocks.forEach(function(b){
-  var cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
-  o+='<rect class="pm-blk" x="'+b[0]+'" y="'+b[1]+'" width="'+(b[2]-b[0])+'" height="'+(b[3]-b[1])+'" rx="4"/>';
-  o+='<text class="pm-blkt" x="'+cx+'" y="'+(cy+(b[5]?-4:6))+'">'+h(b[4])+'</text>'+(b[5]?'<text class="pm-blks" x="'+cx+'" y="'+(cy+18)+'">'+h(b[5])+'</text>':'');
+  var s=SHOPS.filter(function(x){return x.f===f&&x.blk===b[4];})[0],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+  var m=!s||!active||st.match[s.i],sel=s&&s.i===st.sel,t1=s?s.lab:b[4],sub=s?BLOCK_SUB[s.ja]||'':b[5];
+  var tw=wOf(t1)*19+(s&&s.pop?22:0);
+  o+='<g class="pm-blkg'+(s?' '+s.g:'')+(m?'':' dim')+(sel?' sel':'')+'"'+(s?' data-i="'+s.i+'"':'')+'><title>'+h(s?title(s):b[4])+'</title><rect class="pm-blk" x="'+b[0]+'" y="'+b[1]+'" width="'+(b[2]-b[0])+'" height="'+(b[3]-b[1])+'" rx="5"/>';
+  if(s&&s.pop)o+='<g class="pm-pop" transform="translate('+(cx-tw/2+9)+','+(cy-(sub?11:1))+') scale(1.9)"><circle r="4.6"/><path d="'+STAR+'"/></g>';
+  o+='<text class="pm-blkt" x="'+(cx+(s&&s.pop?11:0))+'" y="'+(cy+(sub?-4:6))+'">'+h(t1)+'</text>'+(sub?'<text class="pm-blks" x="'+cx+'" y="'+(cy+17)+'">'+h(sub)+'</text>':'')+'</g>';
  });
- v.marks.forEach(function(m){o+='<text class="pm-mark" x="'+m[0]+'" y="'+m[1]+'">'+h(m[2])+'</text>';});
+ var LY=layoutFloor(f),bx=Object.keys(LY).map(function(k){return LY[k].b;});
+ v.marks.forEach(function(m){var w=wOf(m[2])*15/2,r=[m[0]-w,m[1]-13,m[0]+w,m[1]+4];
+  if(bx.some(function(q){return r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1];}))return;
+  o+='<text class="pm-mark" x="'+m[0]+'" y="'+m[1]+'">'+h(m[2])+'</text>';});
  if(PARK_NOTE[f])o+='<text class="pm-note" x="1262" y="'+(f==='2F'?412:384)+'" text-anchor="end" transform="rotate(-90 1262 '+(f==='2F'?412:384)+')">'+PARK_NOTE[f]+'</text>';
- /* 設施 */
  FAC.forEach(function(a){if(a[0]!==f)return;
   o+='<g class="pm-fac '+a[3]+'" transform="translate('+a[1]+','+a[2]+')"><title>'+FAC_NAME[a[3]]+'</title><rect x="-10" y="-10" width="20" height="20" rx="5"/>'+FAC_ICON[a[3]]+'</g>';
  });
- /* 店家點 */
- var list=SHOPS.filter(function(s){return s.f===f;}),pins='',labs='',boxes=[];
- function hit(b){for(var i=0;i<boxes.length;i++){var q=boxes[i];if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return true;}return false;}
- function lab(s,force){
-  var t=s.zh||s.ja;if(t.length>12)t=t.slice(0,11)+'…';
-  var w=LABEL_W(t),hh=20,cands=[[s.x+14,s.y+7,'start',[s.x+12,s.y-10,s.x+14+w,s.y+10]],[s.x-14,s.y+7,'end',[s.x-14-w,s.y-10,s.x-12,s.y+10]],[s.x,s.y-15,'middle',[s.x-w/2,s.y-32,s.x+w/2,s.y-12]],[s.x,s.y+29,'middle',[s.x-w/2,s.y+12,s.x+w/2,s.y+12+hh]]];
-  for(var k=0;k<cands.length;k++){var cd=cands[k],b=cd[3];if(b[0]<x0+2||b[2]>x0+W-2)continue;if(!force&&hit(b))continue;boxes.push(b);
-   labs+='<text class="pm-lab'+(s.i===st.sel?' sel':'')+'" x="'+cd[0]+'" y="'+cd[1]+'" text-anchor="'+cd[2]+'">'+h(t)+'</text>';return;}
- }
- var active=st.active;
- /* 先把點佔的位置記下，標籤盡量不壓點 */
- list.forEach(function(s){if(!active||st.match[s.i])boxes.push([s.x-9,s.y-9,s.x+9,s.y+9]);});
- list.forEach(function(s){
-  var m=!active||st.match[s.i],sel=s.i===st.sel;
-  pins+='<g class="pm-pin '+s.g+(s.hi?' hi':'')+(s.cat==='tax'?' tax':'')+(m?'':' dim')+(sel?' sel':'')+'" data-i="'+s.i+'" transform="translate('+s.x+','+s.y+')">'
-   +'<circle class="hit" r="17"/>'+(s.hi?'<circle class="ring" r="13.5"/>':'')+(sel?'<circle class="halo" r="20"/>':'')
-   +(s.cat==='tax'?'<rect class="dot" x="-17" y="-11" width="34" height="22" rx="6"/><text class="tx" y="5">TAX</text>':'<circle class="dot" r="'+(sel?11:8.5)+'"/>')+'</g>';
+ /* 店名標籤 */
+ var leads='',tags='',top='';
+ SHOPS.forEach(function(s){
+  if(s.f!==f||s.blk)return;var p=lay[s.i];if(!p)return;
+  var m=!active||st.match[s.i],sel=s.i===st.sel,b=p.b,bw=b[2]-b[0],bh=b[3]-b[1];
+  var cls='pm-tg '+s.g+(s.hi?' hi':'')+(s.pop?' pop':'')+(s.cat==='tax'?' tax':'')+(m?'':' dim')+(sel?' sel':'');
+  if(p.lead){var ex=Math.max(b[0],Math.min(s.x,b[2])),ey=Math.max(b[1],Math.min(s.y,b[3]));
+   leads+='<g class="pm-ld'+(m?'':' dim')+'"><line x1="'+s.x+'" y1="'+s.y+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'"/><circle cx="'+s.x+'" cy="'+s.y+'" r="2.6"/></g>';}
+  var g='<g class="'+cls+'" data-i="'+s.i+'"><title>'+h(title(s))+'</title><rect x="'+b[0].toFixed(1)+'" y="'+b[1].toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3.2"/>';
+  var tx=b[0]+FS*.35,ic=p.ic;
+  if(s.pop){g+='<g class="pm-pop" transform="translate('+(tx+FS*.5).toFixed(1)+','+((b[1]+b[3])/2).toFixed(1)+') scale('+(FS/9.5).toFixed(2)+')"><circle r="4.6"/><path d="'+STAR+'"/></g>';tx+=FS*1.15;}
+  if(s.cat==='tax'){g+='<text class="tx" x="'+(tx+FS*1.05).toFixed(1)+'" y="'+((b[1]+b[3])/2+FS*.36).toFixed(1)+'">TAX</text>';tx+=FS*2.3;}
+  var cxm=(tx+b[2]-FS*.35)/2;
+  p.L.forEach(function(ln,k){g+='<text x="'+cxm.toFixed(1)+'" y="'+(b[1]+FS*.25+FS*1.15*(k+.5)+FS*.36).toFixed(1)+'">'+h(ln)+'</text>';});
+  g+='</g>';
+  if(sel)top=g;else tags+=g;
  });
- var selS=st.sel!=null?SHOPS[st.sel]:null;
- if(selS&&selS.f===f)lab(selS,true);
- if(active){list.forEach(function(s){if(st.match[s.i]&&s.i!==st.sel)lab(s,false);});}
- else list.forEach(function(s){if((s.cat==='tax'||s.cat==='desk'&&/服務台/.test(s.zh))&&s.i!==st.sel)lab(s,false);});
- o+='<g class="pm-pins">'+pins+'</g><g class="pm-labs">'+labs+'</g></svg>';
+ o+='<g class="pm-lds">'+leads+'</g><g class="pm-tgs">'+tags+top+'</g></svg>';
  return o;
 }
 
 /* ---------- 介面 ---------- */
 var CSS='\
-.pm{--bg:#f4f0e8;--card:#fffdf9;--ink:#13263d;--muted:#6a665d;--line:#e2d9c8;--accent:#d9542b;--eat:#c8501f;--buy:#2b6a9c;--fun:#7c4aa3;--svc:#5d6873;--gold:#b98a16;--zo:#e8901a;--zg:#7ab030;--zb:#2e8cc9;--body:#fffdf9;--blk:#efe8da;--road:#e6e2da;\
+.pm{--bg:#f4f0e8;--card:#fffdf9;--ink:#13263d;--muted:#6a665d;--line:#e2d9c8;--accent:#d9542b;--eat:#c8501f;--buy:#2b6a9c;--fun:#7c4aa3;--svc:#5d6873;--gold:#b98a16;--zo:#e8901a;--zg:#7ab030;--zb:#2e8cc9;--body:#fffdf9;--blk:#efe8da;--road:#e6e2da;--teat:#fbe4d8;--tbuy:#dde9f5;--tfun:#ece1f6;--tsvc:#e7eaed;--pop:#e0392b;\
 color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;max-width:1040px;margin:0 auto;padding:0 0 40px;-webkit-tap-highlight-color:transparent}\
-.pm.dark{--bg:#0f1a26;--card:#16243a;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3a52;--accent:#ff8a5c;--eat:#ff8a5c;--buy:#6fb2e6;--fun:#c59af0;--svc:#a3afbd;--gold:#e7bd4c;--body:#182a40;--blk:#203550;--road:#22324a}\
+.pm.dark{--bg:#0f1a26;--card:#16243a;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3a52;--accent:#ff8a5c;--eat:#ff8a5c;--buy:#6fb2e6;--fun:#c59af0;--svc:#a3afbd;--gold:#e7bd4c;--body:#182a40;--blk:#203550;--road:#22324a;--teat:#4a2a20;--tbuy:#1d3a57;--tfun:#3a2a52;--tsvc:#2c3846;--pop:#ff5a4a}\
 .pm *{box-sizing:border-box}.pm button,.pm input{font:inherit;color:inherit}.pm button{cursor:pointer}\
 .pm-search{margin:10px 12px 0;position:relative}\
 .pm-search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 40px 0 14px;font-size:16px;outline:none}\
@@ -406,13 +486,17 @@ color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microso
 .pm-chip small{font-size:11.5px;font-weight:500;color:var(--muted)}\
 .pm-chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pm-chip[aria-pressed=true] small{color:inherit;opacity:.75}\
 .pm-sub .pm-chip{padding:5px 11px;font-size:13.5px}\
-.pm-map{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 0;margin-top:8px;border-bottom:1px solid var(--line)}\
+.pm-map{background:var(--bg);padding:8px 0 0;margin-top:8px;border-bottom:1px solid var(--line)}\
+.pm-mw{position:relative}\
+.pm-zoom{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:2}\
+.pm-zoom button{width:42px;height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:21px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);display:grid;place-items:center}\
+.pm-zoom button.all{font-size:12px;font-weight:800}\
 .pm-floors{display:flex;gap:6px;padding:0 12px 6px;align-items:center}\
 .pm-floors button{flex:1;max-width:120px;height:38px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:800;font-size:15.5px}\
 .pm-floors button small{font-weight:600;font-size:11.5px;color:var(--muted);margin-left:4px}\
 .pm-floors button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pm-floors button[aria-pressed=true] small{color:inherit;opacity:.8}\
 .pm-floors .pm-hint{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.3}\
-.pm-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}\
+.pm-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x pan-y}\
 .pm-svg{display:block;font-family:inherit}\
 .pm-body{fill:var(--body)}.pm-edge{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}\
 .pm-zt{opacity:.09}.pm.dark .pm-zt{opacity:.16}.zo{fill:var(--zo)}.zg{fill:var(--zg)}.zb{fill:var(--zb)}\
@@ -425,18 +509,20 @@ color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microso
 .pm-fac rect{fill:var(--card);stroke:var(--svc);stroke-width:1.4}.pm-fac text{font-size:12px;font-weight:800;fill:var(--svc);text-anchor:middle}\
 .pm-fac.wc text{font-size:9.5px}.pm-fac .ln{fill:none;stroke:var(--svc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pm-fac .fl{fill:var(--svc)}\
 .pm.nofac .pm-fac{display:none}\
-.pm-pin{cursor:pointer}.pm-pin .hit{fill:transparent}\
-.pm-pin .dot{stroke:var(--body);stroke-width:2.5}\
-.pm-pin.eat .dot{fill:var(--eat)}.pm-pin.buy .dot{fill:var(--buy)}.pm-pin.fun .dot{fill:var(--fun)}.pm-pin.svc .dot{fill:var(--svc)}\
-.pm-pin .ring{fill:none;stroke:var(--gold);stroke-width:3}\
-.pm-pin.tax .dot{fill:#1f6b3a;stroke:#fff;stroke-width:2}.pm-pin.tax .tx{font-size:13px;font-weight:900;fill:#fff;text-anchor:middle;letter-spacing:.04em}\
-.pm-pin .halo{fill:var(--accent);opacity:.22}\
-.pm-pin.dim{opacity:.18}\
-.pm-lab{font-size:16px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--body);stroke-width:5px;stroke-linejoin:round}\
-.pm-lab.sel{font-size:19px;font-weight:900;fill:var(--accent)}\
+.pm-tg,.pm-blkg{cursor:pointer}\
+.pm-tg rect{stroke-width:1;stroke:var(--svc)}\
+.pm-tg.eat rect{fill:var(--teat);stroke:var(--eat)}.pm-tg.buy rect{fill:var(--tbuy);stroke:var(--buy)}.pm-tg.fun rect{fill:var(--tfun);stroke:var(--fun)}.pm-tg.svc rect{fill:var(--tsvc);stroke:var(--svc)}\
+.pm-tg text{font-size:10px;font-weight:700;fill:var(--ink);text-anchor:middle;letter-spacing:-.01em}\
+.pm-tg.hi rect{stroke:var(--gold);stroke-width:2.2}\
+.pm-tg.tax rect{fill:#1f6b3a;stroke:#1f6b3a}.pm-tg.tax text{fill:#fff;font-weight:800}.pm-tg.tax .tx{font-weight:900;font-size:9px}\
+.pm-pop circle{fill:var(--pop)}.pm-pop path{fill:#fff}\
+.pm-tg.sel rect{fill:var(--accent);stroke:var(--ink);stroke-width:1.5}.pm-tg.sel text{fill:#fff}\
+.pm-ld line{stroke:var(--muted);stroke-width:.9}.pm-ld circle{fill:var(--muted)}\
+.pm-tg.dim,.pm-ld.dim,.pm-blkg.dim{opacity:.18}\
+.pm-blkg.sel .pm-blk{stroke:var(--accent);stroke-width:3.5}\
 .pm-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:6px 12px 8px;align-items:center}\
 .pm-legend span{display:inline-flex;align-items:center;gap:4px}.pm-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}\
-.pm-legend .r{width:12px;height:12px;border:2.5px solid var(--gold);background:transparent}\
+.pm-legend i{border-radius:3px}.pm-legend .r{width:13px;height:11px;border:2.2px solid var(--gold);background:transparent}.pm-legend svg{width:13px;height:13px}\
 .pm-legend button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 8px;font-size:12px;margin-left:auto}\
 .pm-card{margin:8px 12px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}\
 .pm-card[hidden]{display:none}\
@@ -471,28 +557,33 @@ color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microso
 .pm-box a{color:var(--buy)}\
 .pm-foot{font-size:12px;color:var(--muted);margin:14px 12px 0;line-height:1.65}.pm-foot a{color:var(--buy)}\
 .d.eat,.pm-legend i.eat,.pm-chip i.eat,.pm-gh i.eat{background:var(--eat)}.d.buy,.pm-legend i.buy,.pm-chip i.buy,.pm-gh i.buy{background:var(--buy)}.d.fun,.pm-legend i.fun,.pm-chip i.fun,.pm-gh i.fun{background:var(--fun)}.d.svc,.pm-legend i.svc,.pm-chip i.svc,.pm-gh i.svc{background:var(--svc)}\
+\
+.pm-src{margin-top:8px}.pm-src summary{cursor:pointer;color:var(--ink);font-weight:700}.pm-src ol{margin:6px 0 0;padding-left:1.4em}.pm-src li{margin:2px 0}\
+.pm-tag.p{color:var(--pop);border-color:var(--pop)}\
+.pm-chip svg,.pm-it svg{width:13px;height:13px;flex:none}\
 @media (min-width:760px){.pm-card,.pm-list,.pm-box,.pm-foot{margin-left:16px;margin-right:16px}}\
 ';
 
 function mount(el,opt){
  opt=opt||{};
  if(!document.getElementById('pm-css')){var stl=document.createElement('style');stl.id='pm-css';stl.textContent=CSS;document.head.appendChild(stl);}
- var st={f:'1F',g:'',cat:'',q:'',hi:false,tax:false,sel:null,active:false,match:{},fac:true};
- try{var saved=JSON.parse(sessionStorage.getItem('pm_state')||'null');if(saved&&VIEW[saved.f])st.f=saved.f;}catch(e){}
+ var st={f:'1F',g:'',cat:'',q:'',hi:false,tax:false,pop:false,sel:null,active:false,match:{},fac:true,z:0};
+ try{var saved=JSON.parse(sessionStorage.getItem('pm_state')||'null');if(saved&&VIEW[saved.f])st.f=saved.f;if(saved&&saved.z>0)st.z=saved.z;}catch(e){}
+ var STAR_SVG='<svg viewBox="-5 -5 10 10" aria-hidden="true"><circle r="4.8" fill="var(--pop)"/><path d="'+STAR+'" fill="#fff"/></svg>';
  el.classList.add('pm');
  function syncDark(){var d=false;try{var v=localStorage.getItem('ok_it_dark');d=v==='1'||(v==null&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){}el.classList.toggle('dark',d);}
  syncDark();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncDark);}catch(e){}
  el.innerHTML='<div class="pm-search"><input type="search" id="pmq" placeholder="找店名，中文日文都可以（例：松本清、扭蛋、免稅）" aria-label="找店" autocomplete="off" enterkeyhint="search"><button type="button" id="pmqx" aria-label="清除" hidden>✕</button></div>'
   +'<div class="pm-row" id="pmg" role="group" aria-label="大分類"></div><div class="pm-row pm-sub" id="pmc" role="group" aria-label="細分類"></div>'
-  +'<div class="pm-map"><div class="pm-floors" id="pmf" role="group" aria-label="選樓層"></div><div class="pm-scroll" id="pms"></div>'
-  +'<div class="pm-legend"><span><i class="eat"></i>吃</span><span><i class="buy"></i>買</span><span><i class="fun"></i>玩</span><span><i class="svc"></i>服務</span><span><i class="r"></i>高單價</span><button type="button" id="pmfac" aria-pressed="true">電梯廁所</button></div></div>'
+  +'<div class="pm-map"><div class="pm-floors" id="pmf" role="group" aria-label="選樓層"></div><div class="pm-mw"><div class="pm-scroll" id="pms"></div><div class="pm-zoom" role="group" aria-label="縮放"><button type="button" data-z="in" aria-label="放大">＋</button><button type="button" data-z="out" aria-label="縮小">－</button><button type="button" class="all" data-z="all" aria-label="看整層">全圖</button></div></div>'
+  +'<div class="pm-legend"><span><i class="eat" style="background:var(--teat);border:1.5px solid var(--eat)"></i>吃</span><span><i class="buy" style="background:var(--tbuy);border:1.5px solid var(--buy)"></i>買</span><span><i class="fun" style="background:var(--tfun);border:1.5px solid var(--fun)"></i>玩</span><span><i class="svc" style="background:var(--tsvc);border:1.5px solid var(--svc)"></i>服務</span><span><i class="r"></i>高單價</span><span>'+STAR_SVG+'人氣</span><button type="button" id="pmfac" aria-pressed="true">電梯廁所</button></div></div>'
   +'<div class="pm-card" id="pmcard" hidden></div><div class="pm-list" id="pml"></div><div id="pmtax"></div><div class="pm-foot" id="pmfoot"></div>';
  var $=function(id){return el.querySelector('#'+id);};
  var q=$('pmq'),qx=$('pmqx');
 
  function compute(){
   var ts=terms(st.q),hiQ=ts.indexOf('💎')>=0;
-  st.active=!!(st.g||st.cat||ts.length||st.hi||st.tax);
+  st.active=!!(st.g||st.cat||ts.length||st.hi||st.tax||st.pop);
   st.match={};var cnt={'1F':0,'2F':0,'3F':0};
   SHOPS.forEach(function(s){
    var ok=true;
@@ -500,6 +591,7 @@ function mount(el,opt){
    if(ok&&st.cat&&s.cat!==st.cat)ok=false;
    if(ok&&st.hi&&!s.hi)ok=false;
    if(ok&&st.tax&&!s.tax)ok=false;
+   if(ok&&st.pop&&!s.pop)ok=false;
    if(ok&&ts.length)ok=(hiQ&&s.hi)||ts.some(function(w){return w&&w!=='💎'&&s.nk.indexOf(w)>=0;});
    if(ok){st.match[s.i]=1;cnt[s.f]++;}
   });
@@ -507,34 +599,49 @@ function mount(el,opt){
  }
  function paintChips(cnt){
   var all=SHOPS.length;
-  var hiN=SHOPS.filter(function(s){return s.hi;}).length,txN=SHOPS.filter(function(s){return s.tax;}).length;
-  $('pmg').innerHTML='<button type="button" class="pm-chip" data-g="" aria-pressed="'+(!st.g&&!st.hi&&!st.tax)+'">全部<small>'+all+'</small></button>'
+  var popN=SHOPS.filter(function(s){return s.pop;}).length,hiN=SHOPS.filter(function(s){return s.hi;}).length,txN=SHOPS.filter(function(s){return s.tax;}).length;
+  $('pmg').innerHTML='<button type="button" class="pm-chip" data-g="" aria-pressed="'+(!st.g&&!st.hi&&!st.tax&&!st.pop)+'">全部<small>'+all+'</small></button>'
    +GROUPS.map(function(g){var n=SHOPS.filter(function(s){return s.g===g[0];}).length;return '<button type="button" class="pm-chip" data-g="'+g[0]+'" aria-pressed="'+(st.g===g[0])+'"><i class="'+g[0]+'"></i>'+g[1]+'<small>'+n+'</small></button>';}).join('')
+   +'<button type="button" class="pm-chip" data-pop="1" aria-pressed="'+st.pop+'">'+STAR_SVG+'人氣<small>'+popN+'</small></button>'
    +'<button type="button" class="pm-chip" data-hi="1" aria-pressed="'+st.hi+'">💎 高單價<small>'+hiN+'</small></button>'
    +'<button type="button" class="pm-chip" data-tx="1" aria-pressed="'+st.tax+'">可免稅<small>'+txN+'</small></button>';
   var sub='';
   if(st.g){sub=CATS.filter(function(c){return c[1]===st.g;}).map(function(c){var n=SHOPS.filter(function(s){return s.cat===c[0];}).length;if(!n)return '';return '<button type="button" class="pm-chip" data-c="'+c[0]+'" aria-pressed="'+(st.cat===c[0])+'">'+c[2]+'<small>'+n+'</small></button>';}).join('');}
   $('pmc').innerHTML=sub;$('pmc').hidden=!sub;
   $('pmf').innerHTML=FLOORS.map(function(f){return '<button type="button" data-f="'+f+'" aria-pressed="'+(st.f===f)+'">'+f+(st.active?'<small>'+cnt[f]+'</small>':'')+'</button>';}).join('')
-   +'<span class="pm-hint">左右滑看整層<br>點圓點看店名</span>';
+   +'<span class="pm-hint">左右滑、兩指縮放<br>點店名看介紹</span>';
  }
+ function zFit(){var v=VIEW[st.f].vb,cw=$('pms').clientWidth||innerWidth;return cw/v[2];}
+ function zDef(){var v=VIEW[st.f].vb;return Math.max(1.15,Math.min(innerHeight*.5,460)/v[3]);}
+ function zClamp(z){return Math.min(3,Math.max(zFit(),z));}
  function sizeMap(){
-  var box=$('pms'),v=VIEW[st.f].vb,ratio=v[2]/v[3];
-  var hgt=Math.min(Math.max(innerHeight*.36,250),420),w=hgt*ratio,cw=box.clientWidth||innerWidth;
-  if(w<cw){w=cw;hgt=w/ratio;}
-  var svg=box.querySelector('svg');if(svg){svg.setAttribute('width',Math.round(w));svg.setAttribute('height',Math.round(hgt));}
-  return {w:w,h:hgt,k:w/v[2],v:v};
+  var box=$('pms'),v=VIEW[st.f].vb;
+  if(!st.z)st.z=zDef();st.z=zClamp(st.z);
+  var svg=box.querySelector('svg');if(svg){svg.setAttribute('width',Math.round(v[2]*st.z));svg.setAttribute('height',Math.round(v[3]*st.z));}
+  return {k:st.z,v:v};
+ }
+ function zoomTo(z,cx,cy){
+  var box=$('pms'),v=VIEW[st.f].vb,r=box.getBoundingClientRect(),old=st.z;
+  if(cx==null){cx=box.clientWidth/2;cy=Math.min(r.height,innerHeight-Math.max(0,r.top))/2;}
+  var mx=(box.scrollLeft+cx)/old,my=cy/old,top0=r.top;
+  st.z=zClamp(z);sizeMap();
+  box.scrollLeft=Math.max(0,mx*st.z-cx);
+  var dy=my*st.z-cy;if(Math.abs(dy)>1&&top0<innerHeight)window.scrollBy(0,dy);
+  save();
  }
  function centerOn(s,smooth){
   var box=$('pms'),m=sizeMap();var px=(s.x-m.v[0])*m.k-box.clientWidth/2;
   try{box.scrollTo({left:Math.max(0,px),behavior:smooth?'smooth':'auto'});}catch(e){box.scrollLeft=Math.max(0,px);}
+  var r=box.getBoundingClientRect(),py=r.top+(s.y-m.v[1])*m.k;
+  if(py<70||py>innerHeight-90)try{window.scrollBy({top:py-innerHeight*.42,behavior:smooth?'smooth':'auto'});}catch(e){window.scrollBy(0,py-innerHeight*.42);}
  }
  function paintMap(){
   var box=$('pms'),keep=box.scrollLeft;
   box.innerHTML=svgFloor(st.f,st);sizeMap();box.scrollLeft=keep;
  }
+ function save(){try{sessionStorage.setItem('pm_state',JSON.stringify({f:st.f,z:st.z}));}catch(e){}}
  function tagsOf(s){
-  return '<span class="pm-tag z '+s.zone+'">'+s.f+' '+ZONE[s.zone]+'</span>'+(s.tax?'<span class="pm-tag t">可免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎 高單價</span>':'');
+  return '<span class="pm-tag z '+s.zone+'">'+s.f+' '+ZONE[s.zone]+'</span>'+(s.tax?'<span class="pm-tag t">可免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎 高單價</span>':'')+(s.pop?'<span class="pm-tag p">人氣：'+POP_N+' 篇台灣文章有 '+s.pop+' 篇提到</span>':'');
  }
  function paintCard(){
   var c=$('pmcard');
@@ -545,7 +652,7 @@ function mount(el,opt){
   c.innerHTML='<div class="tx"><b>'+h(title(s))+'</b><p>'+h(CAT[s.cat].n)+'・'+h(s.d)+'</p><div class="pm-tags">'+tagsOf(s)+'</div>'+more+'</div><button type="button" class="x" aria-label="關閉">✕</button>';
  }
  function itemHTML(s,showF){
-  return '<button type="button" class="pm-it'+(s.i===st.sel?' on':'')+'" data-i="'+s.i+'"><span class="d '+s.g+(s.hi?' hi':'')+'"></span><span class="tx"><b>'+h(title(s))+'</b><small>'+h(s.d)+'</small></span><span class="tg">'+(s.tax?'<span class="pm-tag t">免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎</span>':'')+'</span>'+(showF?'<span class="f">'+s.f+'</span>':'')+'</button>';
+  return '<button type="button" class="pm-it'+(s.i===st.sel?' on':'')+'" data-i="'+s.i+'"><span class="d '+s.g+(s.hi?' hi':'')+'"></span><span class="tx"><b>'+h(title(s))+'</b><small>'+h(s.d)+'</small></span><span class="tg">'+(s.tax?'<span class="pm-tag t">免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎</span>':'')+(s.pop?'<span class="pm-tag p">人氣</span>':'')+'</span>'+(showF?'<span class="f">'+s.f+'</span>':'')+'</button>';
  }
  function paintList(cnt){
   var mine=SHOPS.filter(function(s){return s.f===st.f&&(!st.active||st.match[s.i]);});
@@ -576,13 +683,15 @@ function mount(el,opt){
  }
  function paintFoot(){
   $('pmfoot').innerHTML='店名、樓層、區域、可不可以免稅照 <a href="https://www.parcocity.jp/floorguide/index.html" target="_blank" rel="noopener">PARCO CITY 官方樓層導覽</a>（'+CHECKED+' 查）。圖上位置照官方樓層圖目測，是大約位置，到現場看館內指標。'
-   +'細分類和 💎 高單價是我整理的（官網沒有這兩種分類）：高單價指精品、珠寶婚戒、名牌包、專櫃保養、家電和高價燒肉，依品牌一般售價判斷。4F 是停車場，綠區頂樓有展望台。';
+   +'細分類和 💎 高單價是我整理的（官網沒有這兩種分類）：高單價指精品、珠寶婚戒、名牌包、專櫃保養、家電和高價燒肉，依品牌一般售價判斷。4F 是停車場，綠區頂樓有展望台。'
+   +'<details class="pm-src"><summary>人氣標記怎麼來的</summary><p style="margin:6px 0 0">看了 '+POP_N+' 篇台灣人寫的 PARCO CITY 文章，一家店有 '+POP_MIN+' 篇以上提到、而且現在還在官方導覽裡，才標人氣（共 '+SHOPS.filter(function(s){return s.pop;}).length+' 家）。是「常被寫到」，不是銷量排名。</p><ol>'
+   +POP_SRC.map(function(r){return '<li><a href="'+h(r[3])+'" target="_blank" rel="noopener">'+h(r[1])+'</a>（'+h(r[0])+'，'+h(r[2])+'）</li>';}).join('')+'</ol></details>';
  }
  function paint(scroll){
   var cnt=compute();paintChips(cnt);paintMap();paintCard();paintList(cnt);
   qx.hidden=!st.q;
   el.classList.toggle('nofac',!st.fac);$('pmfac').setAttribute('aria-pressed',String(st.fac));
-  try{sessionStorage.setItem('pm_state',JSON.stringify({f:st.f}));}catch(e){}
+  save();
  }
  function select(i,fromMap){
   var s=SHOPS[i];if(!s)return;
@@ -595,13 +704,15 @@ function mount(el,opt){
   if(st.active&&!cnt[st.f]){for(var k=0;k<FLOORS.length;k++)if(cnt[FLOORS[k]]){st.f=FLOORS[k];break;}}
  }
  el.addEventListener('click',function(ev){
-  var t=ev.target.closest('button,a,.pm-pin');if(!t||!el.contains(t))return;
-  if(t.classList.contains('pm-pin')){select(+t.getAttribute('data-i'),true);return;}
+  var t=ev.target.closest('button,a,.pm-tg,.pm-blkg');if(!t||!el.contains(t))return;
+  if(t.classList.contains('pm-tg')||t.classList.contains('pm-blkg')){if(t.hasAttribute('data-i'))select(+t.getAttribute('data-i'),true);return;}
+  if(t.hasAttribute('data-z')){var zz=t.getAttribute('data-z');zoomTo(zz==='all'?zFit():zz==='in'?st.z*1.4:st.z/1.4);return;}
   if(t.hasAttribute('data-go')){ev.preventDefault();var tx=SHOPS.filter(function(s){return s.cat==='tax';})[0];if(tx)select(tx.i,false);return;}
   if(t.hasAttribute('data-i')){select(+t.getAttribute('data-i'),false);return;}
-  if(t.hasAttribute('data-f')){st.f=t.getAttribute('data-f');st.sel=st.sel!=null&&SHOPS[st.sel].f===st.f?st.sel:null;paint();$('pms').scrollLeft=0;return;}
-  if(t.hasAttribute('data-g')){var g=t.getAttribute('data-g');st.g=st.g===g?'':g;st.cat='';if(!g){st.hi=false;st.tax=false;}st.sel=null;autoFloor();paint();return;}
+  if(t.hasAttribute('data-f')){st.f=t.getAttribute('data-f');st.sel=st.sel!=null&&SHOPS[st.sel].f===st.f?st.sel:null;st.z=zClamp(st.z);paint();$('pms').scrollLeft=0;return;}
+  if(t.hasAttribute('data-g')){var g=t.getAttribute('data-g');st.g=st.g===g?'':g;st.cat='';if(!g){st.hi=false;st.tax=false;st.pop=false;}st.sel=null;autoFloor();paint();return;}
   if(t.hasAttribute('data-c')){var c=t.getAttribute('data-c');st.cat=st.cat===c?'':c;st.sel=null;autoFloor();paint();return;}
+  if(t.hasAttribute('data-pop')){st.pop=!st.pop;st.sel=null;autoFloor();paint();return;}
   if(t.hasAttribute('data-hi')){st.hi=!st.hi;st.sel=null;autoFloor();paint();return;}
   if(t.hasAttribute('data-tx')){st.tax=!st.tax;st.sel=null;autoFloor();paint();return;}
   if(t.id==='pmfac'){st.fac=!st.fac;paint();return;}
@@ -611,12 +722,20 @@ function mount(el,opt){
  var tm;
  q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){st.q=q.value.trim();st.sel=null;autoFloor();paint();},120);});
  addEventListener('resize',function(){sizeMap();});
+ (function(){var box=$('pms'),p0=null;
+  function d(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);}
+  function mid(t){var r=box.getBoundingClientRect();return [(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top];}
+  box.addEventListener('touchstart',function(e){if(e.touches.length===2){p0={d:d(e.touches),z:st.z};}},{passive:true});
+  box.addEventListener('touchmove',function(e){if(p0&&e.touches.length===2){e.preventDefault();var m=mid(e.touches);var nz=p0.z*d(e.touches)/p0.d;if(Math.abs(nz-st.z)/st.z>.015)zoomTo(nz,m[0],m[1]);}},{passive:false});
+  box.addEventListener('touchend',function(e){if(e.touches.length<2)p0=null;},{passive:true});
+  box.addEventListener('wheel',function(e){if(e.ctrlKey){e.preventDefault();var r=box.getBoundingClientRect();zoomTo(st.z*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);}},{passive:false});
+ })();
  addEventListener('storage',function(e){if(e.key==='ok_it_dark')syncDark();});
  paint();paintTax();paintFoot();
  if(opt.focus==='tax'){var tx=SHOPS.filter(function(s){return s.cat==='tax';})[0];if(tx)select(tx.i,true);}
  return {state:st,select:select};
 }
 
-var API={mount:mount,svg:svgFloor,shops:SHOPS,cats:CATS,floors:FLOORS,fac:FAC,title:title,checked:CHECKED};
+var API={mount:mount,svg:svgFloor,shops:SHOPS,cats:CATS,floors:FLOORS,fac:FAC,title:title,checked:CHECKED,_view:VIEW,_layout:layoutFloor};
 root.ParcoMap=API;
 })(typeof window!=='undefined'?window:globalThis);
