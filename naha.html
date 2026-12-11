@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f6f2">
   <title>沖繩郵輪｜三港行程與討論</title>
   <link rel="stylesheet" href="naha.css?v=20261211-ui">
-  <link id="board-style" rel="stylesheet" href="trip-board.css?v=20261211-shiptime">
+  <link id="board-style" rel="stylesheet" href="trip-board.css?v=20261211-ui">
   <script>/* 網址加 ?debug 時把錯誤顯示在畫面上，方便手機回報 */
   if (/[?&]debug/.test(location.search)) { const show = t => { let b = document.getElementById("okc-debug"); if (!b) { b = document.createElement("pre"); b.id = "okc-debug"; b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:40vh;overflow:auto;margin:0;padding:8px;background:#300;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap"; document.documentElement.append(b); } b.textContent += t + "\n"; };
     addEventListener("error", e => show("錯誤：" + e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno + (e.target && e.target.src && !e.message ? " 載不到 " + e.target.src : "")), true);
@@ -25,7 +25,7 @@
   <script src="shopping-ranks.js?v=20261208-zone" defer></script>
   <script src="shopping-price-list.js?v=20261211-prices" defer></script>
   <script src="shopping-prices.js?v=20261208-zone" defer></script>
-  <script src="naha.js?v=20261211-shiptime" defer></script>
+  <script src="naha.js?v=20261211-detailfix" defer></script>
 </head>
 <body>
   <header class="top">
@@ -72,10 +72,9 @@
         <p class="day-meta"><time id="port-date" datetime="2026-12-18">12/18 星期五</time><span id="plan-stage">行程載入中</span></p>
         <dl class="day-times">
           <div><dt>下船</dt><dd id="off-time">—</dd></div>
-          <div class="return-time"><dt>上船</dt><dd><button type="button" id="return-button" class="return-button" aria-expanded="false" aria-controls="ship-real" aria-label="上船時間，看船方時間"><span id="return-time">—</span></button></dd></div>
+          <div class="return-time"><dt>最晚回船</dt><dd id="return-time">—</dd></div>
           <div><dt>啟航</dt><dd id="depart-time">19:00</dd></div>
         </dl>
-        <div id="ship-real" class="ship-real" role="region" aria-label="船方時間" hidden></div>
         <a id="port-pier" class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=26.2364909%2C127.6777349" target="_blank" rel="noopener">安謝新港・碼頭地圖 ↗</a>
       </div>
       <div id="plan-highlights" class="plan-highlights" hidden></div>

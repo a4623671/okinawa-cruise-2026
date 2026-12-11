@@ -668,69 +668,13 @@ document.addEventListener("DOMContentLoaded", () => {
     highlights.replaceChildren(lead, timing);
   }
 
-  // 船方真實時間（12/11 查：CruiseDig 航程表與 VELTRA 一致；最晚回船＝開船前 1 小時）。
-  // 頁面上的「上船」是自己排的時間；點一下或長按上船時間才顯示這裡。
-  const shipReal = {
-    miyako: { arrive: "08:00", last: "17:00", depart: "18:00" },
-    naha: { arrive: "07:00", last: "18:00", depart: "19:00" },
-    ishigaki: { arrive: "09:00", last: "18:00", depart: "19:00" },
-  };
-
-  function clockMinutes(time) {
-    const match = /^(\d{1,2}):(\d{2})$/.exec(String(time || ""));
-    return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
-  }
-
-  function renderShipReal(board) {
-    const box = $("ship-real");
-    const real = shipReal[port.id];
-    $("return-button").disabled = !real;
-    if (!real) { box.hidden = true; box.replaceChildren(); return; }
-    const head = document.createElement("p");
-    head.className = "ship-real-head";
-    head.textContent = "船方時間";
-    const rows = document.createElement("dl");
-    for (const [label, value] of [["抵港", real.arrive], ["最晚回船", real.last], ["開船", real.depart]]) {
-      const row = document.createElement("div");
-      const dt = document.createElement("dt");
-      const dd = document.createElement("dd");
-      dt.textContent = label;
-      dd.textContent = value;
-      row.append(dt, dd);
-      rows.append(row);
-    }
-    box.replaceChildren(head, rows);
-    const late = clockMinutes(board) - clockMinutes(real.last);
-    if (Number.isFinite(late) && late > 0) {
-      const gap = document.createElement("p");
-      gap.className = "ship-real-gap";
-      gap.textContent = `你們排 ${board} 上船，比船方最晚回船晚 ${late} 分鐘`;
-      box.append(gap);
-    }
-    const note = document.createElement("p");
-    note.className = "ship-real-note";
-    note.textContent = "最晚回船＝開船前 1 小時。以紙本船票和行前手冊為準。";
-    box.append(note);
-  }
-
-  function toggleShipReal(open) {
-    const button = $("return-button");
-    const box = $("ship-real");
-    if (button.disabled) return;
-    const next = open ?? box.hidden;
-    box.hidden = !next;
-    button.setAttribute("aria-expanded", String(next));
-  }
-
   function renderItinerary() {
     const isNaha = port.id === "naha";
     const planned = isNaha ? pendingPlan() : shared.plan;
     const day = NahaPlan.dayOf(planned, port.date);
     const clock = isNaha && day ? NahaPlan.clock(day) : null;
     $("off-time").textContent = clock?.off || day?.off || day?.arr || port.arrive || "—";
-    const boardTime = clock?.board || day?.board || day?.by || port.boardBy || "—";
-    $("return-time").textContent = boardTime;
-    renderShipReal(boardTime);
+    $("return-time").textContent = clock?.board || day?.board || day?.by || port.boardBy || "—";
     $("plan-stage").textContent = !day ? (loading ? "行程載入中" : "行程待載入") :
       shared.plan.finalized ? "已定案" : planned === shared.plan ? "共用草稿" : "含本機草稿";
     const forecast = isNaha && day ? NahaPlan.forecast(day) : null;
@@ -1357,25 +1301,6 @@ document.addEventListener("DOMContentLoaded", () => {
       $("itinerary-heading").focus();
     });
   });
-  {
-    const button = $("return-button");
-    let timer = null;
-    let held = false;
-    button.addEventListener("pointerdown", () => {
-      held = false;
-      clearTimeout(timer);
-      timer = setTimeout(() => { held = true; toggleShipReal(true); }, 450);
-    });
-    for (const name of ["pointerup", "pointercancel", "pointerleave"]) button.addEventListener(name, () => clearTimeout(timer));
-    button.addEventListener("contextmenu", event => event.preventDefault());
-    button.addEventListener("click", () => {
-      if (held) { held = false; return; }
-      toggleShipReal();
-    });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !$("ship-real").hidden) { toggleShipReal(false); button.focus(); }
-    });
-  }
   $("sync-button").addEventListener("click", () => void syncPending());
   $("identity-button").addEventListener("click", () => askName());
   $("shopping-identity").addEventListener("click", () => askName());

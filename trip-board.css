@@ -31,20 +31,6 @@
 .day-times .return-time { background: var(--amber, #fae5a6); border-radius: 10px; }
 .day-times dt { font-weight: 700; font-size: .8rem; }
 .day-times dd { margin: 0; font-size: clamp(1.12rem, 5vw, 1.42rem); font-weight: 800; font-variant-numeric: tabular-nums; }
-.return-button { all: unset; box-sizing: border-box; cursor: pointer; padding: 0 4px; border-radius: 6px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.return-button span { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.return-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.return-button:disabled { cursor: default; }
-.return-button:disabled span { text-decoration: none; }
-.ship-real { margin: 6px 0 0; padding: 8px 10px; border: 1px solid rgba(0, 0, 0, .12); border-radius: 10px; font-size: .86rem; line-height: 1.45; }
-.ship-real p { margin: 0; }
-.ship-real-head { font-weight: 800; font-size: .8rem; opacity: .75; }
-.ship-real dl { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 0; }
-.ship-real dl div { display: flex; gap: 5px; align-items: baseline; }
-.ship-real dt { font-size: .78rem; opacity: .75; }
-.ship-real dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
-.ship-real-gap { margin-top: 4px !important; color: #9a6400; font-weight: 700; }
-.ship-real-note { margin-top: 3px !important; font-size: .74rem; opacity: .75; }
 .board-theme #port-pier { display: inline-flex; align-items: center; min-height: 44px; }
 .timeline { margin: 8px 0 0; }
 .timeline .board-stops { margin: 0; padding: 0; list-style: none; }
