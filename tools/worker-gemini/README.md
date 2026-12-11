@@ -53,8 +53,9 @@
    curl -s -i -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -i -E "^HTTP|access-control-allow-origin|proxy"
    # 7c 別的網站來的：應該是 403「只接受行程網站的請求」
    curl -s -X POST $W/gemini -H "Origin: https://evil.example" -H "Content-Type: application/json" -d '{}'; echo
-   # 7d 連打 12 次：前幾次 400，之後應該出現 429「辨識太頻繁」（Cloudflare 計數有一點延遲，第 7 次之後出現就算對）
-   for i in $(seq 1 12); do curl -s -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -o '"status":[0-9]*'; done
+   # 7d 每秒打 1 次、共 20 次：前面 400，之後應該出現 429「辨識太頻繁」
+   #    Cloudflare 的限流是各機房先在本地計數、背景再同步，一口氣連打可能全部放行，所以要隔一秒慢慢打
+   for i in $(seq 1 20); do curl -s -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -o '"status":[0-9]*'; sleep 1; done
    ```
 8. 確認讀取沒壞：
    ```sh
@@ -75,4 +76,4 @@
 2. `npx wrangler --version`，記下版本。
 3. `npx wrangler deploy`。成功的話輸出的 bindings 清單裡要看得到 `GEMINI_LIMIT`。
    失敗就**停下來**，回報錯誤訊息原文（整段），不要再拿掉綁定重新部署、不要改別的地方。
-4. 只重跑第 7b 和 7d，回報實際輸出。7d 要看到 429 才算成功；12 次都沒有 429 也照實回報。
+4. 只重跑第 7b 和 7d，回報實際輸出。7d 要看到 429 才算成功；20 次都沒有 429 也照實回報。
