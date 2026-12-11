@@ -110,7 +110,7 @@ var ICON={dl:'M12 4v11M7 10l5 5 5-5M5 20h14',ok:'M5 12.5l4.5 4.5L19 7.5',retry:'
 function when(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 /* label 按鈕字、note 下方小字、kind: ok／warn／''、icon、disabled */
 function paint(label,note,kind,icon,disabled){t.textContent=label;s.textContent=note||'';b.className=kind||'';ic.setAttribute('d',ICON[icon||'dl']);b.disabled=!!disabled;b.hidden=false;if(!busy)fill.style.width='0';}
-function mb(n){return n<1e5?'不到 0.1 MB':OfflinePack.mb(n)+' MB';}
+function mb(n){return n<1e5?'不到 0.1 MB':'約 '+OfflinePack.mb(n)+' MB';}
 function extra(st){return st.skipped?'，'+st.skipped+' 張圖庫照片需連網':'';}
 function show(st){
  if(st.state==='unsupported'){b.hidden=true;s.textContent='這個瀏覽器不能離線使用，請改用 Chrome 或 Safari';return;}
@@ -121,7 +121,7 @@ function show(st){
  if(st.state==='ready')return paint('已可離線',at+'・'+st.total+' 個檔案都在手機'+extra(st),'ok','ok');
  if(st.state==='update'){
   var gap=st.missing.length&&st.updateCount===st.missing.length;
-  return paint(gap?'補齊離線檔':'更新離線版',(gap?'還有 '+st.missing.length+' 個檔案沒存到':at+'・有新版')+'，約 '+mb(st.updateBytes),gap?'warn':'',gap?'retry':'dl');}
+  return paint(gap?'補齊離線檔':'更新離線版',(gap?'還有 '+st.missing.length+' 個檔案沒存到':at+'・有新版')+'，'+mb(st.updateBytes),gap?'warn':'',gap?'retry':'dl');}
  if(st.state==='partial')return paint('補齊離線檔','已存 '+st.have+'/'+st.total+' 個'+(st.online?'':'，連網後再補'),'warn','retry',!st.online);
 }
 function refresh(){OfflinePack.status().then(show).catch(function(){paint('離線下載','');});}
