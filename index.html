@@ -52,7 +52,7 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .sec{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.6);font-weight:700;margin:18px 2px 8px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dl{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto}
-.dl button{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;border:1px solid rgba(214,168,90,.7);background:rgba(214,168,90,.08);color:var(--gold);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
+.dl button{position:relative;overflow:visible;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;min-width:30px;padding:0 9px;border-radius:999px;border:1px solid rgba(214,168,90,.7);background:rgba(214,168,90,.08);color:var(--gold);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
 .dl button:hover{background:rgba(214,168,90,.16)}
 .dl button:active{transform:scale(.97)}
 .dl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -60,7 +60,7 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .dl button svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dl button>*{position:relative;z-index:1}
 .dl button i{position:absolute;z-index:0;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,rgba(214,168,90,.14),rgba(214,168,90,.34));box-shadow:inset -1.5px 0 0 rgba(240,205,140,.9);transition:width .35s ease}
-.dl button.run{color:#f6dfb0;min-width:136px;justify-content:center;cursor:progress;font-variant-numeric:tabular-nums}
+.dl button.run{color:#f6dfb0;min-width:112px;justify-content:center;cursor:progress;font-variant-numeric:tabular-nums}
 .dl button.run:disabled{opacity:1}
 .dl button.run i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:translateX(-100%);animation:dl-shine 1.6s ease-in-out infinite}
 @keyframes dl-shine{to{transform:translateX(100%)}}
@@ -68,8 +68,12 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .dl button.ok{border-color:rgba(159,224,180,.55);background:rgba(159,224,180,.07);color:#a9e3bd}
 .dl button.warn{border-color:rgba(240,180,110,.8);color:#f3c27e}
 .dl .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.dl button.inst{background:var(--gold);border-color:var(--gold);color:var(--navy)}
-.dl button.inst:hover{background:#e2b86c}
+.dl button.inst{padding:0;width:30px}
+.dl button.ico{padding:0;width:30px}
+#dl-t:empty{display:none}
+.dl button i{border-radius:999px;overflow:hidden}
+.dl button.new::before{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#ff8a65;box-shadow:0 0 0 2px var(--navy);z-index:2}
+.dl small.quiet{display:none}
 .inst-d{border:0;border-radius:16px;padding:0;max-width:340px;width:calc(100% - 32px);background:var(--paper);color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.4)}
 .inst-d::backdrop{background:rgba(6,20,33,.6)}
 .inst-d .hd{display:flex;align-items:center;gap:12px;padding:18px 18px 6px}
@@ -81,7 +85,8 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .inst-d b.k{display:inline-block;min-width:24px;padding:0 6px;border:1px solid rgba(16,38,58,.25);border-radius:6px;background:#fff;text-align:center;font-weight:700}
 .inst-d .ft{display:flex;justify-content:flex-end;padding:12px 18px 16px}
 .inst-d .ft button{height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--navy);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.dl small{font-size:11px;line-height:1.4;color:rgba(255,255,255,.62);text-align:right;max-width:260px;overflow-wrap:anywhere}
+.dl small{font-size:11px;line-height:1.4;color:rgba(255,255,255,.62);text-align:right;max-width:220px;overflow-wrap:anywhere}
+.dl{max-width:100%;min-width:0}
 .dl small:empty{display:none}
 @media (min-width:480px){h1{font-size:32px}.grid a.card{padding:16px}}
 </style>
@@ -91,7 +96,7 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <div class="eyebrow">MSC 榮耀號 BELLISSIMA</div>
 <h1>沖繩五日郵輪</h1>
 <div class="top"><span class="cd" id="cd"></span>
-<div class="dl" id="dl"><div class="btns"><button type="button" class="inst" id="inst-b" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>安裝到手機</span></button><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button></div><small id="dl-s" aria-live="polite"></small></div>
+<div class="dl" id="dl"><div class="btns"><button type="button" class="inst" id="inst-b" aria-label="安裝到手機" title="安裝到手機" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></button><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button></div><small id="dl-s" aria-live="polite"></small></div>
 </div>
 <ol class="route" id="route" aria-label="航程">
 <li data-d="2026-12-16"><a href="final.html?day=2026-12-16" aria-label="看 12/16 基隆 的行程"><i></i><b>基隆</b><small>12/16</small></a></li>
@@ -167,11 +172,17 @@ var b=document.getElementById('dl-b'),t=document.getElementById('dl-t'),s=docume
 var ICON={dl:'M12 4v11M7 10l5 5 5-5M5 20h14',ok:'M5 12.5l4.5 4.5L19 7.5',retry:'M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5'};
 function when(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 /* label 按鈕字、note 下方小字、kind: ok／warn／''、icon、disabled */
-function paint(label,note,kind,icon,disabled){t.textContent=label;s.textContent=note||'';b.className=kind||'';ic.setAttribute('d',ICON[icon||'dl']);b.disabled=!!disabled;b.hidden=false;if(!busy)fill.style.width='0';}
+var SHORT={'整站離線':'離線版','已可離線':'','更新離線版':'更新','補齊離線檔':'補齊','重試下載':'重試'};
+/* 首頁右上收小：平常只留圖示或兩個字；說明小字只在第一次下載、出問題或下載中才顯示，其他時候放在按鈕的提示裡 */
+function paint(label,note,kind,icon,disabled){var sh=SHORT.hasOwnProperty(label)?SHORT[label]:label,upd=label==='更新離線版'&&kind!=='warn';
+ t.textContent=sh;s.textContent=note||'';b.className=(kind||'')+(sh?'':' ico')+(upd?' new':'');
+ s.className=(kind==='ok'||upd)?'quiet':'';
+ b.setAttribute('aria-label',label);b.title=label+(note?'：'+note:'');
+ ic.setAttribute('d',ICON[icon||'dl']);b.disabled=!!disabled;b.hidden=false;if(!busy)fill.style.width='0';}
 function mb(n){return n<1e5?'不到 0.1 MB':'約 '+OfflinePack.mb(n)+' MB';}
 function extra(st){return st.skipped?'，'+st.skipped+' 張圖庫照片需連網':'';}
 function show(st){
- if(st.state==='unsupported'){b.hidden=true;s.textContent='這個瀏覽器不能離線使用，請改用 Chrome 或 Safari';return;}
+ if(st.state==='unsupported'){b.hidden=true;s.className='';s.textContent='這個瀏覽器不能離線使用，請改用 Chrome 或 Safari';return;}
  if(st.state==='none'){
   if(st.online===false)return paint('整站離線','現在沒有網路，連網後再下載','', 'dl',true);
   return paint('整站離線','整站約 '+OfflinePack.mb(st.sizeAll||0)+' MB，建議連 Wi-Fi');}
@@ -185,7 +196,7 @@ function show(st){
 function refresh(){OfflinePack.status().then(show).catch(function(){paint('整站離線','');});}
 b.addEventListener('click',function(){
  if(busy)return;
- if(b.className==='ok'){s.textContent='正在逐一確認…';refresh();return;}
+ if(b.classList.contains('ok')){s.className='';s.textContent='正在逐一確認…';refresh();return;}
  busy=true;paint('準備中','正在讀取檔案清單','run','dl',true);fill.style.width='3%';
  OfflinePack.download(function(p){
   var pct=p.totalBytes?Math.min(100,Math.round(p.bytes/p.totalBytes*100)):100;
