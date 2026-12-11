@@ -18,7 +18,7 @@ var VIEW={
   extra:'<rect class="pm-road" x="778" y="235" width="67" height="480"/><text class="pm-note" x="811" y="480" transform="rotate(-90 811 480)">道路（過馬路到藍區 EDION）</text>'
    +'<rect class="pm-park" x="855" y="395" width="375" height="198" rx="6"/><text class="pm-note" x="1042" y="500" text-anchor="middle">平面停車場</text>',
   annex:'M855,235H1230V385H855Z',
-  blocks:[[155,525,497,715,'サンエー食品館','超市'],[512,525,727,715,'ハンズ','HANDS'],[65,525,155,605,'マツキヨ',''],[855,235,1230,385,'エディオン','EDION 家電']],
+  blocks:[[155,525,497,715,'サンエー食品館','超市'],[512,525,727,715,'ハンズ','HANDS'],[65,525,155,605,'マツキヨ',''],[855,235,1230,360,'エディオン','EDION 家電']],
   marks:[[260,256,'美食區 Food Terrace'],[205,412,'マーケットプラザ']]},
  '2F':{vb:[0,196,1280,505],cut:[358,755],
   body:[['M0,313H133V250H540V240H630V250H1188V550H612L603,560V690H105V543H0Z']],
@@ -28,7 +28,7 @@ var VIEW={
  '3F':{vb:[0,196,1280,505],cut:[358,755],
   body:[['M0,313H133V250H540V240H770V250H1188V550H640V625H603V690H105V550H0Z']],
   extra:'',annex:'',
-  blocks:[[0,313,133,430,'ユニクロ','UNIQLO'],[0,430,133,550,'無印良品','MUJI'],[848,365,1188,550,'ユナイテッドシネマ','電影院'],[1040,252,1188,345,'namco','遊樂場']],
+  blocks:[[0,313,133,430,'ユニクロ','UNIQLO'],[0,430,133,550,'無印良品','MUJI'],[848,392,1188,550,'ユナイテッドシネマ','電影院'],[1040,252,1188,345,'namco','遊樂場']],
   marks:[[660,236,'餐廳街']]}
 };
 
@@ -376,47 +376,99 @@ function emOf(c){var k=c.charCodeAt(0);
  if(/[A-Z0-9]/.test(c))return .7;if(/[iljtfr.,'’|!:;]/.test(c))return .34;if(/[a-z]/.test(c))return .58;
  if(c==='℃'||c==='®'||c==='★')return 1;return .55;}
 function wOf(t){var w=0;for(var i=0;i<t.length;i++)w+=emOf(t[i]);return w*1.05;}
-function wrapLab(t,max){
- if(wOf(t)<=max)return [t];
- /* 英文單字不從中間切（SWAROVSKI 不要變 SWAR/OVSKI），稍長一點就單行放 */
- if(t.indexOf(' ')<0&&/^[\x20-\x7e’]+$/.test(t)&&wOf(t)<=max*1.5)return [t];
- var best=null,i,a,b,m,sp=[];for(i=1;i<t.length-1;i++)if(t[i]===' ')sp.push(i);
- if(sp.length)sp.forEach(function(i){a=t.slice(0,i);b=t.slice(i+1);m=Math.max(wOf(a),wOf(b));if(!best||m<best[0])best=[m,[a,b]];});
- else for(i=1;i<t.length;i++){a=t.slice(0,i);b=t.slice(i);m=Math.max(wOf(a),wOf(b));if(!best||m<best[0])best=[m,[a,b]];}
- return best[1];
-}
 function polyOf(d){var pts=[],x=0,y=0,re=/([MLHVZ])([^MLHVZ]*)/g,m;while((m=re.exec(d))){var n=m[2].split(/[ ,]+/).filter(Boolean).map(Number);
  if(m[1]==='M'||m[1]==='L'){x=n[0];y=n[1];pts.push([x,y]);}else if(m[1]==='H'){x=n[0];pts.push([x,y]);}else if(m[1]==='V'){y=n[0];pts.push([x,y]);}}return pts;}
 function inPoly(px,py,pts){var c=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
-/* 店名標籤的位置：先放在店的位置上，被擋到才往旁邊挪（挪開的拉一條細線回原位）。只算一次，篩選時位置不變。 */
-var LAYOUT={};
+/* 店面格子：每家店從官方樓層圖上的位置開始，往四周一格一格長大成長方形，碰到外牆、大型店、電梯廁所或別家店就停，
+   長到一定大小也停（留下走道）。結果是一家一格、不重疊。只算一次，篩選時位置不變。 */
+var LAYOUT={},GR=2,CMAXW=124,CMAXH=74,CGAP=1.6;
+function wrapN(t,maxEm,maxL,hard){
+ /* 斷行：英文在空白斷，中日文任何字之間都能斷；hard=0 時英文單字不准從中間切 */
+ var words=[],cur='',i,c;
+ for(i=0;i<t.length;i++){c=t[i];if(c===' '){if(cur)words.push(cur);cur='';words.push(' ');}
+  else if(emOf(c)===1){if(cur)words.push(cur);cur='';words.push(c);}else cur+=c;}
+ if(cur)words.push(cur);
+ var L=[''],k;
+ for(i=0;i<words.length;i++){var w=words[i],last=L[L.length-1];
+  if(w===' '){if(last)L[L.length-1]+=' ';continue;}
+  if(wOf((last+w).trim())<=maxEm){L[L.length-1]=last+w;continue;}
+  if(last.trim()){L.push('');last='';}
+  if(wOf(w)<=maxEm){L[L.length-1]=w;continue;}
+  if(!hard)return null;
+  for(k=0;k<w.length;k++){var ln=L[L.length-1];if(ln&&wOf(ln+w[k])>maxEm)L.push(w[k]);else L[L.length-1]=ln+w[k];}
+ }
+ L=L.map(function(x){return x.trim();}).filter(Boolean);
+ return L.length<=maxL?L:null;
+}
+function fitOne(t,w,h,ic,hard,min){
+ for(var fs=11;fs>=min;fs-=.5){
+  var maxL=Math.floor((h-fs*.3)/(fs*1.12));if(maxL<1)continue;
+  var L=wrapN(t,(w-fs*.6)/fs-ic,Math.min(maxL,3),hard);if(L)return {fs:fs,L:L};
+ }
+ return null;
+}
+/* 店名放進格子：先橫寫不切英文單字；格子太窄就改直的寫；都不行才把英文單字切開 */
+function fitLab(t,w,h,ic){
+ var a=fitOne(t,w,h,ic,0,6.5),r=h>w*1.3&&/[A-Za-z]{3}/.test(t)?fitOne(t,h,w,ic,0,6.5):null;
+ if(r&&(!a||r.fs>a.fs+1)){r.rot=1;return r;}
+ if(a&&a.fs>=8)return a;
+ var c=fitOne(t,w,h,ic,1,6.5);
+ if(a&&(!c||c.fs<a.fs+1.5))return a;
+ return c||a||fitOne(t,w,h,ic,1,5)||{fs:5,L:[t],over:true};
+}
 function layoutFloor(f){
  if(LAYOUT[f])return LAYOUT[f];
  var v=VIEW[f],polys=[polyOf(v.body[0][0])];if(v.annex)polys.push(polyOf(v.annex));
- var vb=v.vb,obst=[],placed=[],out={};
- v.blocks.forEach(function(b){obst.push([b[0],b[1],b[2],b[3]]);});
- FAC.forEach(function(a){if(a[0]===f)obst.push([a[1]-10,a[2]-10,a[1]+10,a[2]+10]);});
- var shops=SHOPS.filter(function(s){return s.f===f&&!s.blk;});
- shops.forEach(function(s){obst.push([s.x-2.5,s.y-2.5,s.x+2.5,s.y+2.5,s.i]);});
- function inside(b){return [[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].every(function(p){return polys.some(function(P){return inPoly(p[0],p[1],P);});});}
- function inView(b){return b[0]>vb[0]+2&&b[2]<vb[0]+vb[2]-2&&b[1]>vb[1]+42&&b[3]<vb[1]+vb[3]-2;}
- function hit(b,me){var i,q;for(i=0;i<obst.length;i++){q=obst[i];if(q[4]===me)continue;if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return true;}
-  for(i=0;i<placed.length;i++){q=placed[i];if(b[0]<q[2]+1.4&&b[2]+1.4>q[0]&&b[1]<q[3]+1.4&&b[3]+1.4>q[1])return true;}return false;}
- shops.forEach(function(s){s._n=shops.filter(function(t){return Math.hypot(t.x-s.x,t.y-s.y)<45;}).length;});
- var order=shops.slice().sort(function(a,b){return (b.cat==='tax')-(a.cat==='tax')||b._n-a._n||a.i-b.i;});
- var cand=[],stp=FS*.5,r,n,k,a;
- for(r=0;r<=170;r+=stp){n=r?Math.max(8,Math.round(2*Math.PI*r/stp)):1;for(k=0;k<n;k++){a=2*Math.PI*k/n;cand.push([r*Math.cos(a)*1.25,r*Math.sin(a)*.8]);}}
- cand.sort(function(p,q){return Math.hypot(p[0],p[1]*1.4)-Math.hypot(q[0],q[1]*1.4);});
- order.forEach(function(s){
-  var L=wrapLab(s.lab,6.6),ic=(s.pop?1.15:0)+(s.cat==='tax'?2.3:0);
-  var w=(Math.max.apply(null,L.map(wOf))+ic)*FS+FS*.7,hh=L.length*FS*1.15+FS*.5,ok=null,pass,c,cx,cy,b;
-  for(pass=0;pass<2&&!ok;pass++)for(k=0;k<cand.length;k++){c=cand[k];if(!pass&&Math.hypot(c[0],c[1])>95)break;
-   cx=s.x+c[0];cy=s.y+c[1];b=[cx-w/2,cy-hh/2,cx+w/2,cy+hh/2];
-   if(pass?!inView(b):!inside(b))continue;if(hit(b,s.i))continue;ok=b;break;}
-  if(!ok)ok=[s.x-w/2,s.y-hh/2,s.x+w/2,s.y+hh/2];
-  placed.push(ok);
-  var lead=!(s.x>ok[0]&&s.x<ok[2]&&s.y>ok[1]&&s.y<ok[3]);
-  out[s.i]={b:ok,L:L,ic:ic,lead:lead};
+ var vb=v.vb,X0=vb[0],Y0=vb[1],NX=Math.ceil(vb[2]/GR),NY=Math.ceil(vb[3]/GR),free=new Uint8Array(NX*NY),own=new Int16Array(NX*NY).fill(-1),i,j,x,y;
+ var obst=v.blocks.map(function(b){return [b[0]-3,b[1]-3,b[2]+3,b[3]+3];});
+ FAC.forEach(function(a){if(a[0]===f)obst.push([a[1]-11,a[2]-11,a[1]+11,a[2]+11]);});
+ for(j=0;j<NY;j++)for(i=0;i<NX;i++){x=X0+(i+.5)*GR;y=Y0+(j+.5)*GR;
+  if(!polys.some(function(P){return inPoly(x,y,P);}))continue;
+  if(obst.some(function(q){return x>q[0]&&x<q[2]&&y>q[1]&&y<q[3];}))continue;
+  free[j*NX+i]=1;}
+ /* 外牆往內縮 2 格，格子不貼牆 */
+ var f2=free.slice();for(j=0;j<NY;j++)for(i=0;i<NX;i++){if(!free[j*NX+i])continue;
+  for(var dj=-1;dj<=1;dj++)for(var di=-1;di<=1;di++){var ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=NX||jj>=NY||!free[jj*NX+ii]){f2[j*NX+i]=0;}}}
+ free=f2;
+ var shops=SHOPS.filter(function(s){return s.f===f&&!s.blk;}),R={};
+ function okCell(i,j){return i>=0&&j>=0&&i<NX&&j<NY&&free[j*NX+i]&&own[j*NX+i]<0;}
+ /* 起點：店的位置；被佔了就找最近的空格 */
+ shops.forEach(function(s){
+  var ci=Math.floor((s.x-X0)/GR),cj=Math.floor((s.y-Y0)/GR),best=null,bd=1e9,r,di,dj;
+  for(r=0;r<40&&!best;r++)for(dj=-r;dj<=r;dj++)for(di=-r;di<=r;di++){
+   if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;
+   if(okCell(ci+di,cj+dj)){var d=di*di+dj*dj*1.6;if(d<bd){bd=d;best=[ci+di,cj+dj];}}}
+  if(!best)return;
+  R[s.i]=[best[0],best[1],best[0],best[1]];own[best[1]*NX+best[0]]=s.i;
+ });
+ function strip(r,dir){ /* 這個方向下一排全空才長 */
+  var a,b,k;
+  if(dir===0){if(r[2]+1>=NX)return false;for(k=r[1];k<=r[3];k++)if(!okCell(r[2]+1,k))return false;return true;}
+  if(dir===1){if(r[0]-1<0)return false;for(k=r[1];k<=r[3];k++)if(!okCell(r[0]-1,k))return false;return true;}
+  if(dir===2){if(r[3]+1>=NY)return false;for(k=r[0];k<=r[2];k++)if(!okCell(k,r[3]+1))return false;return true;}
+  if(r[1]-1<0)return false;for(k=r[0];k<=r[2];k++)if(!okCell(k,r[1]-1))return false;return true;
+ }
+ function take(r,dir,id){var k;
+  if(dir===0){r[2]++;for(k=r[1];k<=r[3];k++)own[k*NX+r[2]]=id;}
+  else if(dir===1){r[0]--;for(k=r[1];k<=r[3];k++)own[k*NX+r[0]]=id;}
+  else if(dir===2){r[3]++;for(k=r[0];k<=r[2];k++)own[r[3]*NX+k]=id;}
+  else {r[1]--;for(k=r[0];k<=r[2];k++)own[r[1]*NX+k]=id;}}
+ var ids=Object.keys(R).map(Number),grow=true,round=0;
+ while(grow&&round<200){grow=false;round++;
+  ids.sort(function(a,b){var p=R[a],q=R[b];return (p[2]-p[0]+1)*(p[3]-p[1]+1)-(q[2]-q[0]+1)*(q[3]-q[1]+1);});
+  ids.forEach(function(id){var r=R[id],w=(r[2]-r[0]+1)*GR,h=(r[3]-r[1]+1)*GR;
+   /* 先長寬（店名是橫的），寬:高 大約 1.7:1 */
+   var dirs=w<h*1.7?[0,1,2,3]:[2,3,0,1];
+   for(var k=0;k<4;k++){var d=dirs[k];
+    if(d<2&&w+GR>CMAXW)continue;if(d>=2&&(h+GR>CMAXH||(h+GR>Math.max(w*.8,30)&&(w+GR<=CMAXW&&(strip(r,0)||strip(r,1))))))continue;
+    if(strip(r,d)){take(r,d,id);grow=true;break;}}
+  });
+ }
+ var out={};
+ shops.forEach(function(s){var r=R[s.i];if(!r)return;
+  var b=[X0+r[0]*GR+CGAP,Y0+r[1]*GR+CGAP,X0+(r[2]+1)*GR-CGAP,Y0+(r[3]+1)*GR-CGAP];
+  var ic=(s.pop?1.15:0)+(s.cat==='tax'?2.3:0),fit=fitLab(s.lab,b[2]-b[0],b[3]-b[1],ic);
+  out[s.i]={b:b,L:fit.L,fs:fit.fs,ic:ic,rot:!!fit.rot,over:!!fit.over};
  });
  LAYOUT[f]=out;return out;
 }
@@ -440,7 +492,7 @@ function svgFloor(f,st){
   var tw=wOf(t1)*19+(s&&s.pop?22:0);
   o+='<g class="pm-blkg'+(s?' '+s.g:'')+(m?'':' dim')+(sel?' sel':'')+'"'+(s?' data-i="'+s.i+'"':'')+'><title>'+h(s?title(s):b[4])+'</title><rect class="pm-blk" x="'+b[0]+'" y="'+b[1]+'" width="'+(b[2]-b[0])+'" height="'+(b[3]-b[1])+'" rx="5"/>';
   if(s&&s.pop)o+='<g class="pm-pop" transform="translate('+(cx-tw/2+9)+','+(cy-(sub?11:1))+') scale(1.9)"><circle r="4.6"/><path d="'+STAR+'"/></g>';
-  o+='<text class="pm-blkt" x="'+(cx+(s&&s.pop?11:0))+'" y="'+(cy+(sub?-4:6))+'">'+h(t1)+'</text>'+(sub?'<text class="pm-blks" x="'+cx+'" y="'+(cy+17)+'">'+h(sub)+'</text>':'')+'</g>';
+  o+='<text class="pm-blkt" x="'+(cx+(s&&s.pop?11:0))+'" y="'+(cy+(sub?-4:6))+'">'+h(t1)+'</text>'+(sub?'<text class="pm-blks" x="'+cx+'" y="'+(cy+17)+'">'+h(sub)+'</text>':'')+(s&&st.V&&st.V.count(s)?'<g class="pm-hv'+(m?'':' dim')+'" transform="translate('+(b[2]-10)+','+(b[1]+10)+') scale(1.5)"><circle r="5.8"/><text y="3">'+st.V.count(s)+'</text></g>':'')+'</g>';
  });
  var LY=layoutFloor(f),bx=Object.keys(LY).map(function(k){return LY[k].b;});
  v.marks.forEach(function(m){var w=wOf(m[2])*15/2,r=[m[0]-w,m[1]-13,m[0]+w,m[1]+4];
@@ -451,31 +503,33 @@ function svgFloor(f,st){
   o+='<g class="pm-fac '+a[3]+'" transform="translate('+a[1]+','+a[2]+')"><title>'+FAC_NAME[a[3]]+'</title><rect x="-10" y="-10" width="20" height="20" rx="5"/>'+FAC_ICON[a[3]]+'</g>';
  });
  /* 店名標籤 */
- var leads='',tags='',top='';
+ var leads='',tags='',top='',hv='',V=st.V;
+ function heart(x,y,n,m){return '<g class="pm-hv'+(m?'':' dim')+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><circle r="'+(n>9?6.6:5.8)+'"/><text y="3">'+n+'</text></g>';}
  SHOPS.forEach(function(s){
   if(s.f!==f||s.blk)return;var p=lay[s.i];if(!p)return;
   var m=!active||st.match[s.i],sel=s.i===st.sel,b=p.b,bw=b[2]-b[0],bh=b[3]-b[1];
   var cls='pm-tg '+s.g+(s.hi?' hi':'')+(s.pop?' pop':'')+(s.cat==='tax'?' tax':'')+(m?'':' dim')+(sel?' sel':'');
-  if(p.lead){var ex=Math.max(b[0],Math.min(s.x,b[2])),ey=Math.max(b[1],Math.min(s.y,b[3]));
-   leads+='<g class="pm-ld'+(m?'':' dim')+'"><line x1="'+s.x+'" y1="'+s.y+'" x2="'+ex.toFixed(1)+'" y2="'+ey.toFixed(1)+'"/><circle cx="'+s.x+'" cy="'+s.y+'" r="2.6"/></g>';}
-  var g='<g class="'+cls+'" data-i="'+s.i+'"><title>'+h(title(s))+'</title><rect x="'+b[0].toFixed(1)+'" y="'+b[1].toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3.2"/>';
-  var tx=b[0]+FS*.35,ic=p.ic;
-  if(s.pop){g+='<g class="pm-pop" transform="translate('+(tx+FS*.5).toFixed(1)+','+((b[1]+b[3])/2).toFixed(1)+') scale('+(FS/9.5).toFixed(2)+')"><circle r="4.6"/><path d="'+STAR+'"/></g>';tx+=FS*1.15;}
-  if(s.cat==='tax'){g+='<text class="tx" x="'+(tx+FS*1.05).toFixed(1)+'" y="'+((b[1]+b[3])/2+FS*.36).toFixed(1)+'">TAX</text>';tx+=FS*2.3;}
-  var cxm=(tx+b[2]-FS*.35)/2;
-  p.L.forEach(function(ln,k){g+='<text x="'+cxm.toFixed(1)+'" y="'+(b[1]+FS*.25+FS*1.15*(k+.5)+FS*.36).toFixed(1)+'">'+h(ln)+'</text>';});
+  var g='<g class="'+cls+'" data-i="'+s.i+'"><title>'+h(title(s))+'</title><rect x="'+b[0].toFixed(1)+'" y="'+b[1].toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2.5"/>';
+  var fs=p.fs,ih=p.L.length*fs*1.12,cy=(b[1]+b[3])/2,lw=Math.max.apply(null,p.L.map(wOf))*fs,iw=p.ic*fs,ix=(b[0]+b[2])/2-(lw+iw)/2,ccx=(b[0]+b[2])/2;
+  if(p.rot)g+='<g transform="rotate(-90 '+ccx.toFixed(1)+' '+cy.toFixed(1)+')">';
+  if(s.pop){g+='<g class="pm-pop" transform="translate('+(ix+fs*.5).toFixed(1)+','+cy.toFixed(1)+') scale('+(fs/9.5).toFixed(2)+')"><circle r="4.6"/><path d="'+STAR+'"/></g>';ix+=fs*1.15;}
+  if(s.cat==='tax'){g+='<text class="tx" x="'+(ix+fs*1.05).toFixed(1)+'" y="'+(cy+fs*.32).toFixed(1)+'" style="font-size:'+(fs*.8).toFixed(1)+'px">TAX</text>';ix+=fs*2.3;}
+  var cxm=ix+lw/2;
+  p.L.forEach(function(ln,k){g+='<text x="'+cxm.toFixed(1)+'" y="'+(cy-ih/2+fs*1.12*(k+.5)+fs*.36).toFixed(1)+'" style="font-size:'+fs+'px">'+h(ln)+'</text>';});
+  if(p.rot)g+='</g>';
   g+='</g>';
   if(sel)top=g;else tags+=g;
+  if(V&&V.count(s))hv+=heart(b[2]-6,b[1]+6,V.count(s),m);
  });
- o+='<g class="pm-lds">'+leads+'</g><g class="pm-tgs">'+tags+top+'</g></svg>';
+ o+='<g class="pm-lds">'+leads+'</g><g class="pm-tgs">'+tags+top+'</g><g class="pm-hvs">'+hv+'</g></svg>';
  return o;
 }
 
 /* ---------- 介面 ---------- */
 var CSS='\
-.pm{--bg:#f4f0e8;--card:#fffdf9;--ink:#13263d;--muted:#6a665d;--line:#e2d9c8;--accent:#d9542b;--eat:#c8501f;--buy:#2b6a9c;--fun:#7c4aa3;--svc:#5d6873;--gold:#b98a16;--zo:#e8901a;--zg:#7ab030;--zb:#2e8cc9;--body:#fffdf9;--blk:#efe8da;--road:#e6e2da;--teat:#fbe4d8;--tbuy:#dde9f5;--tfun:#ece1f6;--tsvc:#e7eaed;--pop:#e0392b;\
+.pm{--bg:#f4f0e8;--card:#fffdf9;--ink:#13263d;--muted:#6a665d;--line:#e2d9c8;--accent:#d9542b;--eat:#c8501f;--buy:#2b6a9c;--fun:#7c4aa3;--svc:#5d6873;--gold:#b98a16;--zo:#e8901a;--zg:#7ab030;--zb:#2e8cc9;--body:#fffdf9;--blk:#efe8da;--road:#e6e2da;--teat:#fbe4d8;--tbuy:#dde9f5;--tfun:#ece1f6;--tsvc:#e7eaed;--pop:#e0392b;--heart:#d6336c;\
 color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;max-width:1040px;margin:0 auto;padding:0 0 40px;-webkit-tap-highlight-color:transparent}\
-.pm.dark{--bg:#0f1a26;--card:#16243a;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3a52;--accent:#ff8a5c;--eat:#ff8a5c;--buy:#6fb2e6;--fun:#c59af0;--svc:#a3afbd;--gold:#e7bd4c;--body:#182a40;--blk:#203550;--road:#22324a;--teat:#4a2a20;--tbuy:#1d3a57;--tfun:#3a2a52;--tsvc:#2c3846;--pop:#ff5a4a}\
+.pm.dark{--bg:#0f1a26;--card:#16243a;--ink:#e8edf3;--muted:#9aa7b6;--line:#2a3a52;--accent:#ff8a5c;--eat:#ff8a5c;--buy:#6fb2e6;--fun:#c59af0;--svc:#a3afbd;--gold:#e7bd4c;--body:#182a40;--blk:#203550;--road:#22324a;--teat:#4a2a20;--tbuy:#1d3a57;--tfun:#3a2a52;--tsvc:#2c3846;--pop:#ff5a4a;--heart:#ff6b9a}\
 .pm *{box-sizing:border-box}.pm button,.pm input{font:inherit;color:inherit}.pm button{cursor:pointer}\
 .pm-search{margin:10px 12px 0;position:relative}\
 .pm-search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 40px 0 14px;font-size:16px;outline:none}\
@@ -526,6 +580,13 @@ color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microso
 .pm-legend span{display:inline-flex;align-items:center;gap:4px}.pm-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}\
 .pm-legend i{border-radius:3px}.pm-legend .r{width:13px;height:11px;border:2.2px solid var(--gold);background:transparent}.pm-legend svg{width:13px;height:13px}\
 .pm-legend button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 8px;font-size:12px;margin-left:auto}\
+.pm-hv circle{fill:var(--heart);stroke:var(--body);stroke-width:1.4}.pm-hv text{fill:#fff;font-size:8.4px;font-weight:800;text-anchor:middle}.pm-hv.dim{opacity:.2}\
+.pm-chip.lk[aria-pressed=true]{background:var(--heart);border-color:var(--heart);color:#fff}.pm-chip .hrt{color:var(--heart);font-size:13px}.pm-chip.lk[aria-pressed=true] .hrt{color:#fff}\
+.pm-like{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}\
+.pm-like button{border:1.5px solid var(--heart);color:var(--heart);background:var(--card);border-radius:20px;padding:6px 14px;font-size:14.5px;font-weight:700;min-height:38px}\
+.pm-like button[aria-pressed=true]{background:var(--heart);color:#fff}\
+.pm-like span{font-size:13px;color:var(--muted);line-height:1.45}\
+.pm-tag.v{color:var(--heart);border-color:var(--heart)}\
 .pm-card{margin:8px 12px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}\
 .pm-card[hidden]{display:none}\
 .pm-card .tx{flex:1;min-width:0}.pm-card b{display:block;font-size:16.5px;line-height:1.35}\
@@ -569,7 +630,8 @@ color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microso
 function mount(el,opt){
  opt=opt||{};
  if(!document.getElementById('pm-css')){var stl=document.createElement('style');stl.id='pm-css';stl.textContent=CSS;document.head.appendChild(stl);}
- var st={f:'1F',g:'',cat:'',q:'',hi:false,tax:false,pop:false,sel:null,active:false,match:{},fac:true,z:0};
+ var st={f:'1F',g:'',cat:'',q:'',hi:false,tax:false,pop:false,lk:false,sel:null,active:false,match:{},fac:true,z:0};
+ var V=opt.votes||null;st.V=V;
  try{var saved=JSON.parse(sessionStorage.getItem('pm_state')||'null');if(saved&&VIEW[saved.f])st.f=saved.f;}catch(e){}
  var STAR_SVG='<svg viewBox="-5 -5 10 10" aria-hidden="true"><circle r="4.8" fill="var(--pop)"/><path d="'+STAR+'" fill="#fff"/></svg>';
  el.classList.add('pm');
@@ -585,7 +647,7 @@ function mount(el,opt){
 
  function compute(){
   var ts=terms(st.q),hiQ=ts.indexOf('💎')>=0;
-  st.active=!!(st.g||st.cat||ts.length||st.hi||st.tax||st.pop);
+  st.active=!!(st.g||st.cat||ts.length||st.hi||st.tax||st.pop||st.lk);
   st.match={};var cnt={'1F':0,'2F':0,'3F':0};
   SHOPS.forEach(function(s){
    var ok=true;
@@ -594,6 +656,7 @@ function mount(el,opt){
    if(ok&&st.hi&&!s.hi)ok=false;
    if(ok&&st.tax&&!s.tax)ok=false;
    if(ok&&st.pop&&!s.pop)ok=false;
+   if(ok&&st.lk&&!(V&&V.count(s)))ok=false;
    if(ok&&ts.length)ok=(hiQ&&s.hi)||ts.some(function(w){return w&&w!=='💎'&&s.nk.indexOf(w)>=0;});
    if(ok){st.match[s.i]=1;cnt[s.f]++;}
   });
@@ -602,8 +665,9 @@ function mount(el,opt){
  function paintChips(cnt){
   var all=SHOPS.length;
   var popN=SHOPS.filter(function(s){return s.pop;}).length,hiN=SHOPS.filter(function(s){return s.hi;}).length,txN=SHOPS.filter(function(s){return s.tax;}).length;
-  $('pmg').innerHTML='<button type="button" class="pm-chip" data-g="" aria-pressed="'+(!st.g&&!st.hi&&!st.tax&&!st.pop)+'">全部<small>'+all+'</small></button>'
+  $('pmg').innerHTML='<button type="button" class="pm-chip" data-g="" aria-pressed="'+(!st.g&&!st.hi&&!st.tax&&!st.pop&&!st.lk)+'">全部<small>'+all+'</small></button>'
    +GROUPS.map(function(g){var n=SHOPS.filter(function(s){return s.g===g[0];}).length;return '<button type="button" class="pm-chip" data-g="'+g[0]+'" aria-pressed="'+(st.g===g[0])+'"><i class="'+g[0]+'"></i>'+g[1]+'<small>'+n+'</small></button>';}).join('')
+   +(V?'<button type="button" class="pm-chip lk" data-lk="1" aria-pressed="'+st.lk+'"><span class="hrt">❤</span>有興趣<small>'+SHOPS.filter(function(s){return V.count(s);}).length+'</small></button>':'')
    +'<button type="button" class="pm-chip" data-pop="1" aria-pressed="'+st.pop+'">'+STAR_SVG+'人氣<small>'+popN+'</small></button>'
    +'<button type="button" class="pm-chip" data-hi="1" aria-pressed="'+st.hi+'">💎 高單價<small>'+hiN+'</small></button>'
    +'<button type="button" class="pm-chip" data-tx="1" aria-pressed="'+st.tax+'">可免稅<small>'+txN+'</small></button>';
@@ -611,7 +675,7 @@ function mount(el,opt){
   if(st.g){sub=CATS.filter(function(c){return c[1]===st.g;}).map(function(c){var n=SHOPS.filter(function(s){return s.cat===c[0];}).length;if(!n)return '';return '<button type="button" class="pm-chip" data-c="'+c[0]+'" aria-pressed="'+(st.cat===c[0])+'">'+c[2]+'<small>'+n+'</small></button>';}).join('');}
   $('pmc').innerHTML=sub;$('pmc').hidden=!sub;
   $('pmf').innerHTML=FLOORS.map(function(f){return '<button type="button" data-f="'+f+'" aria-pressed="'+(st.f===f)+'">'+f+(st.active?'<small>'+cnt[f]+'</small>':'')+'</button>';}).join('')
-   +'<span class="pm-hint">左右滑、兩指縮放<br>點店名看介紹</span>';
+   +'<span class="pm-hint">左右滑、兩指縮放<br>點格子看介紹、按 ❤</span>';
  }
  function zFit(){var v=VIEW[st.f].vb,cw=$('pms').clientWidth||innerWidth;return cw/v[2];}
  function zDef(){var v=VIEW[st.f].vb;return Math.max(1.15,Math.min(innerHeight*.5,460)/v[3]);}
@@ -651,10 +715,14 @@ function mount(el,opt){
   var s=SHOPS[st.sel],more='';
   if(s.cat==='tax')more='<div class="more">'+h(taxLine())+'</div>';
   c.hidden=false;
-  c.innerHTML='<div class="tx"><b>'+h(title(s))+'</b><p>'+h(CAT[s.cat].n)+'・'+h(s.d)+'</p><div class="pm-tags">'+tagsOf(s)+'</div>'+more+'</div><button type="button" class="x" aria-label="關閉">✕</button>';
+  c.innerHTML='<div class="tx"><b>'+h(title(s))+'</b><p>'+h(CAT[s.cat].n)+'・'+h(s.d)+'</p><div class="pm-tags">'+tagsOf(s)+'</div>'+more+likeHTML(s)+'</div><button type="button" class="x" aria-label="關閉">✕</button>';
+ }
+ function likeHTML(s){
+  if(!V)return '';var who=V.who(s),on=V.mine(s);
+  return '<div class="pm-like"><button type="button" data-like="1" aria-pressed="'+on+'">'+(on?'❤ 我有興趣':'♡ 有興趣')+'</button><span>'+(who.length?who.length+' 人：'+who.map(h).join('、'):'還沒有人標')+'</span></div>';
  }
  function itemHTML(s,showF){
-  return '<button type="button" class="pm-it'+(s.i===st.sel?' on':'')+'" data-i="'+s.i+'"><span class="d '+s.g+(s.hi?' hi':'')+'"></span><span class="tx"><b>'+h(title(s))+'</b><small>'+h(s.d)+'</small></span><span class="tg">'+(s.tax?'<span class="pm-tag t">免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎</span>':'')+(s.pop?'<span class="pm-tag p">人氣</span>':'')+'</span>'+(showF?'<span class="f">'+s.f+'</span>':'')+'</button>';
+  return '<button type="button" class="pm-it'+(s.i===st.sel?' on':'')+'" data-i="'+s.i+'"><span class="d '+s.g+(s.hi?' hi':'')+'"></span><span class="tx"><b>'+h(title(s))+'</b><small>'+h(s.d)+'</small></span><span class="tg">'+(s.tax?'<span class="pm-tag t">免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎</span>':'')+(s.pop?'<span class="pm-tag p">人氣</span>':'')+(V&&V.count(s)?'<span class="pm-tag v">❤ '+V.count(s)+'</span>':'')+'</span>'+(showF?'<span class="f">'+s.f+'</span>':'')+'</button>';
  }
  function paintList(cnt){
   var mine=SHOPS.filter(function(s){return s.f===st.f&&(!st.active||st.match[s.i]);});
@@ -684,7 +752,7 @@ function mount(el,opt){
    +'<p style="margin:8px 0 0"><a href="#" data-go="tax">在地圖上看免稅櫃台</a>　<a href="'+h(opt.cardHref||'final.html?day=2026-12-18')+'">回 12/18 那霸行程</a></p></div>';
  }
  function paintFoot(){
-  $('pmfoot').innerHTML='店名、樓層、區域、可不可以免稅照 <a href="https://www.parcocity.jp/floorguide/index.html" target="_blank" rel="noopener">PARCO CITY 官方樓層導覽</a>（'+CHECKED+' 查）。圖上位置照官方樓層圖目測，是大約位置，到現場看館內指標。'
+  $('pmfoot').innerHTML='店名、樓層、區域、可不可以免稅照 <a href="https://www.parcocity.jp/floorguide/index.html" target="_blank" rel="noopener">PARCO CITY 官方樓層導覽</a>（'+CHECKED+' 查）。圖上格子的位置照官方樓層圖目測，是大約位置；格子大小只是示意，不是實際店面大小，到現場看館內指標。'
    +'細分類和 💎 高單價是我整理的（官網沒有這兩種分類）：高單價指精品、珠寶婚戒、名牌包、專櫃保養、家電和高價燒肉，依品牌一般售價判斷。4F 是停車場，綠區頂樓有展望台。'
    +'<details class="pm-src"><summary>人氣標記怎麼來的</summary><p style="margin:6px 0 0">看了 '+POP_N+' 篇台灣人寫的 PARCO CITY 文章，一家店有 '+POP_MIN+' 篇以上提到、而且現在還在官方導覽裡，才標人氣（共 '+SHOPS.filter(function(s){return s.pop;}).length+' 家）。是「常被寫到」，不是銷量排名。</p><ol>'
    +POP_SRC.map(function(r){return '<li><a href="'+h(r[3])+'" target="_blank" rel="noopener">'+h(r[1])+'</a>（'+h(r[0])+'，'+h(r[2])+'）</li>';}).join('')+'</ol></details>';
@@ -712,8 +780,10 @@ function mount(el,opt){
   if(t.hasAttribute('data-go')){ev.preventDefault();var tx=SHOPS.filter(function(s){return s.cat==='tax';})[0];if(tx)select(tx.i,false);return;}
   if(t.hasAttribute('data-i')){select(+t.getAttribute('data-i'),false);return;}
   if(t.hasAttribute('data-f')){st.f=t.getAttribute('data-f');st.sel=st.sel!=null&&SHOPS[st.sel].f===st.f?st.sel:null;st.z=zClamp(st.z);paint();$('pms').scrollLeft=0;return;}
-  if(t.hasAttribute('data-g')){var g=t.getAttribute('data-g');st.g=st.g===g?'':g;st.cat='';if(!g){st.hi=false;st.tax=false;st.pop=false;}st.sel=null;autoFloor();paint();return;}
+  if(t.hasAttribute('data-g')){var g=t.getAttribute('data-g');st.g=st.g===g?'':g;st.cat='';if(!g){st.hi=false;st.tax=false;st.pop=false;st.lk=false;}st.sel=null;autoFloor();paint();return;}
   if(t.hasAttribute('data-c')){var c=t.getAttribute('data-c');st.cat=st.cat===c?'':c;st.sel=null;autoFloor();paint();return;}
+  if(t.hasAttribute('data-lk')){st.lk=!st.lk;st.sel=null;autoFloor();paint();return;}
+  if(t.hasAttribute('data-like')){if(V&&st.sel!=null)V.toggle(SHOPS[st.sel]);return;}
   if(t.hasAttribute('data-pop')){st.pop=!st.pop;st.sel=null;autoFloor();paint();return;}
   if(t.hasAttribute('data-hi')){st.hi=!st.hi;st.sel=null;autoFloor();paint();return;}
   if(t.hasAttribute('data-tx')){st.tax=!st.tax;st.sel=null;autoFloor();paint();return;}
@@ -735,7 +805,7 @@ function mount(el,opt){
  addEventListener('storage',function(e){if(e.key==='ok_it_dark')syncDark();});
  paint();paintTax();paintFoot();
  if(opt.focus==='tax'){var tx=SHOPS.filter(function(s){return s.cat==='tax';})[0];if(tx)select(tx.i,true);}
- return {state:st,select:select};
+ return {state:st,select:select,refresh:function(){paint();}};
 }
 
 var API={mount:mount,svg:svgFloor,shops:SHOPS,cats:CATS,floors:FLOORS,fac:FAC,title:title,checked:CHECKED,_view:VIEW,_layout:layoutFloor};
