@@ -37,3 +37,19 @@ test('settle pays match balances after rounding',()=>{
   const p=C.settle({帆:69,掐臉:292.5,年:-361.5},1);
   assert.deepEqual(p,[{from:'年',to:'掐臉',amt:293},{from:'年',to:'帆',amt:69}]);
 });
+test('auto fx: per-entry day rate and nearest earlier day',()=>{
+  const r=C.fxFromTwd({date:'2026-12-10',twd:{jpy:4.87715358,usd:0.030249402}});
+  assert.equal(r.d,'2026-12-10'); assert.ok(Math.abs(r.JPY-0.20504)<1e-4); assert.ok(Math.abs(r.USD-33.0585)<1e-3);
+  assert.equal(C.fxFromTwd({date:'x',twd:{jpy:1,usd:1}}),null);
+  assert.equal(C.fxFromTwd({date:'2026-12-10',twd:{jpy:0,usd:1}}),null);
+  const cache={'2026-12-10':{d:'2026-12-10',JPY:0.2,USD:33},'2026-12-17':{d:'2026-12-17',JPY:0.25,USD:30}};
+  assert.equal(C.fxPick(cache,'2026-12-18').d,'2026-12-17');
+  assert.equal(C.fxPick(cache,'2026-12-12').d,'2026-12-10');
+  assert.equal(C.fxPick(cache,'2026-12-01').d,'2026-12-10');
+  assert.equal(C.fxPick({},'2026-12-01'),null);
+  const d=C.empty(); d.members.a={ts:'1'}; d.members.b={ts:'2'};
+  d.entries.x={ts:'1',date:'2026-12-10',amt:1000,cur:'JPY',payer:'a',mode:'eq',parts:{a:1,b:1}};
+  d.entries.y={ts:'2',date:'2026-12-17',amt:1000,cur:'JPY',payer:'a',mode:'eq',parts:{a:1,b:1}};
+  const b=C.balances(d,'TWD',e=>C.fxPick(cache,e.date));
+  assert.equal(b.missing.length,0); assert.equal(Math.round(b.bal.a),100+125);
+});

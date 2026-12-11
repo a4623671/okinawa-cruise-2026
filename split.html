@@ -114,12 +114,9 @@ label.f{color:#c9d6e2}
 </div>
 
 <div class="box">
-<h2>匯率</h2>
-<div class="rates">
-<span>1 日圓 =</span><span class="row"><input type="number" id="rJPY" inputmode="decimal" step="0.0001" min="0" placeholder="例：去銀行網站查現金賣出"><span style="flex:0 0 auto">台幣</span></span>
-<span>1 美元 =</span><span class="row"><input type="number" id="rUSD" inputmode="decimal" step="0.01" min="0" placeholder="船上消費用美元才需要"><span style="flex:0 0 auto">台幣</span></span>
-</div>
-<p class="muted" style="margin-top:6px">換成台幣結算、或帳目幣別不同時才會用到。改了會同步給大家。</p>
+<h2>匯率 <small>自動</small></h2>
+<p id="fxNow" aria-live="polite">抓匯率中…</p>
+<p class="muted" style="margin-top:6px">每筆帳自動用它那天的匯率（國際中間價，每天更新一次），不用手動填。沒網路時先用最近抓過的那天，連上網路會自動補成當天的。</p>
 </div>
 
 <p class="muted">帳本放在大家共用的資料區，有通行碼的人都能新增和修改；沒網路時先存在這支手機，連上後自動送出。</p>
@@ -153,7 +150,7 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js?v=20261211-nopass"></script>
-<script src="split.js?v=20261211-nopass"></script>
+<script src="split.js?v=20261211-fx1"></script>
 <script src="site-info.js?v=20261211-split" data-ver="20261211-split" data-anchor=".topbar" defer></script>
 <script src="img-zoom.js?v=20261211-1" defer></script>
 </body>

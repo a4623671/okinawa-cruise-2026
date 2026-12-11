@@ -56,11 +56,12 @@
     if (!a || !b) return NaN;
     return x * a / b;
   }
-  function balances(doc, cur) {
+  /* rateFor(e)：這筆帳要用的匯率（每筆用它自己那天的匯率）；沒給就用帳本裡的匯率 */
+  function balances(doc, cur, rateFor) {
     var bal = {}, missing = {};
     liveMembers(doc).forEach(function (n) { bal[n] = 0; });
     liveEntries(doc).forEach(function (e) {
-      var k = convert(1, e.cur, cur, doc.rates);
+      var k = convert(1, e.cur, cur, (rateFor && rateFor(e)) || doc.rates);
       if (isNaN(k)) { missing[e.cur === cur ? cur : (e.cur === "TWD" ? cur : e.cur)] = true; return; }
       bal[e.payer] = (bal[e.payer] || 0) + e.amt * k;
       var s = shares(e);
@@ -88,7 +89,22 @@
     }
     return pays;
   }
-  var core = { empty: empty, merge: merge, shares: shares, convert: convert, balances: balances, settle: settle, liveMembers: liveMembers, liveEntries: liveEntries };
+  /* 匯率快取 cache：{ "2026-12-10": { d, JPY, USD } }（1 單位外幣值多少台幣）。
+     有那天的就用那天；沒有就用那天以前最近的一天；再沒有就用最早的一天 */
+  function fxPick(cache, date) {
+    var ds = Object.keys(cache || {}).filter(function (d) { var r = cache[d]; return r && r.JPY > 0 && r.USD > 0; }).sort();
+    if (!ds.length) return null;
+    var best = null;
+    ds.forEach(function (d) { if (!date || d <= date) best = d; });
+    return cache[best || ds[0]];
+  }
+  /* 匯率資料（以台幣為基準：1 台幣 = 多少外幣）換成 1 外幣 = 多少台幣 */
+  function fxFromTwd(j) {
+    var t = j && j.twd, jp = t && +t.jpy, us = t && +t.usd;
+    if (!(jp > 0 && us > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(j.date || "")) return null;
+    return { d: j.date, JPY: Math.round(1e6 / jp) / 1e6, USD: Math.round(1e4 / us) / 1e4 };
+  }
+  var core = { fxPick: fxPick, fxFromTwd: fxFromTwd, empty: empty, merge: merge, shares: shares, convert: convert, balances: balances, settle: settle, liveMembers: liveMembers, liveEntries: liveEntries };
   if (typeof module !== "undefined") { module.exports = core; return; }
   window.SplitCore = core;
 
@@ -122,6 +138,7 @@
     save(LS_PEND, pending);
     render();
     sync();
+    setTimeout(fxRefresh, 0);
   }
 
   /* 讀寫 images.json（GitHub contents 格式：base64 + sha） */
@@ -174,6 +191,7 @@
       if (still.settle.ts === sent.settle.ts) still.settle = empty().settle;
       pending = still; save(LS_PEND, pending);
       lastOk = now(); save("ok_split_ok_v1", lastOk);
+      setTimeout(fxRefresh, 0);
       syncMsg = ""; syncBad = false;
     }).catch(function (e) {
       syncBad = true;
@@ -224,11 +242,11 @@
     paintSync();
     document.querySelectorAll("[data-settle]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.settle === cur)); });
     /* 結算 */
-    var r = balances(doc, cur), miss = $("rateMissing");
+    var r = balances(doc, cur, rateFor), miss = $("rateMissing");
     miss.hidden = !r.missing.length;
-    if (r.missing.length) miss.textContent = "有 " + r.missing.map(function (c) { return CURS[c]; }).join("、") + "的帳目還沒填匯率，先沒算進去。下面「匯率」填好就會算。";
+    if (r.missing.length) miss.textContent = "有 " + r.missing.map(function (c) { return CURS[c]; }).join("、") + "的帳目還沒抓到匯率，先沒算進去。連上網路就會自動補上。";
     var pays = settle(r.bal, cur === "USD" ? 0.01 : 1);
-    $("settleNote").textContent = ents.length ? (cur === "TWD" ? "照下面匯率換成台幣" : "以日圓計") : "";
+    $("settleNote").textContent = ents.length ? (cur === "TWD" ? "每筆用當天匯率換成台幣" : cur === "USD" ? "以美元計" : "以日圓計") : "";
     $("pays").innerHTML = !ents.length ? '<p class="empty">還沒有帳目。按右下「＋ 記一筆」開始。</p>' :
       !pays.length ? '<p class="empty">目前大家都扯平了。</p>' :
       pays.map(function (p) { return '<div class="pay">' + esc(p.from) + ' → ' + esc(p.to) + '<span style="flex:1"></span><b>' + fmt(p.amt, cur) + "</b></div>"; }).join("");
@@ -256,8 +274,10 @@
       return '<button type="button" class="chip" data-member="' + esc(n) + '" aria-pressed="' + (n === me()) + '" title="' + (used[n] ? "有帳目，不能刪" : "點一下可刪除") + '">' + esc(n) + (n === me() ? "（我）" : "") + "</button>";
     }).join("") || '<p class="empty">先加入一起出遊的人。</p>';
     $("members").dataset.used = JSON.stringify(Object.keys(used));
-    /* 匯率 */
-    ["JPY", "USD"].forEach(function (c) { var el = $("r" + c); if (document.activeElement !== el) el.value = +doc.rates[c] ? doc.rates[c] : ""; });
+    /* 匯率（自動） */
+    var today = fxPick(fxCache, localDate());
+    $("fxNow").innerHTML = today ? "1 日圓 ≈ <b>" + today.JPY.toFixed(4) + "</b> 台幣　1 美元 ≈ <b>" + today.USD.toFixed(2) + "</b> 台幣<br><small>" + esc(dayLabel(today.d)) + " 的匯率</small>"
+      : (fxLoading ? "抓匯率中…" : "還沒抓到匯率，連上網路就會自動抓。");
   }
   function dayLabel(d) {
     if (!d) return "沒填日期";
@@ -282,14 +302,53 @@
     if (!confirm("把 " + n + " 從成員刪掉？")) return;
     change(function (p) { p.members[n] = { ts: now(), del: true }; });
   };
-  ["JPY", "USD"].forEach(function (c) {
-    $("r" + c).onchange = function () {
-      var v = parseFloat(this.value);
-      if (this.value !== "" && !(v > 0)) { this.value = ""; return; }
-      var cur = view().rates;
-      change(function (p) { p.rates = Object.assign({}, cur, { ts: now() }); p.rates[c] = v > 0 ? v : 0; });
-    };
-  });
+  /* ---------- 匯率：自動抓每筆帳那天的匯率（不用手動填） ----------
+     來源：fawazahmed0 currency-api（每天一份，可查過去日期）；抓不到再用 open.er-api.com 的最新匯率。
+     存在這支手機，沒網路時用最近抓過的那天。 */
+  var LS_FX = "ok_split_fx_v1", fxCache = load(LS_FX, {}), fxLoading = false, fxTried = {};
+  if (!fxCache || typeof fxCache !== "object") fxCache = {};
+  function rateFor(e) {
+    /* 抓不到時回 null，改用帳本裡以前手動填過的匯率（如果有） */
+    return fxCache[e.date] || fxPick(fxCache, e.date) || null;
+  }
+  function getJson(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function fxFetch(date) {
+    var tag = date || "latest";
+    var tries = [
+      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@" + tag + "/v1/currencies/twd.json",
+      "https://" + tag + ".currency-api.pages.dev/v1/currencies/twd.json"
+    ];
+    function next(i) {
+      if (i >= tries.length) return Promise.reject(new Error("fx"));
+      return getJson(tries[i]).then(function (j) { var r = fxFromTwd(j); if (!r) throw new Error("bad"); return r; }).catch(function () { return next(i + 1); });
+    }
+    return next(0);
+  }
+  function fxLatestBackup() {
+    return getJson("https://open.er-api.com/v6/latest/TWD").then(function (j) {
+      if (!j || j.result !== "success" || !j.rates) throw new Error("bad");
+      var d = new Date((+j.time_last_update_unix || 0) * 1000), day = isNaN(d) || !+j.time_last_update_unix ? localDate() : d.toISOString().slice(0, 10);
+      return fxFromTwd({ date: day, twd: { jpy: j.rates.JPY, usd: j.rates.USD } });
+    });
+  }
+  function fxStore(r) { if (r && r.d) { fxCache[r.d] = r; save(LS_FX, fxCache); } return r; }
+  /* 需要的日期：今天＋每筆帳的日期；已經有那天的就不再抓（今天的每次開頁面都更新一次） */
+  function fxRefresh() {
+    if (navigator.onLine === false) { render(); return; }
+    var today = localDate(), want = {};
+    want[today] = 1;
+    liveEntries(view()).forEach(function (e) { if (e.date && e.date < today && e.cur !== "TWD") want[e.date] = 1; });
+    var jobs = Object.keys(want).filter(function (d) { return (d === today || !fxCache[d]) && !fxTried[d]; });
+    if (!jobs.length) return;
+    fxLoading = true; render();
+    Promise.all(jobs.map(function (d) {
+      fxTried[d] = 1;
+      /* 今天的那份可能還沒出，先抓最新的 */
+      var p = d === today ? fxFetch(null).catch(fxLatestBackup) : fxFetch(d).catch(function () { return null; });
+      return p.then(fxStore).catch(function () { return null; });
+    })).then(function () { fxLoading = false; render(); });
+  }
+  window.addEventListener("online", function () { fxTried = {}; fxRefresh(); });
   document.querySelectorAll("[data-settle]").forEach(function (b) {
     b.onclick = function () { var c = b.dataset.settle; change(function (p) { p.settle = { ts: now(), cur: c }; }); };
   });
@@ -537,4 +596,5 @@
   render();
   sync();
   loadVoters();
+  fxRefresh();
 })();
