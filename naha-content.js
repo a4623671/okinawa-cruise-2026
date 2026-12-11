@@ -262,7 +262,7 @@ const OKINAWA_PORTS = [
         title: "久松天婦羅，買一塊炸魚配雪鹽",
         venue: "島の駅みやこ・久松天ぷら屋", mapQuery: "島の駅みやこ 久松天ぷら屋",
         description: "宮古島的天婦羅適合當點心。トラベルスキル向上委員会在島の駅買來吃，介紹了店裡可以搭配的雪鹽和七味粉。",
-        tip: "櫃台先找「魚天ぷら」。如果還要吃正餐，買一兩塊分就夠。",
+        tip: "櫃台先找「魚天ぷら」。島の駅官網說櫃位已縮小，品項可能比影片少；如果還要吃正餐，買一兩塊分就夠。",
         videos: [{ id: "AYFp6uebyL8", author: "トラベルスキル向上委員会", label: "看宮古美食探店" }],
         sources: [{ label: "久松天婦羅櫃位", url: "https://shimanoeki-miyako.com/food/hisamatsu-tempura/" }],
       },
