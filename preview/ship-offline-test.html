@@ -1045,7 +1045,7 @@ function mount(el,opt){
   +'<div class="sn-bar"><button class="pv">‹ 上一步</button><span class="c"></span><button class="nx go">下一步 ›</button></div>'
   +'<div class="sn-sheet" hidden><div class="sn-panel" role="dialog" aria-modal="true"><div class="sn-ph"><h3></h3><button class="sn-x">關閉</button></div>'
   +'<input class="sn-search" type="search" placeholder="搜尋地點，或輸入房號（例如 11206）" enterkeyhint="search"><div class="sn-res"></div></div></div>';
- var $=function(s){return el.querySelector(s);},$=function(s){return [].slice.call(el.querySelectorAll(s));};
+ var $=function(s){return el.querySelector(s);},$$=function(s){return [].slice.call(el.querySelectorAll(s));};
 
  function setSel(w){
   var b=$('.sn-sel[data-w="'+w+'"]'),p=placeOf(S[w]);
@@ -1060,7 +1060,7 @@ function mount(el,opt){
  function save(){store('from',S.from);store('to',S.to||null);store('pref',S.pref);}
  function build(){
   setSel('from');setSel('to');quick();save();
-  $('.sn-pref button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===S.pref);});
+  $$('.sn-pref button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===S.pref);});
   $('.sn-rn').textContent=store('room')||'11206';
   var a=placeOf(S.from),b=placeOf(S.to);
   if(!a||!b||(a.id===b.id)){
@@ -1087,7 +1087,7 @@ function mount(el,opt){
  }
  function draw(){
   var st=S.steps,c=S.cur,g=$('.sn-route'),h='';
-  $('.sn-deck').forEach(function(d){var dn=+d.getAttribute('data-d');d.classList.toggle('cur',!!st[c]&&st[c].d===dn);d.classList.toggle('end',st.length>1&&st[st.length-1].d===dn&&st[c].d!==dn);});
+  $$('.sn-deck').forEach(function(d){var dn=+d.getAttribute('data-d');d.classList.toggle('cur',!!st[c]&&st[c].d===dn);d.classList.toggle('end',st.length>1&&st[st.length-1].d===dn&&st[c].d!==dn);});
   if(!st.length){g.innerHTML='';return;}
   var pts=pathOf(st);
   for(var i=1;i<pts.length;i++){
