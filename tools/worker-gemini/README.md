@@ -21,23 +21,25 @@
    if (url.pathname === "/gemini") return handleGemini(request, env, corsHeaders);
    ```
    多傳 `isAuthorized` 沒關係，新版不會用到。**`/read`、`/write` 的程式一個字都不要改。**
-5. 加限流綁定。看 Worker 用的是哪種設定檔，只加一種：
-   - `wrangler.toml`，加在檔案最後：
+5. 加限流綁定。看 Worker 用的是哪種設定檔，只加一種。**`namespace_id` 一定要有雙引號，寫成字串 `"1001"`，不能寫成數字 `1001`**（Cloudflare 規定是字串，寫成數字 deploy 會失敗）：
+   - `wrangler.toml`，加在檔案最後，整段照抄：
      ```toml
      [[ratelimits]]
      name = "GEMINI_LIMIT"
      namespace_id = "1001"
+
        [ratelimits.simple]
        limit = 6
        period = 60
      ```
-   - `wrangler.jsonc` 或 `wrangler.json`，在最外層物件加：
+   - `wrangler.jsonc` 或 `wrangler.json`，在最外層物件加（`period` 只能是 10 或 60）：
      ```json
      "ratelimits": [
        { "name": "GEMINI_LIMIT", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }
      ]
      ```
-   若檔案裡已經有 `namespace_id` 是 `1001` 的別的限流，改用 `1002`。
+   若檔案裡已經有 `namespace_id` 是 `"1001"` 的別的限流，改用 `"1002"`。
+   需要 wrangler 4.36.0 以上（`npx wrangler --version` 看）。
 6. 部署：`npx wrangler deploy`
    - 如果部署失敗、錯誤訊息跟 `ratelimits` 有關：把第 5 步加的那段拿掉，再部署一次，回報時附上第一次的錯誤原文。程式沒綁定也能用。
    - 其他錯誤：停下來回報錯誤原文，不要繞路。
@@ -51,8 +53,8 @@
    curl -s -i -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -i -E "^HTTP|access-control-allow-origin|proxy"
    # 7c 別的網站來的：應該是 403「只接受行程網站的請求」
    curl -s -X POST $W/gemini -H "Origin: https://evil.example" -H "Content-Type: application/json" -d '{}'; echo
-   # 7d 連打 8 次：前幾次 400，之後應該出現 429「辨識太頻繁」
-   for i in 1 2 3 4 5 6 7 8; do curl -s -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -o '"status":[0-9]*'; done
+   # 7d 連打 12 次：前幾次 400，之後應該出現 429「辨識太頻繁」（Cloudflare 計數有一點延遲，第 7 次之後出現就算對）
+   for i in $(seq 1 12); do curl -s -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -o '"status":[0-9]*'; done
    ```
 8. 確認讀取沒壞：
    ```sh
@@ -66,3 +68,11 @@
 - 不要改 `/read`、`/write` 原本的行為與通行碼檢查。
 - 不要重新執行 `wrangler secret put`，金鑰已經設好了。
 - 失敗就停下來回報錯誤訊息原文，不要繞路。
+
+## 補做：只重綁限流（第一次部署時 `namespace_id` 少了雙引號）
+
+1. 在 Worker 設定檔找第 5 步那段；沒有就照第 5 步加上。確認是 `namespace_id = "1001"`（toml）或 `"namespace_id": "1001"`（json），**有雙引號**。
+2. `npx wrangler --version`，記下版本。
+3. `npx wrangler deploy`。成功的話輸出的 bindings 清單裡要看得到 `GEMINI_LIMIT`。
+   失敗就**停下來**，回報錯誤訊息原文（整段），不要再拿掉綁定重新部署、不要改別的地方。
+4. 只重跑第 7b 和 7d，回報實際輸出。7d 要看到 429 才算成功；12 次都沒有 429 也照實回報。
