@@ -10,7 +10,7 @@
  * PACK 不跟版本號一起清掉；上網拿到新版時，PACK 裡有的檔案也一起換新。
  * 改了核心檔案清單或策略時，把 CACHE 版本號加一。
  */
-const CACHE = "okc-v7";
+const CACHE = "okc-v8";
 const IMG_CACHE = "okc-img-v2"; // v2：不再存看不出成敗的不透明圖片
 const PACK = "okc-pack-v1"; // 和 offline-pack.js 同名
 const DATA = "okc-data-v1"; // 和 offline-pack.js 同名
@@ -35,6 +35,7 @@ const CORE = [
   "site-info.js",
   "offline-pack.js",
   "prep.html",
+  "img-zoom.js",
 ];
 const VENDOR = [
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
