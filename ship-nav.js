@@ -35,14 +35,16 @@ var P=[
  ['icecream','冰淇淋吧','Atmosphere Ice Cream Bar',15,.397,'🍦','冰淇淋 甜點'],
  ['barsouth','泳池酒吧（南）','Atmosphere Bar South',15,.427,'🍹','酒吧 泳池'],
  ['pool','主泳池','Atmosphere Pool',15,.476,'🏊','泳池 游泳 戶外 甲板','15 樓戶外甲板，船中段'],
- ['pooldeck','泳池甲板','Pool Deck',15,.51,'☀️','甲板 戶外 躺椅'],
+ ['pooldeck','戶外躺椅（泳池甲板）','Pool Deck · Sun Loungers',15,.515,'🏖','躺椅 戶外 露天 曬太陽 甲板 泳池甲板 日光浴','15 樓船中段泳池四周的露天甲板，cruisemapper 寫這區約有 851 張躺椅／甲板椅'],
+ ['screen','露天大電視','Atmosphere Pool LED Screen',15,.575,'📺','大電視 大螢幕 電視 螢幕 LED 露天 電影 泳池','15 樓船中段泳池區的大型 LED 螢幕（cruisedeckplans 的泳池介紹有寫）。螢幕在泳池哪一頭查不到，圖上位置是估的，到泳池甲板抬頭就看得到'],
  ['dance','露天舞池','Dancing Floor',15,.542,'💃','派對 舞池 白色派對'],
  ['barnorth','泳池酒吧（北）','Atmosphere Bar North',15,.575,'🍹','酒吧 泳池'],
  ['gcbar','大峽谷酒吧','Grand Canyon Bar',15,.63,'🍹','酒吧'],
  ['gcpool','大峽谷泳池','Grand Canyon Pool',15,.665,'🏊','泳池 游泳 室內 屋頂'],
  ['spa','SPA 按摩池（免費）','Grand Canyon Pool · Whirlpools',15,.665,'🛁','spa 按摩池 熱水池 按摩浴池 jacuzzi 免費','15 樓船頭段大峽谷泳池區，可開合玻璃屋頂，有大型按摩池，16 樓上層還有 2 個。免費；部分資料寫限成人，以現場告示為準'],
+ ['loungein','室內躺椅（大峽谷日光浴區）','Grand Canyon Solarium · Loungers',15,.632,'🛋','室內躺椅 躺椅 室內 屋頂 日光浴 大峽谷 solarium','15 樓船頭段大峽谷泳池旁，可開合玻璃屋頂下，cruisemapper 寫約有 140 張座椅／躺椅，部分資料寫限成人。這區有的網站寫室內、有的寫戶外，以現場為準；16 樓上層也有躺椅'],
  ['hpool','船尾泳池','Horizon Pool',16,.03,'🏊','泳池 游泳 戶外'],
- ['hamphi','船尾露天劇場','Horizon Amphitheatre',16,.059,'🎵','露天 表演'],
+ ['hamphi','船尾露天劇場','Horizon Amphitheatre',16,.059,'🎵','露天 表演 躺椅 戶外躺椅 日光甲板','16–18 樓船尾階梯式露天區，cruisemapper 寫約有 140 張躺椅／甲板椅'],
  ['sportsbar','運動酒吧','Sports Bar',16,.141,'🍺','酒吧 運動'],
  ['sportplex','運動中心','Sportplex',16,.18,'🏀','運動 籃球 號碼牌','如果下船有發號碼牌，依公告在這裡領'],
  ['bowling','保齡球','Bowling',16,.188,'🎳','保齡球 遊戲'],
@@ -52,9 +54,9 @@ var P=[
  ['xd','XD 互動電影院','Interactive XD Cinema',16,.283,'🎬','電影 4D'],
  ['arcade','電玩遊樂場','Virtual Games Arcade',16,.313,'🕹','電玩 遊戲'],
  ['gym','健身房','MSC Gym by Technogym',16,.406,'🏋️','健身 運動'],
- ['track','慢跑步道','Power Walking Track',16,.488,'🏃','跑步 散步 戶外'],
- ['solarium16','日光浴區','Solarium',16,.68,'☀️','日光浴 躺椅'],
- ['sundeck','日光甲板','Sun Deck',18,.088,'☀️','甲板 戶外 躺椅'],
+ ['track','慢跑步道','Power Walking Track',16,.452,'🏃','跑步 散步 戶外','16 樓繞一圈，cruisemapper 寫一圈約 328 公尺'],
+ ['solarium16','大峽谷日光浴區上層','Grand Canyon Solarium · Upper',16,.68,'☀️','日光浴 躺椅 室內躺椅 大峽谷','15 樓大峽谷日光浴區的上層，有躺椅和 2 個按摩池'],
+ ['sundeck','船尾日光甲板（戶外躺椅）','Sun Deck',18,.088,'☀️','甲板 戶外 躺椅 戶外躺椅 露天'],
  ['hbar','地平線酒吧','Horizon Bar',18,.141,'🍹','酒吧'],
  ['attic','閣樓俱樂部','Attic Club',18,.16,'🪩','夜店 跳舞'],
  ['teen','青少年俱樂部','Young / Teen Club',18,.208,'🧒','小孩 青少年'],
@@ -66,7 +68,7 @@ var P=[
  ['himalaya','喜馬拉雅高空步道','Himalayan Bridge',19,.11,'🧗','高空 步道 刺激'],
  ['aqua','亞利桑那水上樂園','Arizona Aquapark',19,.147,'🛝','水上樂園 滑水道 小孩'],
  ['azbar','亞利桑那酒吧','Arizona Bar',19,.164,'🍹','酒吧'],
- ['top19','Top 19 成人日光浴區','Top 19 Exclusive Solarium',19,.426,'☀️','日光浴 成人 付費'],
+ ['top19','Top 19 成人日光浴區','Top 19 Exclusive Solarium',19,.426,'☀️','日光浴 成人 付費 躺椅 戶外躺椅'],
  ['carousel','旋轉木馬酒廊','Carousel Lounge',7,.035,'🎠','表演 酒廊'],
  ['casino','皇家賭場','Imperial Casino',7,.199,'🎰','賭場'],
  ['gallery','藝廊','The Gallery',7,.396,'🖼','藝術'],
@@ -226,13 +228,16 @@ function slantX(y){var y0=T(19),y1=T(7);return .85+(.916-.85)*(y-y0)/(y1-y0);}
 var OPEN=[[19,.093,.444],[19,.72,.85],[18,.074,.115],[16,.004,.074],[16,.464,.615],[15,.415,.615]];
 /* 大峽谷泳池區：可開合玻璃屋頂 */
 var ROOF=[[15,.615,.703],[16,.615,.703]];
+/* 有牆的公共區窗帶：[樓層, 起, 迄, 高] */
+var WIN=[[7,.02,.94,5],[6,.02,.935,5],[5,.02,.93,4],[15,.04,.41],[15,.62,.70,3],[16,.08,.44],[16,.70,.85],[18,.12,.444],[18,.70,.85]];
 var POOLS=[[15,.455,.525],[15,.645,.69],[16,.012,.05],[19,.128,.172],[19,.812,.845]];
 function svgBase(){
  var s='',r=ROW,wy=B(4)-5,t=T(19);
  s+='<defs><clipPath id="snhullclip"><path d="'+hullPath()+'"/></clipPath>'
   +'<linearGradient id="sndome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4668"/><stop offset="1" stop-color="#132a45"/></linearGradient>'
   +'<linearGradient id="snsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7f3f7"/><stop offset="1" stop-color="#d3e8f0"/></linearGradient>'
-  +'<pattern id="snbal" width="12" height="'+r+'" patternUnits="userSpaceOnUse"><rect width="12" height="'+r+'" fill="#eef2f5"/><rect y="'+(r-8)+'" width="12" height="8" fill="#dfe7ee"/><line x1="0" x2="0" y1="'+(r-8)+'" y2="'+r+'" stroke="#c9d4de" stroke-width="1"/></pattern>'
+  +'<pattern id="snbal" width="12" height="'+r+'" patternUnits="userSpaceOnUse"><rect width="12" height="'+r+'" fill="#eef2f5"/><rect y="'+(r-8)+'" width="12" height="8" fill="#dfe7ee"/><line x1="0" x2="0" y1="'+(r-8)+'" y2="'+r+'" stroke="#c9d4de" stroke-width="1"/><line x1="0" x2="12" y1="'+(r-8)+'" y2="'+(r-8)+'" stroke="#b9c7d3" stroke-width=".8"/><rect x="2" y="3" width="8" height="'+(r-13)+'" rx="1" fill="#dbe4ec"/></pattern>'
+  +'<pattern id="snwin" width="10" height="6" patternUnits="userSpaceOnUse"><rect x="1" width="7.5" height="6" rx="1.2" fill="#7f9bb3"/></pattern>'
   +'</defs>';
  s+='<rect class="sn-sea" x="0" y="'+wy+'" width="'+W+'" height="'+(H-wy)+'"/>';
  var wv='M0 '+(wy+12);for(var wx=0;wx<W;wx+=40)wv+=' q10 -6 20 0 t20 0';s+='<path class="sn-wave" d="'+wv+'"/>';
@@ -268,13 +273,18 @@ function svgBase(){
  /* 露天甲板：天空色、木甲板、欄杆 */
  OPEN.forEach(function(o){var x1=X(o[1]),x2=X(o[2]),top=T(o[0]),bot=B(o[0]);
   s+='<rect class="sn-open" x="'+x1+'" y="'+top+'" width="'+(x2-x1)+'" height="'+ROW+'"/>';
-  var rl='M'+x1+' '+(bot-9)+' H'+x2;for(var px=x1+4;px<x2;px+=9)rl+=' M'+px.toFixed(1)+' '+(bot-9)+' V'+(bot-2);
+  var rl='M'+x1+' '+(bot-6.5)+' H'+x2;for(var px=x1+4;px<x2;px+=9)rl+=' M'+px.toFixed(1)+' '+(bot-6.5)+' V'+(bot-2);
   s+='<path class="sn-rail" d="'+rl+'"/><rect class="sn-wood" x="'+x1+'" y="'+(bot-2.5)+'" width="'+(x2-x1)+'" height="2.5"/>';
  });
  ROOF.forEach(function(o){var x1=X(o[1]),x2=X(o[2]);s+='<rect class="sn-open roof" x="'+x1+'" y="'+T(o[0])+'" width="'+(x2-x1)+'" height="'+ROW+'"/><rect class="sn-wood" x="'+x1+'" y="'+(B(o[0])-2.5)+'" width="'+(x2-x1)+'" height="2.5"/>';});
  POOLS.forEach(function(o){s+='<rect class="sn-pool" x="'+X(o[1])+'" y="'+(B(o[0])-8)+'" width="'+(X(o[2])-X(o[1]))+'" height="6" rx="3"/>';});
  /* 救生艇（裝飾） */
- for(var lb=.47;lb<.71;lb+=.034)s+='<rect class="sn-boat" x="'+X(lb)+'" y="'+(B(8)-6)+'" width="'+(XW*.026)+'" height="8" rx="4"/>';
+ for(var lb=.47;lb<.71;lb+=.034){var bx=X(lb),bw=XW*.026;s+='<path class="sn-davit" d="M'+(bx+3).toFixed(1)+' '+(B(8)-5)+' L'+(bx+5).toFixed(1)+' '+(B(8)-13)+' M'+(bx+bw-3).toFixed(1)+' '+(B(8)-5)+' L'+(bx+bw-5).toFixed(1)+' '+(B(8)-13)+'"/><rect class="sn-boat" x="'+bx.toFixed(1)+'" y="'+(B(8)-6)+'" width="'+bw.toFixed(1)+'" height="8" rx="4"/><line class="sn-boatline" x1="'+(bx+3).toFixed(1)+'" x2="'+(bx+bw-3).toFixed(1)+'" y1="'+(B(8)-3)+'" y2="'+(B(8)-3)+'"/>';}
+ /* 公共區窗帶（4–7 樓、15–18 樓有牆的地方），貼在每層上緣，不擋圖示 */
+ WIN.forEach(function(w){s+='<rect class="sn-win" x="'+X(w[1]).toFixed(1)+'" y="'+(T(w[0])+3)+'" width="'+(X(w[2])-X(w[1])).toFixed(1)+'" height="'+(w[3]||4)+'" rx="2"/>';});
+ /* 舷窗（4 樓）和船錨 */
+ for(var ph=.06;ph<.93;ph+=.016)s+='<circle class="sn-port" cx="'+X(ph).toFixed(1)+'" cy="'+(B(4)-10)+'" r="1.6"/>';
+ s+='<g class="sn-anchor" transform="translate('+X(.962).toFixed(1)+','+(Y(6)-1)+')"><circle r="4.2"/><path d="M0 -2 V3 M-2.4 1.5 Q0 4 2.4 1.5"/></g>';
  DECKS.forEach(function(d){
   s+='<g class="sn-deck" data-d="'+d+'"><rect class="sn-band" x="0" y="'+T(d)+'" width="'+W+'" height="'+ROW+'"/>'
    +(d!==4?'<line x1="0" x2="'+W+'" y1="'+B(d)+'" y2="'+B(d)+'"/>':'')+'</g>';
@@ -282,13 +292,22 @@ function svgBase(){
  /* 吃水線 */
  s+='<rect class="sn-boot" x="0" y="'+(B(4)-6)+'" width="'+W+'" height="6"/>';
  s+='</g><path class="sn-hullline" d="'+hullPath()+'"/>';
- /* 慢跑步道斜坡 */
- s+='<path class="sn-deco thin" d="M'+P2(.464,Y(18)+2)+' L'+P2(.52,B(18))+'"/>';
+ /* 船中段：16 樓頂上是天空。擋風玻璃欄杆、泳池區大螢幕（位置估的）、一行說明 */
+ var gx1=X(.464),gx2=X(.6),gt=T(16);
+ s+='<rect class="sn-glassrail" x="'+gx1.toFixed(1)+'" y="'+(gt-7)+'" width="'+(gx2-gx1).toFixed(1)+'" height="7"/>';
+ var gr='M'+gx1.toFixed(1)+' '+(gt-7)+' H'+gx2.toFixed(1);for(var gp=gx1+6;gp<gx2;gp+=14)gr+=' M'+gp.toFixed(1)+' '+(gt-7)+' V'+gt;
+ s+='<path class="sn-rail" d="'+gr+'"/>';
+ var sx1=X(.553),sx2=X(.597),sy1=gt-1.75*ROW,sy2=gt-.55*ROW;
+ s+='<g class="sn-screen"><path class="leg" d="M'+(sx1+6).toFixed(1)+' '+sy2+' V'+gt+' M'+(sx2-6).toFixed(1)+' '+sy2+' V'+gt+'"/><rect class="fr" x="'+sx1.toFixed(1)+'" y="'+sy1+'" width="'+(sx2-sx1).toFixed(1)+'" height="'+(sy2-sy1)+'" rx="2.5"/><rect class="sc" x="'+(sx1+2.5).toFixed(1)+'" y="'+(sy1+2.5)+'" width="'+(sx2-sx1-5).toFixed(1)+'" height="'+(sy2-sy1-5)+'" rx="1.5"/><path class="gl" d="M'+(sx1+6).toFixed(1)+' '+(sy2-4)+' L'+(sx1+18).toFixed(1)+' '+(sy1+4)+'"/></g>';
+ s+='<text class="sn-skynote" x="'+X(.505).toFixed(1)+'" y="'+(T(19)+4)+'">頭頂是天空（露天）</text>';
+ /* 船名 */
+ s+='<text class="sn-name" x="'+X(.912).toFixed(1)+'" y="'+(Y(5)+4)+'">MSC BELLISSIMA</text>';
  /* 圖例 */
  s+='<g class="sn-leg" transform="translate('+X(.81).toFixed(1)+',16)"><rect class="sn-open" width="16" height="11" rx="2"/><rect class="sn-wood" y="9" width="16" height="2"/><text x="22" y="10">露天甲板</text>'
   +'<path class="sn-roof" transform="translate(0,20)" d="M0 11 C2 2 14 2 16 6 L16 11 Z"/><text x="22" y="30">可開合屋頂</text></g>';
  BANKS.forEach(function(b){var top=T(b.hi),bot=B(b.lo);
-  s+='<g class="sn-bank"><rect x="'+(X(b.f)-7)+'" y="'+top+'" width="14" height="'+(bot-top)+'" rx="3"/><text x="'+X(b.f)+'" y="'+(top-6)+'">'+(b.id==='A'?'船尾電梯':b.id==='B'?'船中':'船頭電梯')+'</text></g>';
+  var ly=b.id==='B'?bot+15:top-6;
+  s+='<g class="sn-bank"><rect x="'+(X(b.f)-7)+'" y="'+top+'" width="14" height="'+(bot-top)+'" rx="3"/><text x="'+X(b.f)+'" y="'+ly+'">'+(b.id==='A'?'船尾電梯':b.id==='B'?'船中電梯':'船頭電梯')+'</text></g>';
  });
  s+=iconLayer();
  return s;
@@ -299,7 +318,7 @@ function deckSvg(){
  return s;
 }
 /* 設施小圖示：常去的做成有名字的大圓章，其他的小圖示，擠在一起的會略過 */
-var BIG={buffet:'自助餐',pool:'泳池',theatre:'劇院',reception:'服務台',gangway:'上下船',spa:'SPA',thermal:'熱療',aqua:'水上樂園',galleria:'星空長廊',casino:'賭場'};
+var BIG={buffet:'自助餐',pool:'泳池',theatre:'劇院',reception:'服務台',gangway:'上下船',spa:'SPA',thermal:'熱療',pooldeck:'戶外躺椅',screen:'大電視',loungein:'室內躺椅',aqua:'水上樂園',galleria:'星空長廊',casino:'賭場'};
 var LSIDE={reception:'r'};
 function labelDeck(d){return d===4?0:DECKS[DECKS.indexOf(d)-1];}
 function iconLayer(){
@@ -357,7 +376,7 @@ var CSS='\
 .sn-room circle{fill:#13263d;stroke:#fff;stroke-width:2.4}.sn-room .e{font-size:15px;text-anchor:middle}.sn-room .l{font-size:12.5px;font-weight:800;fill:#13263d;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px}\
 .sn-tip{display:flex;gap:10px;align-items:flex-start;margin:6px 2px 0;background:#13263d;color:#fff;border-radius:12px;padding:10px 12px}.sn-tip[hidden]{display:none}.sn-tip .i{font-size:24px;line-height:1}.sn-tip .t{flex:1;min-width:0}.sn-tip b{display:block;font-size:15.5px}.sn-tip small{display:block;font-size:12.5px;opacity:.8;margin-top:2px;line-height:1.4}.sn-tip .bs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sn-tip .bs button{border:0;border-radius:8px;padding:7px 11px;font-size:13.5px;font-weight:700;background:#fff;color:#13263d}.sn-tip .bs .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}\
 .sn-near{margin:8px -14px 0 0;padding-right:14px;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none}.sn-near::-webkit-scrollbar{display:none}.sn-near>*{flex:none}.sn-near>span{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}.sn-nc{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:5px 10px;font-size:13.5px;font-weight:600;white-space:nowrap}\
-.sn-hull{fill:#fffdf9}.sn-hullline{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-yc{fill:#e9c77a;opacity:.42}.sn-glass{fill:#2a4563;opacity:.45}.sn-dome{fill:url(#sndome);stroke:#13263d;stroke-width:1.4}.sn-domeline{stroke:#fff;stroke-opacity:.13;stroke-width:1.2}.sn-logo circle{fill:#13263d;stroke:#d9b25f;stroke-width:1.6}.sn-logo path{fill:#d9b25f}.sn-stack{stroke:#1b2a3d;stroke-width:5;stroke-linecap:round}.sn-deco{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.sn-deco.thin{stroke-width:1.2}.sn-radar{fill:#2a4563}.sn-slide{fill:none;stroke-width:3.4;stroke-linecap:round}.sn-slide.s1{stroke:#2f8fc4}.sn-slide.s2{stroke:#f2b134}.sn-slide.s3{stroke:#e0603a}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}.sn-open{fill:url(#snsky)}.sn-open.roof{fill:#e3eef3}.sn-rail{fill:none;stroke:#8aa4b8;stroke-width:1}.sn-wood{fill:#c9a372}.sn-pool{fill:#5fb3d6}.sn-roof{fill:#bcd8e6;fill-opacity:.7;stroke:#5b8aa8;stroke-width:1.2}.sn-rooframe{stroke:#5b8aa8;stroke-width:1;opacity:.7}.sn-boat{fill:#ee7a2f;stroke:#c75d1c;stroke-width:.8}.sn-boot{fill:#13263d}.sn-leg text{font-size:12px;fill:#6f6a5f;font-weight:600}\
+.sn-hull{fill:#fffdf9}.sn-hullline{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-yc{fill:#e9c77a;opacity:.42}.sn-glass{fill:#2a4563;opacity:.45}.sn-dome{fill:url(#sndome);stroke:#13263d;stroke-width:1.4}.sn-domeline{stroke:#fff;stroke-opacity:.13;stroke-width:1.2}.sn-logo circle{fill:#13263d;stroke:#d9b25f;stroke-width:1.6}.sn-logo path{fill:#d9b25f}.sn-stack{stroke:#1b2a3d;stroke-width:5;stroke-linecap:round}.sn-deco{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.sn-deco.thin{stroke-width:1.2}.sn-radar{fill:#2a4563}.sn-slide{fill:none;stroke-width:3.4;stroke-linecap:round}.sn-slide.s1{stroke:#2f8fc4}.sn-slide.s2{stroke:#f2b134}.sn-slide.s3{stroke:#e0603a}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}.sn-open{fill:url(#snsky)}.sn-open.roof{fill:#e3eef3}.sn-rail{fill:none;stroke:#8aa4b8;stroke-width:1}.sn-wood{fill:#c9a372}.sn-pool{fill:#5fb3d6}.sn-roof{fill:#bcd8e6;fill-opacity:.7;stroke:#5b8aa8;stroke-width:1.2}.sn-rooframe{stroke:#5b8aa8;stroke-width:1;opacity:.7}.sn-boat{fill:#ee7a2f;stroke:#c75d1c;stroke-width:.8}.sn-boatline{stroke:#fff;stroke-opacity:.55;stroke-width:1}.sn-davit{fill:none;stroke:#8aa4b8;stroke-width:1.4;stroke-linecap:round}.sn-win{fill:url(#snwin);opacity:.42}.sn-port{fill:#2a4563;opacity:.28}.sn-anchor circle{fill:#13263d}.sn-anchor path{fill:none;stroke:#fff;stroke-width:1;stroke-linecap:round}.sn-glassrail{fill:#bcd8e6;fill-opacity:.55}.sn-screen .fr{fill:#1b2a3d}.sn-screen .sc{fill:#2f5a80}.sn-screen .leg{stroke:#1b2a3d;stroke-width:2}.sn-screen .gl{stroke:#fff;stroke-opacity:.35;stroke-width:3;stroke-linecap:round}.sn-skynote{font-size:12px;fill:#6f8aa0;font-weight:600;text-anchor:middle;font-style:italic}.sn-name{font-size:10.5px;fill:#13263d;font-weight:800;letter-spacing:1.6px;text-anchor:middle;opacity:.75}.sn-boot{fill:#13263d}.sn-leg text{font-size:12px;fill:#6f6a5f;font-weight:600}\
 .sn-deck line{stroke:#e4dccd;stroke-width:1}\
 .sn-band{fill:transparent}\
 .sn-deck.cur .sn-band{fill:rgba(217,84,43,.10)}\
@@ -570,7 +589,7 @@ function mount(el,opt){
   }
   if(!q&&r)h+=item(r,'room',true);
   var hit=P.filter(function(p){return !q||digits.length>=4?!q:((p.zh+' '+p.en+' '+p.kw).toLowerCase().indexOf(q)>=0||String(p.d)===q||q===p.d+'樓');});
-  if(q&&!digits&&!hit.length)h+='<div class="sn-empty">找不到「'+esc(q)+'」。可以試試：自助餐、泳池、劇院、SPA、熱療、服務台。</div>';
+  if(q&&!digits&&!hit.length)h+='<div class="sn-empty">找不到「'+esc(q)+'」。可以試試：自助餐、泳池、躺椅、大電視、SPA、熱療、服務台。</div>';
   DECKS.forEach(function(d){var ps=hit.filter(function(p){return p.d===d;}).sort(function(a,b){return a.f-b.f;});
    if(ps.length)h+='<div class="sn-gh">'+d+' 樓<span>'+DECK_INFO[d]+'</span></div>'+ps.map(function(p){return item(p,p.id);}).join('');});
   $('.sn-res').innerHTML=h;
