@@ -573,6 +573,109 @@ body.printing .plan .wxday{padding:3px 10px;border-radius:6px;margin-bottom:5px}
 body.printing .wx-temp{font-size:16px}
 body.printing .wx-foot{margin-top:2px;padding-top:2px}
 body.printing .wxmore{display:none}
+/* ===== 航海日誌・行程卡（20261211-ui4）：卡片同頂部米白／夜航配色、線條圖示、交通改分段按鈕；列印沿用舊樣式 ===== */
+body:not(.printing) .ico{display:inline-block}
+body:not(.printing) .tl{margin-left:16px;padding-left:18px;border-left:2px solid var(--line)}
+body:not(.printing) .stop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px 14px;margin:0 0 12px}
+body:not(.printing) .stopnum{left:-34px;top:10px;width:28px;height:28px;background:var(--ink);color:var(--onink);border:3px solid var(--bg);box-shadow:none;font-size:13.5px;font-variant-numeric:tabular-nums}
+body:not(.printing) .stopnum.skipnum{background:var(--bg2);color:var(--muted);border-color:var(--bg)}
+body:not(.printing) .stopnum .ico{width:13px;height:13px}
+body:not(.printing) .stop.now{outline:2px solid var(--accent);outline-offset:-1px}
+body:not(.printing) .stop.now .stopnum{background:var(--accent);color:#fff}
+body:not(.printing) .stoptime{color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;min-height:30px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding-right:150px}
+body:not(.printing) .stop.now .stoptime{color:var(--accent)}
+body:not(.printing) .stop h3{color:var(--ink);font-size:16.5px;font-weight:800;line-height:1.4;margin:4px 0 2px}
+body:not(.printing) .stop .sub{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+body:not(.printing) .tag-ok,body:not(.printing) .tag-warn,body:not(.printing) .tag-skip{background:none;border:1px solid currentColor;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;line-height:1.6}
+body:not(.printing) .tag-ok{color:var(--good)}
+body:not(.printing) .tag-warn{color:var(--bad)}
+body:not(.printing) .tag-skip{color:var(--muted)}
+/* 右上：時段、地圖、天氣 */
+body:not(.printing) .stopright{right:12px;top:12px;gap:4px}
+body:not(.printing) .slotbtn,body:not(.printing) .pinbtn{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:30px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font-size:12.5px;font-weight:700}
+body:not(.printing) .slotbtn{padding:0 8px 0 6px}
+body:not(.printing) .pinbtn{width:30px}
+body:not(.printing) .slotbtn .ico,body:not(.printing) .pinbtn .ico{width:15px;height:15px}
+body:not(.printing) .wxchip{display:inline-flex;align-items:center;height:30px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);color:var(--ink);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+body:not(.printing) .wxchip:empty{display:none}
+/* 照片、情報 */
+body:not(.printing) .pics img{border-radius:10px}
+body:not(.printing) .credit{color:var(--muted);font-size:11.5px}
+body:not(.printing) .pdots span{background:var(--line)}
+body:not(.printing) .pdots span.on{background:var(--ink)}
+body:not(.printing) .kvcard{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+body:not(.printing) .kv{color:var(--ink)}
+body:not(.printing) .kv .k{color:var(--muted);font-weight:700;font-size:12.5px}
+body:not(.printing) .kv+.kv{border-top:1px dashed var(--line);padding-top:6px}
+body:not(.printing) .mined{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:1px 7px;font-size:12px;font-weight:700}
+body:not(.printing) .mined .ico{width:13px;height:13px}
+body:not(.printing) .mrow{border-bottom-color:var(--line)}
+body:not(.printing) .stop .acts{gap:6px;margin-top:10px}
+body:not(.printing) .stop .acts a,body:not(.printing) .stop .acts button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font-size:12.5px;font-weight:700}
+body:not(.printing) .stop .acts .ico{width:15px;height:15px}
+body:not(.printing) .stop.now .acts .arrbtn{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+/* 週邊細部 */
+body:not(.printing) .subhint{background:var(--bg2);border:1px solid var(--line);color:var(--ink);font-weight:700;border-radius:10px}
+body:not(.printing) .subhint .ico{width:16px;height:16px}
+body:not(.printing) .stop.subopen .subhint{background:var(--bg2)}
+body:not(.printing) .subbody{border-top-color:var(--line)}
+body:not(.printing) .srow .sdur{color:var(--muted)}
+body:not(.printing) .srow.note{color:var(--warn)}
+body:not(.printing) .sleg,body:not(.printing) .sleg b{color:var(--muted)}
+body:not(.printing) .sleg .ico{width:13px;height:13px;vertical-align:-2px}
+body:not(.printing) .smbtn{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px}
+body:not(.printing) .smbtn .ico{width:13px;height:13px}
+body:not(.printing) .smbtn.on{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+body:not(.printing) .sfoot{background:var(--bg2);color:var(--muted)}
+body:not(.printing) .smapbtn{background:var(--ink);color:var(--onink)}
+/* 港口卡：不再深藍底，圖示放圓章 */
+body:not(.printing) .stop.port{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+body:not(.printing) .stop.port h3{display:flex;align-items:center;gap:9px;margin:0 0 4px;font-size:16.5px}
+body:not(.printing) .stop.port h3 .ico{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--ink);color:var(--onink);stroke-width:1.8}
+body:not(.printing) .stop.port .sub{color:var(--muted);display:block}
+body:not(.printing) .stop.port .ph{border-radius:10px;margin-top:10px}
+/* 交通：分段按鈕 */
+body:not(.printing) .legbox{margin:0 0 12px}
+body:not(.printing) .modes{gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+body:not(.printing) .mbtn{flex:1 0 58px;min-width:58px;border:0;background:none;border-radius:9px;padding:5px 2px 6px;color:var(--ink);gap:0}
+body:not(.printing) .mbtn i{display:flex;height:21px;align-items:center;line-height:0}
+body:not(.printing) .mbtn i .ico{width:19px;height:19px}
+body:not(.printing) .mbtn b{font-size:12.5px;font-weight:800}
+body:not(.printing) .mbtn small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+body:not(.printing) .mbtn.on{background:var(--ink);color:var(--onink)}
+body:not(.printing) .mbtn.on small{color:var(--onink);opacity:.8}
+body:not(.printing) .mbtn:focus-visible,body:not(.printing) .stop button:focus-visible,body:not(.printing) .stop .acts a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body:not(.printing) .mbtn:active,body:not(.printing) .stop .acts a:active,body:not(.printing) .stop button:active{transform:scale(.97)}
+body:not(.printing) .legdesc{color:var(--muted);font-size:12.5px;margin-top:6px;padding:0 4px}
+body:not(.printing) .legdesc b{color:var(--ink)}
+body:not(.printing) .legdesc .ico{width:15px;height:15px;vertical-align:-3px;margin-right:1px}
+body:not(.printing) .legbar{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:10px;align-items:center}
+body:not(.printing) .legbar b{color:var(--ink)}
+body:not(.printing) .legbar .li{display:inline-flex}
+body:not(.printing) .legbar .li .ico{width:16px;height:16px}
+/* 空檔／等待 */
+body:not(.printing) .gapbar{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:10px;font-size:12.5px;font-weight:700;padding:7px 12px;margin:0 0 12px}
+body:not(.printing) .gapbar .ico{width:16px;height:16px}
+body:not(.printing) .gapbar .gapt{color:var(--muted);font-variant-numeric:tabular-nums}
+/* 跳過 */
+body:not(.printing) .stop.skip{background:none;border-style:dashed;opacity:.8}
+body:not(.printing) .stop.skip.skipopen{background:var(--card);border-style:solid;opacity:1}
+body:not(.printing) .stop.skip .skiphead h3{color:var(--muted);font-size:15px;margin:0}
+/* 健檢、資訊、伴手禮 */
+body:not(.printing) .health,body:not(.printing) .info{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px 16px;margin:0 0 12px}
+body:not(.printing) .health h3{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--ink);margin-bottom:6px}
+body:not(.printing) .health h3 .ico{width:17px;height:17px}
+body:not(.printing) .health li{margin:2px 0}
+body:not(.printing) .health li::marker{color:var(--muted)}
+body:not(.printing) .health .bad{color:var(--bad)}
+body:not(.printing) .giftcard{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px}
+body:not(.printing) .giftcard .rec{color:var(--muted)}
+body:not(.printing) .giftcard button{background:var(--ink);color:var(--onink)}
+/* 右下工具 */
+body:not(.printing) .fab button{background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 14px rgba(19,38,61,.16)}
+body:not(.printing) .fabset button .fl{color:var(--ink)}
+body:not(.printing) .fab .fabmain{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+body:not(.printing) .fab .dbg.on{background:var(--accent);color:#fff}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js?v=20261211-ui"></script>
@@ -716,7 +819,7 @@ body.printing .wxmore{display:none}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ================= 常數 ================= */
-var ICO={doc:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',cards:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg>'};
+var ICO={walk:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10.5 21l2-6.5 2.5 2.5v4M8 11.5l2.5-3.5 3 .5 2 3 2.5.5M12.5 14.5l-1-5"/></svg>',taxi:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5v-4l2-5h11l2 5v4z"/><path d="M4.5 12.5h15M7 16.5v2M17 16.5v2M10 7.5V5.5h4v2M7.5 14.5h.01M16.5 14.5h.01"/></svg>',bus:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="2.5"/><path d="M5 11h14M8 18v2.5M16 18v2.5M8.5 14.5h.01M15.5 14.5h.01M8.5 6.5h7"/></svg>',mono:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 10h12M9.5 13h.01M14.5 13h.01M9 16l-2 5M15 16l2 5M8 19h8"/></svg>',ship:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5l2 4h13l2-4z"/><path d="M6 16.5V11h12v5.5M9 11V7.5h6V11M12 4.5v3"/></svg>',bag:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5.5h6V8M4 13h16"/></svg>',home:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>',anchor:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8.5 10.5h7"/></svg>',clock:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',nav:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11l17-7.5-7.5 17-2-7.5z"/></svg>',map:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg>',pin:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',pen:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l3.5-.8L19 7.7 16.3 5 5.3 16z"/><path d="M14.3 7l2.7 2.7"/></svg>',compass:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',check:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>',skip:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l7 5.5-7 5.5zM17 6.5v11"/></svg>',party:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',shield:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',doc:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',cards:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg>'};
 var MEMO_BASE=[
  {d:0,id:'p-prep',t:'行前準備清單',n:'證件、服裝、網路、酒水、APP 等都在「搭船準備事項」',link:'prep.html'},
  {d:0,id:'p-taxapp',t:'看懂日本退稅新制（含各店做法、APP 下載）',n:'2026-11 起先付含稅價、12/19 石垣港上船前辦理；多數店家不必先裝 APP',link:'taxfree.html'},
@@ -811,7 +914,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261211-ui3b';/* 版本紀錄：20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
+var VER='20261211-ui4';/* 版本紀錄：20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -1249,7 +1352,7 @@ function switchDay(i){curDay=DAYS[i].k;try{localStorage.setItem('ok_it_day',curD
  document.querySelectorAll('.plan').forEach(function(el){el.classList.toggle('on',el.id==='day'+i);});
  if(MAPOPEN)drawDayMap();
  window.scrollTo({top:0,behavior:'smooth'});}
-var MODEI={walk:'👣',taxi:'🚕',bus:'🚌',mono:'🚝'};
+var MODEI={walk:ICO.walk,taxi:ICO.taxi,bus:ICO.bus,mono:ICO.mono};
 var MODEW={walk:'步行',taxi:'計程車',bus:'公車',mono:'單軌'};
 function legbarHTML(C,toName){
  if(!C)return '';
@@ -1257,14 +1360,14 @@ function legbarHTML(C,toName){
  if(C.km!=null&&C.km<0.05)return '';
  if(C.min==null)return '<div class="legbar"><span class="li">❓</span><span>缺座標・'+(toName?('到「'+esc(toName)+'」'):'')+'交通未估算</span></div>';
  var dst=(toName==='返回碼頭')?'・返回碼頭':(toName?('・到「'+esc(toName)+'」'):'');
- return '<div class="legbar"><span class="li">'+(MODEI[C.mode]||'🚝')+'</span><span>'+esc(MODEW[C.mode]||C.mode)+' <b>'+fmtMin(C.min)+'</b>'+dst+'（含移動時間）'+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</span></div>';
+ return '<div class="legbar"><span class="li">'+(MODEI[C.mode]||ICO.mono)+'</span><span>'+esc(MODEW[C.mode]||C.mode)+' <b>'+fmtMin(C.min)+'</b>'+dst+'（含移動時間）'+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</span></div>';
 }
 function kvHTML(o,mc,late,di,k){
  var rows=[];
- rows.push(['⏱ 停留時間','<span style="display:inline-flex;align-items:center;gap:6px">'+fmtMin(o.min||0)+'<button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+')">✏️ 調整</button>'+'</span>']);
- if(o.from)rows.push(['🕙 預定時段',esc(o.from+(o.to?('–'+o.to):' 起'))]);
- if(o.kind)rows.push(['🎯 類型',esc(KINDN[o.kind]||o.kind)]);
- if(o.dishes&&o.dishes.length)rows.push(['🍴 推薦菜色',o.dishes.map(esc).join('<br>')]);
+ rows.push(['停留時間','<span style="display:inline-flex;align-items:center;gap:6px">'+fmtMin(o.min||0)+'<button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+')">'+ICO.pen+'調整</button>'+'</span>']);
+ if(o.from)rows.push(['預定時段',esc(o.from+(o.to?('–'+o.to):' 起'))]);
+ if(o.kind)rows.push(['類型',esc(KINDN[o.kind]||o.kind)]);
+ if(o.dishes&&o.dishes.length)rows.push(['推薦菜色',o.dishes.map(esc).join('<br>')]);
 // 含價格的情報（餐廳菜單）拆成「左：菜色／右：價格」兩欄，每項一行
 function menuHTML(s){
  var out=[];
@@ -1314,7 +1417,7 @@ function colorDesc(s){
  }).join('');
 }
  var descs=o.desc?[o.desc]:((mc&&mc.desc&&mc.desc.length)?mc.desc.slice(0,3):[]);
- if(descs.length)rows.push(['📖 情報',descs.map(function(d){return /¥\d/.test(d)?menuHTML(d):colorDesc(d);}).join('<br>')]);
+ if(descs.length)rows.push(['情報',descs.map(function(d){return /¥\d/.test(d)?menuHTML(d):colorDesc(d);}).join('<br>')]);
  if(late)rows.push(['⚠️ 提醒','<span style="color:#b3402a;font-weight:700">超過回船時間，請縮短停留或跳過</span>']);
  return '<div class="kvcard">'+rows.map(function(r){return '<div class="kv'+(r[0].indexOf('情報')>=0?' stack':'')+'"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>';}).join('')+'</div>';
 }
@@ -1372,7 +1475,7 @@ function picScroll(el){
  [].slice.call(el.children).forEach(function(c,j){var d=Math.abs(c.offsetLeft-el.scrollLeft);if(d<best){best=d;i=j;}});
  [].slice.call(dots.children).forEach(function(d,j){d.classList.toggle('on',j===i);});
 }
-function shipHTML(k){return (SHIP_EVENTS[k]||[]).map(function(e){return '<div class="stop port"><h3>🎉 '+esc(e.at)+' '+esc(e.t)+'</h3><div class="sub">'+esc(e.desc)+'</div></div>';}).join('');}
+function shipHTML(k){return (SHIP_EVENTS[k]||[]).map(function(e){return '<div class="stop port"><h3>'+ICO.party+esc(e.at)+' '+esc(e.t)+'</h3><div class="sub">'+esc(e.desc)+'</div></div>';}).join('');}
 function dayHTML(d,di){
  if(!d.plan){
   var info=d.k==='2026-12-16'
@@ -1383,11 +1486,11 @@ function dayHTML(d,di){
   var pier=esc(d.port)+'港（碼頭依船方公告）',pimg=PORTIMG[d.port]?('<img class="ph" loading="lazy" src="'+PORTIMG[d.port]+'" alt="'+pier+'">'):'';
   return dayHeadHTML(d,[['到港',d.arr],['下船','依公告'],['解散','通關後']],' 返抵')
    +'<div class="tl">'
-   +'<div class="stop port"><h3>🚢 抵港</h3><div class="sub">'+d.arr+' 靠港・'+pier+'</div>'+pimg+'</div>'
-   +'<div class="stop port"><h3>🧳 下船・入境通關</h3><div class="sub">依船方前一晚公告的時段分批下船，領行李後過證照查驗、海關與動植物檢疫。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/West%20Passenger%20Terminal%2C%20Port%20of%20Keelung%2020140909%20night.jpg?width=960" alt="基隆港西岸旅客中心" onerror="this.style.display=\'none\'"></div>'
-   +'<div class="stop port"><h3>🏠 解散</h3><div class="sub">通關後在港區解散，各自返家。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/South%20Entrance%2C%20TRA%20Keelung%20Station%2020190502.jpg?width=960" alt="基隆車站" onerror="this.style.display=\'none\'"></div>'
+   +'<div class="stop port"><h3>'+ICO.ship+'抵港</h3><div class="sub">'+d.arr+' 靠港・'+pier+'</div>'+pimg+'</div>'
+   +'<div class="stop port"><h3>'+ICO.bag+'下船・入境通關</h3><div class="sub">依船方前一晚公告的時段分批下船，領行李後過證照查驗、海關與動植物檢疫。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/West%20Passenger%20Terminal%2C%20Port%20of%20Keelung%2020140909%20night.jpg?width=960" alt="基隆港西岸旅客中心" onerror="this.style.display=\'none\'"></div>'
+   +'<div class="stop port"><h3>'+ICO.home+'解散</h3><div class="sub">通關後在港區解散，各自返家。</div><img class="ph" loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/South%20Entrance%2C%20TRA%20Keelung%20Station%2020190502.jpg?width=960" alt="基隆車站" onerror="this.style.display=\'none\'"></div>'
    +'</div>'
-   +'<div class="health"><h3>🛂 回台禁帶</h3><ul><li>肉類製品（含肉鬆、肉乾、含肉月餅）一律不可帶，初犯罰 20 萬</li><li>新鮮蔬果、生乳、種子苗木不可帶</li><li>酒類免稅 1.5 公升、捲菸 200 支，超量主動申報</li></ul></div>';
+   +'<div class="health"><h3>'+ICO.shield+'回台禁帶</h3><ul><li>肉類製品（含肉鬆、肉乾、含肉月餅）一律不可帶，初犯罰 20 萬</li><li>新鮮蔬果、生乳、種子苗木不可帶</li><li>酒類免稅 1.5 公升、捲菸 200 支，超量主動申報</li></ul></div>';
  }
  var it=PLAN.items[d.k],seq=flatOf(d);
  var tm=hm(dayOff(d));if(tm==null)tm=8*60;
@@ -1397,18 +1500,18 @@ function dayHTML(d,di){
  var h=dayHeadHTML(d,cells);
  h+='<div class="wxcard wxday" data-di="'+di+'"><div class="wx-wait">天氣讀取中…</div></div>';
  h+='<div class="tl">';
- h+='<div class="stop port"><h3>'+(d.arr?'🚢 下船':'⚓ 集合')+'</h3><div class="sub">'+(d.arr?esc('到港 '+d.arr+'・下船 '+hm2s(tm)+'・碼頭：'):(hm2s(tm)+'・集合點：'))+esc((PORT[d.port]||{}).n||d.port)+'</div>'+(PORTIMG[d.port]?('<img class="ph" loading="lazy" src="'+PORTIMG[d.port]+'" onerror="this.style.display=\'none\'">'):'')+'</div>';
+ h+='<div class="stop port"><h3>'+(d.arr?ICO.ship+'下船':ICO.anchor+'集合')+'</h3><div class="sub">'+(d.arr?esc('到港 '+d.arr+'・下船 '+hm2s(tm)+'・碼頭：'):(hm2s(tm)+'・集合點：'))+esc((PORT[d.port]||{}).n||d.port)+'</div>'+(PORTIMG[d.port]?('<img class="ph" loading="lazy" src="'+PORTIMG[d.port]+'" onerror="this.style.display=\'none\'">'):'')+'</div>';
  var list=[],key='in',n=0,pendGaps=[];
  seq.forEach(function(x,k){
   var isAct=!x.o.skip;
   var isGap=!!x.o.gap;
   var nm=String(x.o.t).replace(/✅/g,'').trim();
   if(isGap){
-   if(x.o.skip){list.push({k:k,o:x.o,s:null,e:null,skip:true});h+='<div class="gapbar" style="opacity:.55">⏳ '+esc(nm.replace(/^⏳\s*/,''))+'（已跳過）</div>';return;}
+   if(x.o.skip){list.push({k:k,o:x.o,s:null,e:null,skip:true});h+='<div class="gapbar" style="opacity:.55">'+ICO.clock+esc(nm.replace(/^⏳\s*/,''))+'（已跳過）</div>';return;}
    if(x.o.after){pendGaps.push({x:x,k:k});return;}
    var gs=tm,ge=tm+(+x.o.min||0);tm=ge;
    list.push({k:k,o:x.o,s:gs,e:ge});
-   h+='<div class="gapbar">⏳ '+esc(nm.replace(/^⏳\s*/,''))+'・'+fmtMin(x.o.min||0)+'（交通前）<span class="gapt">'+hm2s(gs)+'–'+hm2s(ge)+'</span></div>';
+   h+='<div class="gapbar">'+ICO.clock+esc(nm.replace(/^⏳\s*/,''))+'・'+fmtMin(x.o.min||0)+'（交通前）<span class="gapt">'+hm2s(gs)+'–'+hm2s(ge)+'</span></div>';
    return;
   }
   var C=cache.legs[d.k+':'+key];
@@ -1418,11 +1521,11 @@ function dayHTML(d,di){
    pendGaps.forEach(function(g){
     var gs2=tm,ge2=tm+(+g.x.o.min||0);tm=ge2;
     list.push({k:g.k,o:g.x.o,s:gs2,e:ge2});
-    h+='<div class="gapbar">⏳ '+esc(String(g.x.o.t).replace(/✅/g,'').replace(/^⏳\s*/,''))+'・'+fmtMin(g.x.o.min||0)+'（交通後）<span class="gapt">'+hm2s(gs2)+'–'+hm2s(ge2)+'</span></div>';
+    h+='<div class="gapbar">'+ICO.clock+esc(String(g.x.o.t).replace(/✅/g,'').replace(/^⏳\s*/,''))+'・'+fmtMin(g.x.o.min||0)+'（交通後）<span class="gapt">'+hm2s(gs2)+'–'+hm2s(ge2)+'</span></div>';
    });
    pendGaps=[];
    var nb=hm(x.o.from||x.o.notBefore);
-   if(nb!=null&&tm<nb){h+='<div class="gapbar">⏳ 等待 '+fmtMin(nb-tm)+'<span class="gapt">至 '+hm2s(nb)+'</span></div>';tm=nb;}
+   if(nb!=null&&tm<nb){h+='<div class="gapbar">'+ICO.clock+'等待 '+fmtMin(nb-tm)+'<span class="gapt">至 '+hm2s(nb)+'</span></div>';tm=nb;}
   }
   var ARV=(!NOARR&&isAct)?arrOf(d.k)[k]:null;var pS=tm;
   if(!NOARR&&isAct&&NOWOVR&&DBGAT&&DBGAT.dk===d.k&&DBGAT.k===k){var _nm=Math.round((NOWOVR-dayStart(d))/60000),_mn=+x.o.min||0;var _base=ARV!=null?ARV:pS;if(_nm>=_base+_mn)ARV=_nm-_mn+1;}
@@ -1433,14 +1536,14 @@ function dayHTML(d,di){
   var late=(isAct&&byt!=null&&e>byt);
   var kind=x.o.kind||'';
   var tags='';
-  if(x.o.skip)tags+='<span class="tag-skip">⏭ 已跳過</span>';
-  else if(agreed(x.o))tags+='<span class="tag-ok">✅ 已確認</span>';
-  if(x.o.place&&dayPlaceOf(d)&&x.o.place!==dayPlaceOf(d))tags+='<span class="tag-warn">⚠️ 非本港</span>';
+  if(x.o.skip)tags+='<span class="tag-skip">已跳過</span>';
+  else if(agreed(x.o))tags+='<span class="tag-ok">已確認</span>';
+  if(x.o.place&&dayPlaceOf(d)&&x.o.place!==dayPlaceOf(d))tags+='<span class="tag-warn">非本港</span>';
   var acts='';
   var c=coordOf(x.o);
-  if(c)acts+='<a href="https://www.google.com/maps/dir/?api=1&destination='+c[0]+','+c[1]+'&travelmode=walking" target="_blank" rel="noopener">📍 導航</a>';
-  acts+='<button onclick="switchDay('+di+');openMap()">🗺 地圖</button>';
-  if(isAct&&byt!=null)acts+=(ARV!=null?'<button onclick="clearArrive('+di+','+k+')">↩ 取消到達</button>':'<button class="arrbtn" onclick="markArrive('+di+','+k+')">📍 按此記錄抵達</button>');
+  if(c)acts+='<a href="https://www.google.com/maps/dir/?api=1&destination='+c[0]+','+c[1]+'&travelmode=walking" target="_blank" rel="noopener">'+ICO.nav+'導航</a>';
+  acts+='<button onclick="switchDay('+di+');openMap()">'+ICO.map+'地圖</button>';
+  if(isAct&&byt!=null)acts+=(ARV!=null?'<button onclick="clearArrive('+di+','+k+')">↩ 取消到達</button>':'<button class="arrbtn" onclick="markArrive('+di+','+k+')">'+ICO.pin+'按此記錄抵達</button>');
   var mc=matchCard(x.o);
   var pics=[];
   function addPic(u){if(u&&pics.indexOf(u)<0&&pics.length<3)pics.push(u);}
@@ -1454,18 +1557,18 @@ function dayHTML(d,di){
    SP.forEach(function(a){if(a[0].test(x.o.t||''))addPic(FP+encodeURIComponent(a[1])+'?width=960');});}
   var hasSub=!!(x.o.sub&&x.o.sub.length);
   var body=''
-   +'<div class="stopright">'+(isAct?'<button class="slotbtn" title="調整時段（幾點開始、幾點結束）" aria-label="調整時段" onclick="event.stopPropagation();openSlotEdit('+di+','+k+',\''+hm2s(s)+'\',\''+hm2s(e)+'\')">🕙 時段</button>':'')+(c?('<button class="pinbtn" title="在地圖看" onclick="event.stopPropagation();switchDay('+di+');openMap()">📌</button>'):'')+'<span class="wxchip" data-di="'+di+'" data-k="'+k+'"></span></div>'
+   +'<div class="stopright">'+(isAct?'<button class="slotbtn" title="調整時段（幾點開始、幾點結束）" aria-label="調整時段" onclick="event.stopPropagation();openSlotEdit('+di+','+k+',\''+hm2s(s)+'\',\''+hm2s(e)+'\')">'+ICO.clock+'時段</button>':'')+(c?('<button class="pinbtn" title="在地圖看" aria-label="在地圖看" onclick="event.stopPropagation();switchDay('+di+');openMap()">'+ICO.map+'</button>'):'')+'<span class="wxchip" data-di="'+di+'" data-k="'+k+'"></span></div>'
    +'<div class="stoptime">'+(isAct?(hm2s(s)+'–'+hm2s(e)):'已跳過・不列入時間')+(ARV!=null?('<span class="arrv">實際 '+hm2s(ARV)+' 到'+(ARV>pS?('・延誤 '+fmtMin(ARV-pS)):'')+'</span>'):'')+'</div>'
    +'<h3>'+(isAct?(n+'. '):'')+esc(nm)+'</h3>'
    +'<div class="sub">'+(kind?(esc(KINDN[kind]||kind)+(x.o.place?('・'+esc(placeName(x.o.place))):'')+' '):'')+tags+'</div>'
    +(pics.length?picsHTML(pics,x.o.imgc):'')
    +kvHTML(x.o,mc,late,di,k)
-   +(hasSub?('<div class="subhint">🧭 週邊細部行程 '+x.o.sub.length+' 項・點卡片展開<span class="chev">▾</span></div><div class="subbody" id="sub-'+di+'-'+k+'"></div>'):'')
+   +(hasSub?('<div class="subhint">'+ICO.compass+'週邊細部行程 '+x.o.sub.length+' 項・點卡片展開<span class="chev">▾</span></div><div class="subbody" id="sub-'+di+'-'+k+'"></div>'):'')
    +'<div class="acts">'+acts+'</div>';
   if(x.o.skip){
    var cn=nm.replace(/（[^）]*）/g,'').trim()||nm;
    h+='<div class="stop skip" id="stop-'+di+'-'+k+'" onclick="skipTap(event,'+di+','+k+')" title="點一下展開／收合">'
-    +'<div class="skiphead"><div class="stopnum skipnum">⏭</div><h3>'+esc(cn)+'</h3></div>'
+    +'<div class="skiphead"><div class="stopnum skipnum">'+ICO.skip+'</div><h3>'+esc(cn)+'</h3></div>'
     +'<div class="skipfull">'+body+'</div>'
     +'</div>';
   }else{
@@ -1476,28 +1579,28 @@ function dayHTML(d,di){
  pendGaps.forEach(function(g){
   var gs2=tm,ge2=tm+(+g.x.o.min||0);tm=ge2;
   list.push({k:g.k,o:g.x.o,s:gs2,e:ge2});
-  h+='<div class="gapbar">⏳ '+esc(String(g.x.o.t).replace(/✅/g,'').replace(/^⏳\s*/,''))+'・'+fmtMin(g.x.o.min||0)+'（交通後）<span class="gapt">'+hm2s(gs2)+'–'+hm2s(ge2)+'</span></div>';
+  h+='<div class="gapbar">'+ICO.clock+esc(String(g.x.o.t).replace(/✅/g,'').replace(/^⏳\s*/,''))+'・'+fmtMin(g.x.o.min||0)+'（交通後）<span class="gapt">'+hm2s(gs2)+'–'+hm2s(ge2)+'</span></div>';
  });
  var CO=cache.legs[d.k+':out'];
  if(CO&&by)h+=legboxHTML(d.k,'out',CO,'返回碼頭');
  if(CO&&CO.min!=null)tm+=CO.min;
  if(NOARR)PLANRET[d.k]=tm;else LASTRET[d.k]=tm;
  var pimg=(PORTIMG2[d.port]||PORTIMG[d.port])?('<img class="ph" loading="lazy" src="'+(PORTIMG2[d.port]||PORTIMG[d.port])+'" onerror="this.style.display=\'none\'">'):'';
- h+= by?('<div class="stop port"><h3>🚢 上船</h3><div class="sub">上船 '+by+(d.dep?('・離港 '+d.dep):'')+'・預估返抵碼頭 '+hm2s(tm)+'（緩衝 '+fmtMin(Math.max(0,byt-tm))+(tm>byt?'・⚠️ 已超過':'')+'）</div>'+pimg+'</div>')
- :('<div class="stop port"><h3>🚢 啟航</h3><div class="sub">'+(d.dep?('離港 '+d.dep):'')+'・登船後自由活動</div>'+pimg+'</div>');
+ h+= by?('<div class="stop port"><h3>'+ICO.ship+'上船</h3><div class="sub">上船 '+by+(d.dep?('・離港 '+d.dep):'')+'・預估返抵碼頭 '+hm2s(tm)+'（緩衝 '+fmtMin(Math.max(0,byt-tm))+(tm>byt?'・⚠️ 已超過':'')+'）</div>'+pimg+'</div>')
+ :('<div class="stop port"><h3>'+ICO.ship+'啟航</h3><div class="sub">'+(d.dep?('離港 '+d.dep):'')+'・登船後自由活動</div>'+pimg+'</div>');
  h+=shipHTML(d.k);
  h+='</div>';
  TIMES[d.k]=list.slice().sort(function(a,b){return ((a.s==null)?1e9:a.s)-((b.s==null)?1e9:b.s);});
  var t=cache.totals[d.k]||{used:0,cap:null,over:0,miss:false};
  var skipped=seq.filter(function(x){return x.o.skip;}).length;
  var cross=seq.filter(function(x){return x.o.place&&dayPlaceOf(d)&&x.o.place!==dayPlaceOf(d);}).length;
- var hh='<div class="health"><h3>🩺 行程健檢</h3><ul>';
+ var hh='<div class="health"><h3>'+ICO.check+'行程健檢</h3><ul>';
  hh+='<li>已排 <b>'+fmtMin(t.used)+'</b>'+(t.cap!=null?('／可用 <b>'+fmtMin(t.cap)+'</b>（餘 '+fmtMin(Math.max(0,t.cap-t.used))+'）'):'（當日無固定時段上限）')+'</li>';
  if(byt!=null)hh+='<li>預估返抵碼頭 '+hm2s(tm)+'・回船緩衝 <b>'+fmtMin(Math.max(0,byt-tm))+'</b>'+(tm>byt?' <span class="bad">（超過！請刪減行程）</span>':'')+'</li>';
  if(t.over>0)hh+='<li class="bad">⚠️ 超過可用時間 '+fmtMin(t.over)+'（請縮短停留或跳過項目）</li>';
  if(t.miss)hh+='<li class="bad">⚠️ 有項目缺座標，交通未估算</li>';
  if(cross)hh+='<li class="bad">⚠️ '+cross+' 項不在本港（不列入路線）</li>';
- if(skipped)hh+='<li>⏭ 已跳過 '+skipped+' 項（不列入路線與時間）</li>';
+ if(skipped)hh+='<li>已跳過 '+skipped+' 項（不列入路線與時間）</li>';
  hh+='<li>停留時間與交通為估算，出發前請複查船方公告</li></ul></div>';
  h+=hh;
  return h;
@@ -1887,7 +1990,7 @@ function buildSubBody(di,k){
     }).join('');
     h+='<div class="sleg">'+(canEdit()?'<span class="smodes">'+sbtns+'</span>':'<span>'+(MODEI[cur]||'')+' '+esc(MODEW[cur]||cur)+' <b>'+fmtMin(C.min)+'</b></span>')+(C.km!=null?('・'+C.km.toFixed(1)+'km'):'')+'</div>';
    }
-   h+='<div class="sitem"><div class="srow'+(s.note?' note':'')+'"><span class="snm">'+(s.note?'📝 ':((locNo(i)||'·')+'. '))+esc(s.t)+'</span><span class="sdur">'+(s.note?'註解':('+'+fmtMin(t)+'・停留 '+fmtMin(s.min||0)+' <button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+','+i+')">✏️</button>'))+'</span></div>';
+   h+='<div class="sitem"><div class="srow'+(s.note?' note':'')+'"><span class="snm">'+(s.note?'📝 ':((locNo(i)||'·')+'. '))+esc(s.t)+'</span><span class="sdur">'+(s.note?'註解':('+'+fmtMin(t)+'・停留 '+fmtMin(s.min||0)+' <button class="mined" title="調整停留時間" aria-label="調整停留時間" onclick="event.stopPropagation();openMinEdit('+di+','+k+','+i+')">'+ICO.pen+'</button>'))+'</span></div>';
    var spics=[],smc=matchCard(s);
    function addSPic(u){if(u&&spics.indexOf(u)<0&&spics.length<3)spics.push(u);}
    if(s.imgs&&s.imgs.length)s.imgs.forEach(addSPic);
@@ -2570,7 +2673,7 @@ var TOUR=[
  ['#btnDl','⬇ 下載','離線行程檔（沒網路也能開）或 PDF。出發前先存一份到手機。'],
  ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
  ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車或公車（那霸另有單軌），時間會跟著重算。離島公車班次少，等車抓 30 分鐘。'],
- ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上「🕙 時段」可改開始／結束時間，按「調整」可改停留時間，大家同步看到；按「導航」開 Google 地圖。'],
+ ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上「時段」可改開始／結束時間，按「調整」可改停留時間，大家同步看到；按「導航」開 Google 地圖。'],
  ['#fabMain','☰ 工具','右下角這顆點開有：地圖、定位、備忘錄、採買。紅色數字＝今天待辦的備忘。'],
  ['#fabPress','時間壓力','左條＝回船扣打剩多少，右條＝離最後登船還有多久；數字是扣打剩幾分。點開看詳情。'],
  ['#fabDbg','🐞 模擬時間','測試用：選某天某站、拖時間，看延誤後行程怎麼順延。'],
