@@ -378,6 +378,8 @@ function emOf(c){var k=c.charCodeAt(0);
 function wOf(t){var w=0;for(var i=0;i<t.length;i++)w+=emOf(t[i]);return w*1.05;}
 function wrapLab(t,max){
  if(wOf(t)<=max)return [t];
+ /* 英文單字不從中間切（SWAROVSKI 不要變 SWAR/OVSKI），稍長一點就單行放 */
+ if(t.indexOf(' ')<0&&/^[\x20-\x7e’]+$/.test(t)&&wOf(t)<=max*1.5)return [t];
  var best=null,i,a,b,m,sp=[];for(i=1;i<t.length-1;i++)if(t[i]===' ')sp.push(i);
  if(sp.length)sp.forEach(function(i){a=t.slice(0,i);b=t.slice(i+1);m=Math.max(wOf(a),wOf(b));if(!best||m<best[0])best=[m,[a,b]];});
  else for(i=1;i<t.length;i++){a=t.slice(0,i);b=t.slice(i);m=Math.max(wOf(a),wOf(b));if(!best||m<best[0])best=[m,[a,b]];}
@@ -488,7 +490,7 @@ color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microso
 .pm-sub .pm-chip{padding:5px 11px;font-size:13.5px}\
 .pm-map{background:var(--bg);padding:8px 0 0;margin-top:8px;border-bottom:1px solid var(--line)}\
 .pm-mw{position:relative}\
-.pm-zoom{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:2}\
+.pm-zoom{position:absolute;right:10px;bottom:14px;display:flex;gap:6px;z-index:2}\
 .pm-zoom button{width:42px;height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:21px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);display:grid;place-items:center}\
 .pm-zoom button.all{font-size:12px;font-weight:800}\
 .pm-floors{display:flex;gap:6px;padding:0 12px 6px;align-items:center}\
@@ -568,7 +570,7 @@ function mount(el,opt){
  opt=opt||{};
  if(!document.getElementById('pm-css')){var stl=document.createElement('style');stl.id='pm-css';stl.textContent=CSS;document.head.appendChild(stl);}
  var st={f:'1F',g:'',cat:'',q:'',hi:false,tax:false,pop:false,sel:null,active:false,match:{},fac:true,z:0};
- try{var saved=JSON.parse(sessionStorage.getItem('pm_state')||'null');if(saved&&VIEW[saved.f])st.f=saved.f;if(saved&&saved.z>0)st.z=saved.z;}catch(e){}
+ try{var saved=JSON.parse(sessionStorage.getItem('pm_state')||'null');if(saved&&VIEW[saved.f])st.f=saved.f;}catch(e){}
  var STAR_SVG='<svg viewBox="-5 -5 10 10" aria-hidden="true"><circle r="4.8" fill="var(--pop)"/><path d="'+STAR+'" fill="#fff"/></svg>';
  el.classList.add('pm');
  function syncDark(){var d=false;try{var v=localStorage.getItem('ok_it_dark');d=v==='1'||(v==null&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){}el.classList.toggle('dark',d);}
@@ -639,7 +641,7 @@ function mount(el,opt){
   var box=$('pms'),keep=box.scrollLeft;
   box.innerHTML=svgFloor(st.f,st);sizeMap();box.scrollLeft=keep;
  }
- function save(){try{sessionStorage.setItem('pm_state',JSON.stringify({f:st.f,z:st.z}));}catch(e){}}
+ function save(){try{sessionStorage.setItem('pm_state',JSON.stringify({f:st.f}));}catch(e){}}
  function tagsOf(s){
   return '<span class="pm-tag z '+s.zone+'">'+s.f+' '+ZONE[s.zone]+'</span>'+(s.tax?'<span class="pm-tag t">可免稅</span>':'')+(s.hi?'<span class="pm-tag h">💎 高單價</span>':'')+(s.pop?'<span class="pm-tag p">人氣：'+POP_N+' 篇台灣文章有 '+s.pop+' 篇提到</span>':'');
  }
@@ -696,7 +698,7 @@ function mount(el,opt){
  function select(i,fromMap){
   var s=SHOPS[i];if(!s)return;
   if(st.sel===i&&fromMap){st.sel=null;paint();return;}
-  var moved=s.f!==st.f;st.sel=i;if(moved)st.f=s.f;paint();if(!fromMap||moved)centerOn(s,true);
+  var moved=s.f!==st.f;st.sel=i;if(moved)st.f=s.f;if(!fromMap&&st.z<zDef()*.8)st.z=zDef();paint();if(!fromMap||moved)centerOn(s,true);
   if(!fromMap){var mp=el.querySelector('.pm-map');var top=mp.getBoundingClientRect().top;if(top<-5||top>innerHeight*.5)mp.scrollIntoView({block:'start',behavior:'smooth'});}
  }
  function autoFloor(){
