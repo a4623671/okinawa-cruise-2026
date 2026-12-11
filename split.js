@@ -459,19 +459,18 @@
     }
     function fail(st) { var e = new Error("http"); e.status = st; e.body = ""; throw e; }
     /* 先走同步服務（金鑰放在 Worker，不在網頁）；服務還沒有這條路時才用手機自己的金鑰 */
-    function viaProxy(data, retried) {
+    function viaProxy(data) {
       if (!window.TripData || !TripData.gemini) return Promise.resolve(null);
       return TripData.gemini(reqBody(data)).then(function (res) {
         if (!res) return null;
         if (res.ok) return res.data;
-        if (res.status === 401 && !retried && TripData.askKey && TripData.askKey()) return viaProxy(data, true);
-        if (res.status === 401) { var e = new Error("auth"); e.auth = true; throw e; }
-        if (res.status === 503) return null;
+        /* 辨識不跳通行碼視窗：服務還沒更新（回 401）或沒設金鑰（503）時，改看手機有沒有自己的金鑰 */
+        if (res.status === 401 || res.status === 403 || res.status === 503) return null;
         return fail(res.status);
       });
     }
     function viaOwnKey(data) {
-      key = askGKey(false);
+      key = load(LS_GKEY, "");
       if (!key) { var e = new Error("nokey"); e.nokey = true; throw e; }
       return ask(data, 0);
     }
@@ -489,7 +488,7 @@
       });
     }
     shrink(file).then(function (data) {
-      return viaProxy(data, false).then(function (j) { return j || viaOwnKey(data); });
+      return viaProxy(data).then(function (j) { return j || viaOwnKey(data); });
     }).then(function (j) {
       var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
       var txt = t.map(function (p) { return p.text || ""; }).join("");
@@ -504,11 +503,10 @@
       scanMsg("填好了" + (s.total ? "：總額 " + fmt(s.total, s.cur || $("fCur").value) : "") + "，" + s.items.length + " 個品項。請對一下金額再儲存。");
     }).catch(function (e) {
       var b = String(e && e.body || "");
-      if (e && e.nokey) scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true);
-      else if (e && e.auth) scanMsg("要先輸入同步通行碼才能辨識，或按「換金鑰」貼自己的金鑰。", true);
+      if (e && e.nokey) scanMsg("辨識服務暫時不能用，先手動填，晚點再試。", true);
       else if (e && e.message === "img") scanMsg("這個檔案打不開，請用相機拍或選一張照片。", true);
       else if (e && (e.status === 400 && /API_KEY|api key/i.test(b) || e.status === 401 || e.status === 403)) scanMsg("金鑰不能用，按「換金鑰」重新貼一次。", true);
-      else if (e && e.status === 429) scanMsg("Gemini 用量到上限了，等一下再試，或先手動填。", true);
+      else if (e && e.status === 429) scanMsg("辨識太頻繁或用量到上限了，等一分鐘再試，或先手動填。", true);
       else if (e && e.status === 404) scanMsg("找不到辨識模型，先手動填。", true);
       else if (e && e.status) scanMsg("辨識失敗（代碼 " + e.status + "），先手動填。", true);
       else if (e instanceof SyntaxError) scanMsg("辨識結果看不懂，再拍一次或手動填。", true);
@@ -517,6 +515,8 @@
   }
   $("scanBtn").onclick = function () { $("scanFile").click(); };
   $("scanKey").onclick = function () { if (askGKey(true)) scanMsg("金鑰已換好，只存在這支手機。"); };
+  /* 辨識走 Worker，不用自己的金鑰；只有以前存過自己金鑰的手機才顯示「換金鑰」 */
+  $("scanKey").hidden = !load(LS_GKEY, "");
   $("scanFile").onchange = function () { if (this.files && this.files[0]) scan(this.files[0]); };
 
   $("addBtn").onclick = function () { openForm(null); };

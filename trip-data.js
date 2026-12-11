@@ -82,7 +82,7 @@
     });
   }
 
-  // 拍收據辨識：金鑰放在 Worker 的 secret，網頁只帶通行碼。
+  // 拍收據辨識：金鑰放在 Worker 的 secret，不需要通行碼（有的話照樣帶上，Worker 不看）。
   // 回傳 null 表示代理還沒上線（或連不上），呼叫端改用手機自己的金鑰。
   async function gemini(body) {
     if (!service) return null;
