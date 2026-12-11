@@ -34,7 +34,9 @@ const NAHA_CARDS = [
     description: "オキチル逛完伴手禮區，直接拍到餐區窗外的西海岸。想各買各的午餐，可以先看二樓「フードホール」有哪些選擇。",
     tip: "先約好吃飯的樓層和集合時間。回那霸市區的交通另外留時間。",
     videos: [{ id: "AUTkIiIg5Jc", start: 608, author: "オキチル", label: "看海景餐區 10:08" }],
-    sources: [{ label: "商場設施與餐區", url: "https://www.parcocity.jp/facilities/" }],
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg?width=960",
+    imageAlt: "浦添西海岸 PARCO CITY 外觀（非海景餐區內部）",
+    sources: [{ label: "照片：Recom／CC0（Wikimedia Commons）", url: "https://commons.wikimedia.org/wiki/File:SAN-A_URASOE_WEST_COAST_PARCO_CITY.jpg" }, { label: "商場設施與餐區", url: "https://www.parcocity.jp/facilities/" }],
   },
   {
     id: "s-naha#7",
@@ -223,7 +225,8 @@ const OKINAWA_PORTS = [
         image: "https://i.ytimg.com/vi/tmq_etoWN78/hqdefault.jpg",
         imageAlt: "SuzukaChannel 宮古島伴手禮開箱的影片封面",
         videos: [{ id: "tmq_etoWN78", start: 500, author: "SuzukaChannel", label: "看開箱 08:20" }],
-        sources: [
+        price: "香蕉蛋糕 ¥820（1 條）",
+        sources: [{ label: "費用來源：GLTJP 日本旅遊指南（2026-12-11 查，價格可能變動）", url: "https://www.gltjp.com/ja/directory/item/17834/" }, 
           { label: "オレンジページ購買實記", url: "https://www.orangepage.net/opeditor/yummy/162407" },
           { label: "本店與商品", url: "https://www.montedoll.com/cakeShop/" },
         ],
@@ -235,7 +238,8 @@ const OKINAWA_PORTS = [
         description: "從人工海灘沿著水邊看伊良部大橋。宮古島動画日記的現場影片能先看海岸和橋的相對位置。",
         tip: "回船前想去這裡，白天看海就好。12/17 最晚回船 17:00，別等到日落才離開。",
         videos: [{ id: "o_rcJZ95MgU", author: "宮古島動画日記", label: "看海灘和伊良部大橋" }],
-        sources: [{ label: "沖繩觀光局海灘資訊", url: "https://www.okinawastory.jp/spot/1099" }],
+        price: "免費",
+        sources: [{ label: "費用來源：Surf Life 海灘資訊（2026-12-11 查，價格可能變動）", url: "https://www.surf-life.blue/beach/okinawa/724/" }, { label: "沖繩觀光局海灘資訊", url: "https://www.okinawastory.jp/spot/1099" }],
       },
       {
         id: "miyako-yukishio-chinsuko", catalogId: "s-naha#57", category: "帶回家",
@@ -287,7 +291,9 @@ const OKINAWA_PORTS = [
         description: "影片從洞口走進打燈的鍾乳石步道，拍了水琴窟和像龍貓的鍾乳石。現場光線與階梯先在影片看一遍，會更好安排同行步調。",
         tip: "洞裡有濕滑樓梯，穿抓地力好的鞋。從市區來回要算移動時間。",
         videos: [{ id: "rDIBi_wQfkk", start: 294, author: "旅する会社員まっひー", label: "看洞內實拍 04:54" }],
-        sources: [{ label: "鍾乳洞路線與營業資訊", url: "https://www.ishigaki-cave.com/" }],
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Ishigaki_Stalactite_Cave_%2852117117523%29.jpg?width=960",
+        imageAlt: "石垣島鍾乳洞內部打燈的鐘乳石",
+        sources: [{ label: "照片：Raita Futo／CC BY 2.0（Wikimedia Commons）", url: "https://commons.wikimedia.org/wiki/File:Ishigaki_Stalactite_Cave_(52117117523).jpg" }, { label: "鍾乳洞路線與營業資訊", url: "https://www.ishigaki-cave.com/" }],
       },
       {
         id: "ishigaki-sayoko-andagi", category: "現場吃",

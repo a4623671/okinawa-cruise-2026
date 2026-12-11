@@ -161,7 +161,7 @@ const NahaCatalog = (() => {
     return withCover({
       id: primaryId(card.id), title: card.title, group,
       category: categories[group], store: card.shopping ? card.shopping.store || card.venue : "",
-      storeSearch: card.shopping ? card.mapQuery : "", price: "",
+      storeSearch: card.shopping ? card.mapQuery : "", price: card.price || "",
       image: card.shopping?.image || card.image,
       shopping: shoppingGroups.has(group), recommendation: card, videos: card.videos,
     });
