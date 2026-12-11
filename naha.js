@@ -572,7 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const summary = document.createElement("p");
     summary.className = "muted";
-    const pricing = item.shopping && OkinawaShoppingPrices.forItem(item, title, original);
+    const pricing = item.shopping ? OkinawaShoppingPrices.forItem(item, title, original) : null;
     const hasComparison = Boolean(pricing?.offers.length);
     summary.textContent = [item.category, item.store, hasComparison ? "" : item.price].filter(Boolean).join(" · ");
     content.append(summary);
