@@ -12,23 +12,40 @@
     /* ================= 宮古島 ================= */
     {
       id: 'miyako-jinja', place: 'miyako', type: 'spot', match: ['宮古神社'],
-      label: '景點介紹', sum: '宮古島總鎮守・紅瓦社殿・御朱印約 ¥500',
+      label: '景點介紹', sum: '宮古島總鎮守・紅瓦社殿・御朱印 ¥500・御守',
       sections: [
         { tab: '介紹', kind: 'text', p: [
           '相傳 1590 年創建，是宮古島的總鎮守。紅瓦社殿很有沖繩味，旁邊有像風獅爺的守護像。',
           '晴天從山丘上看得到伊良部大橋，停留 15–30 分鐘就夠。'
         ] },
         { tab: '資訊', kind: 'facts', rows: [
-          ['御朱印', '社務所，約 9:00–17:00，約 ¥500；祭典或婚禮時可能暫停'],
+          ['御朱印', '社務所，約 9:00–17:00（另一說 16:30），¥500；祭典或婚禮時可能暫停'],
           ['地址', '宮古島市平良西里 5-1'],
           ['停車', '免費']
         ] },
+        { tab: '御朱印', kind: 'menu', items: [
+          { n: '御朱印（寫好的單張）', p: '¥500', note: '只有寫好的單張，回家自己貼進朱印帳；社務所有時沒人', img: 'goshuin' },
+          { n: '御朱印帳', p: '¥1,500', note: '封面是紅瓦社殿，背面是狛シーサー（守護獅）；價格是 2022 年資料', img: 'goshuincho' }
+        ], real: [
+          { t: '宮古神社御朱印、御朱印帳實拍（ホトカミ網友照片）', u: 'https://hotokami.jp/area/okinawa/Hyatk/Hyatktr/Dktarp/144083/goshuins/' }
+        ], tips: ['縮圖是其他神社的御朱印和朱印帳，讓你看大概的樣子；宮古神社本身的照片請點上面連結。', '社務所沒人時，御朱印和御守都買不到。'] },
         { tab: '御守', kind: 'menu', items: [
-          { n: '家內安全、交通安全御守', note: '在社務所買；圖是其他神社的御守，讓你看大概的樣子', img: 'omamori' },
-          { n: '貝殼造型開運御守', note: '宮古神社特有款，照片查不到' }
-        ], tips: ['宮古神社自家御守的照片查不到，樣式與價格以現場為準。'] }
+          { n: '家內安全、交通安全御守', p: '價格查不到', note: '在社務所買', img: 'omamori' },
+          { n: '書包造型交通安全御守', p: '價格查不到', note: '粉紅色小書包，鑰匙圈大小（2024 年網友買過）' },
+          { n: '貝殼造型結緣御守', p: '價格查不到', note: '宮古神社特有款' },
+          { n: '交通安全貼紙（貼車上）', p: '價格查不到', note: '很多當地人貼在車上' },
+          { n: '華の筒みくじ（花籤筒）', p: '價格查不到', note: '和風紙筒裡有籤和水引花，花可以當御守帶著' }
+        ], real: [
+          { t: '宮古神社書包御守實拍（Lemon8 網友貼文，2024-11）', u: 'https://www.lemon8-app.com/@trip_yu/7436700796454240824?region=jp' },
+          { t: '宮古神社授與品實拍（ホトカミ網友照片）', u: 'https://hotokami.jp/area/okinawa/Hyatk/Hyatktr/Dktarp/144083/goods/' }
+        ], tips: ['縮圖是其他神社的御守；宮古神社本身的御守照片請點上面連結，樣式與價格以現場為準。'] }
       ],
-      src: [{ t: 'JEEPE 宮古神社介紹（2026-11-06 更新）', u: 'https://www.jeepe.jp/zh_TW/articles/miyako-jinja-miyakojima-2305' }]
+      src: [
+        { t: 'JEEPE 宮古神社介紹（2026-11-06 更新）', u: 'https://www.jeepe.jp/zh_TW/articles/miyako-jinja-miyakojima-2305' },
+        { t: 'おでかけスポット 宮古神社（2022-12-15，御朱印 ¥500、朱印帳 ¥1,500）', u: 'https://odekakespots.com/miyako-jinjya/' },
+        { t: 'panipani 宮古神社（2026-12-11 查，朱印帳樣式、貝殼御守、交通安全貼紙）', u: 'https://panipani.jp/blog/miyako-shrine' },
+        { t: 'Villa 離宮 華の筒みくじ（2025-01-06）', u: 'https://www.villa-rikyu.jp/news/291/' }
+      ]
     },
     {
       id: 'miyako-kaikobo', place: 'miyako', type: 'shop', match: ['海工房'],
@@ -536,6 +553,8 @@
     kaisen: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Kaisendon.jpg/250px-Kaisendon.jpg', f: 'Kaisendon.jpg', by: '海鮮ドン', lic: 'CC BY-SA 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Kaisendon.jpg' },
     miyakosoba: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Miyako_soba.jpg/250px-Miyako_soba.jpg', f: 'Miyako soba.jpg', by: 'Tgokinawa', lic: 'CC BY-SA 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Miyako_soba.jpg' },
     soki: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Soki_soba_-_Miyako_island_-_Mar_27_2020_01-20PM.jpeg/250px-Soki_soba_-_Miyako_island_-_Mar_27_2020_01-20PM.jpeg', f: 'Soki soba - Miyako island - Mar 27 2020 01-20PM.jpeg', by: 'Nesnad', lic: 'CC BY 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Soki_soba_-_Miyako_island_-_Mar_27_2020_01-20PM.jpeg' },
+    goshuin: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Taga_Shrine_Goshuin_20210305.jpg/250px-Taga_Shrine_Goshuin_20210305.jpg', f: 'Taga Shrine Goshuin 20210305.jpg', by: '先従隗始', lic: 'CC0', pg: 'https://commons.wikimedia.org/wiki/File:Taga_Shrine_Goshuin_20210305.jpg' },
+    goshuincho: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Hoshida_Myokengu_Goshuin-cho.jpg/250px-Hoshida_Myokengu_Goshuin-cho.jpg', f: 'Hoshida Myokengu Goshuin-cho.jpg', by: 'Immanuelle', lic: 'CC BY 4.0', pg: 'https://commons.wikimedia.org/wiki/File:Hoshida_Myokengu_Goshuin-cho.jpg' },
     omamori: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Variousomamori.jpg/250px-Variousomamori.jpg', f: 'Variousomamori.jpg', by: 'Leongboy1', lic: '公有領域', pg: 'https://commons.wikimedia.org/wiki/File:Variousomamori.jpg' },
     andagi: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Sata_andagi.jpg/250px-Sata_andagi.jpg', f: 'Sata andagi.jpg', by: 'Yatobi', lic: '公有領域', pg: 'https://commons.wikimedia.org/wiki/File:Sata_andagi.jpg' },
     goya: { u: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Goya_Champuru_at_Yumenoya.jpg/250px-Goya_Champuru_at_Yumenoya.jpg', f: 'Goya Champuru at Yumenoya.jpg', by: 'Jpatokal', lic: 'CC BY-SA 3.0', pg: 'https://commons.wikimedia.org/wiki/File:Goya_Champuru_at_Yumenoya.jpg' },
@@ -589,6 +608,7 @@
     } else {
       o += (sec.p || []).map(function (t) { return '<p>' + h(t) + '</p>'; }).join('');
     }
+    if (sec.real && sec.real.length) o += '<p class="xi-real">真實照片：' + sec.real.map(function (r) { return '<a href="' + h(r.u) + '">' + h(r.t) + '</a>'; }).join('、') + '</p>';
     if (sec.tips && sec.tips.length) o += '<ul class="xi-tips">' + sec.tips.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul>';
     return o;
   }
@@ -617,6 +637,7 @@
     '.xi-menu li span{flex:1;font-weight:700}.xi-menu i{display:block;font-style:normal;font-weight:400;font-size:12px;color:#5b6b7c}.xi-menu li b{white-space:nowrap}' +
     '.xi-facts{margin:0}.xi-facts div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;padding:4px 0;border-bottom:1px solid #eef1f5}.xi-facts dt{font-weight:800}.xi-facts dd{margin:0;overflow-wrap:anywhere}' +
     '.xi-floor{margin:6px 0}.xi-floor>b{display:inline-block;background:#0e3a5d;color:#fff;border-radius:6px;padding:0 7px;font-size:12px}.xi-floor p span{display:block;font-size:12px;color:#5b6b7c}' +
+    '.xi-real{margin:6px 0 0;font-size:12.5px;overflow-wrap:anywhere}.xi-real a{color:#146b8c}' +
     '.xi-tips{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#5b6b7c}.xi-src{font-size:12px;color:#5b6b7c;overflow-wrap:anywhere}.xi-src a{color:#146b8c}' +
     '@media print{.xintro .xi-body{display:block}}';
 
