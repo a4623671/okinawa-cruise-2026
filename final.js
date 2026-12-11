@@ -1,5 +1,6 @@
 const frame = document.getElementById("final-frame");
 const day = new URLSearchParams(location.search).get("day");
+const memo = new URLSearchParams(location.search).get("memo");
 
 frame.addEventListener("load", () => {
   const child = frame.contentWindow;
@@ -15,6 +16,8 @@ frame.addEventListener("load", () => {
     }
   }
 
+  if (memo && typeof child.openMemo === "function") { memoOpened(child); }
+
   const entrance = page.querySelector('.topbar a[href="index.html"]');
   if (entrance) entrance.target = "_top";
   const planner = page.querySelector('.topbar a[href="plan.html"]');
@@ -28,6 +31,14 @@ frame.addEventListener("load", () => {
     });
   }
 });
+
+let memoDone = false;
+function memoOpened(child) {
+  if (memoDone) return;
+  memoDone = true;
+  // 首頁「回船鬧鐘」連結：直接打開備忘錄，裡面有「加到行事曆」
+  try { child.MEMOD = 0; child.openMemo(); } catch {}
+}
 
 // 離線用：第一次開啟後把行程存進手機，之後沒網路也打得開
 if ("serviceWorker" in navigator) {

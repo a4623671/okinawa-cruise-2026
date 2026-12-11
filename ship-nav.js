@@ -287,7 +287,7 @@ function iconLayer(){
   big+='<g class="sn-pi big" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+o.y.toFixed(1)+')"><circle r="14"/><text class="e" y="5.5">'+p.ic+'</text><text class="l" x="'+lx+'" y="'+ly+'" style="text-anchor:'+anc+'">'+o.lb+'</text></g>';
  });
  P.forEach(function(p){if(BIG[p.id])return;var x=X(p.f);if(hit(p.d,x-10,x+10))return;take(p.d,x-10,x+10);
-  small+='<g class="sn-pi" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+Y(p.d).toFixed(1)+')"><circle r="9.5"/><text class="e" y="4.5">'+p.ic+'</text></g>';
+  small+='<g class="sn-pi" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+Y(p.d).toFixed(1)+')"><circle class="hit" r="17" style="fill:transparent;stroke:none"/><circle r="9.5"/><text class="e" y="4.5">'+p.ic+'</text></g>';
  });
  return '<g class="sn-icons">'+small+big+'</g>';
 }
@@ -506,8 +506,8 @@ function mount(el,opt){
   }
   var m=pts[c];
   var flip=m[0]>W-90||BANKS.some(function(b){var dx=X(b.f)-m[0];return dx>8&&dx<70;});
-  h+='<g class="sn-me" style="transform:translate('+m[0]+'px,'+m[1]+'px)"><circle class="p" r="9"/><circle class="d" r="8"/><text x="'+(flip?-14:14)+'" y="-12" text-anchor="'+(flip?'end':'start')+'">'+st[c].d+'F</text></g>';
-  var rp=placeOf('room');
+  var rp=placeOf('room'),meLow=rp&&Math.abs(X(rp.f)-m[0])<60&&Math.abs(Y(rp.d)-m[1])<6;
+  h+='<g class="sn-me" style="transform:translate('+m[0]+'px,'+m[1]+'px)"><circle class="p" r="9"/><circle class="d" r="8"/><text x="'+(flip?-14:14)+'" y="'+(meLow?24:-12)+'" text-anchor="'+(flip?'end':'start')+'">'+st[c].d+'F</text></g>';
   if(rp){var rx=X(rp.f),ry=Y(rp.d);h='<g class="sn-room" transform="translate('+rx+','+ry+')"><circle r="13"/><text class="e" y="5">🛏</text><text class="l" y="-18">我們房間</text></g>'+h;}
   var nk={};nearOf(c).forEach(function(q){nk[q.id]=1;});
   $$('.sn-pi').forEach(function(x){x.classList.toggle('near',!!nk[x.getAttribute('data-k')]);});

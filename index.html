@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c2a43">
+<link rel="apple-touch-icon" href="images/app-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="沖繩郵輪">
 <title>MSC榮耀號・沖繩郵輪岸上觀光（2026/12/16–12/20）</title>
 <style>
 :root{--navy:#0c2a43;--navy2:#123a5a;--ink:#10263a;--muted:#5b6b7a;--paper:#fbf8f2;--cream:#f3ead8;--gold:#d6a85a;--line:rgba(255,255,255,.22);--r:12px}
@@ -23,6 +28,11 @@ h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:.02em}
 .route b{display:block;font-size:13px;font-weight:700;white-space:nowrap}
 .route small{display:block;font-size:11px;opacity:.65;margin-top:2px}
 .route li.now b{color:var(--gold)}
+.route a{display:block;color:inherit;text-decoration:none;padding:2px 0;border-radius:8px}
+.route a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tips{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.85)}
+.tips p+p{margin-top:4px}
+.tips a{color:var(--gold);font-weight:700}
 a.card{display:flex;gap:12px;color:var(--ink);text-decoration:none;background:var(--paper);border-radius:var(--r);padding:14px;transition:transform .12s,box-shadow .12s;outline:none}
 a.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.28)}
 a.card:active{transform:scale(.98)}
@@ -66,15 +76,16 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <div class="eyebrow">MSC 榮耀號 BELLISSIMA</div>
 <h1>沖繩五日郵輪</h1>
 <div class="top"><span class="cd" id="cd"></span>
-<div class="dl" id="dl"><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">離線下載</span><i id="dl-fill" aria-hidden="true"></i></button><small id="dl-s" aria-live="polite"></small></div>
+<div class="dl" id="dl"><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button><small id="dl-s" aria-live="polite"></small></div>
 </div>
 <ol class="route" id="route" aria-label="航程">
-<li data-d="2026-12-16"><i></i><b>基隆</b><small>12/16</small></li>
-<li class="port" data-d="2026-12-17"><i></i><b>宮古島</b><small>12/17</small></li>
-<li class="port" data-d="2026-12-18"><i></i><b>那霸</b><small>12/18</small></li>
-<li class="port" data-d="2026-12-19"><i></i><b>石垣島</b><small>12/19</small></li>
-<li data-d="2026-12-20"><i></i><b>基隆</b><small>12/20</small></li>
+<li data-d="2026-12-16"><a href="final.html?day=2026-12-16" aria-label="看 12/16 基隆 的行程"><i></i><b>基隆</b><small>12/16</small></a></li>
+<li class="port" data-d="2026-12-17"><a href="final.html?day=2026-12-17" aria-label="看 12/17 宮古島 的行程"><i></i><b>宮古島</b><small>12/17</small></a></li>
+<li class="port" data-d="2026-12-18"><a href="final.html?day=2026-12-18" aria-label="看 12/18 那霸 的行程"><i></i><b>那霸</b><small>12/18</small></a></li>
+<li class="port" data-d="2026-12-19"><a href="final.html?day=2026-12-19" aria-label="看 12/19 石垣島 的行程"><i></i><b>石垣島</b><small>12/19</small></a></li>
+<li data-d="2026-12-20"><a href="final.html?day=2026-12-20" aria-label="看 12/20 基隆 的行程"><i></i><b>基隆</b><small>12/20</small></a></li>
 </ol>
+<div class="tips"><p>⏰ 日本比台灣快 1 小時。行程上的時間都是日本時間；船上時間以每天的船上日報和廣播為準。</p><p>📅 <a href="final.html?memo=1">把回船鬧鐘加到手機行事曆</a>：每個港口提醒兩次，網頁關掉、沒網路也會響。</p><p id="a2hs">📱 先把這頁加到手機主畫面，再從主畫面打開按「整站離線」，在海上沒網路也能開。</p></div>
 <a class="card feat" href="final.html"><span class="ic">📋</span><span><span class="tag">每天必看</span><h2>岸上觀光定稿</h2><p>每天行程、目前位置、天氣與延誤扣打</p></span><span class="go" aria-hidden="true">→</span></a>
 <div class="sec">船上與行前</div>
 <div class="grid">
@@ -92,6 +103,7 @@ var port={'2026-12-17':'宮古島','2026-12-18':'那霸','2026-12-19':'石垣島
 if(n>1)txt='還有 '+n+' 天出發';else if(n===1)txt='明天出發';else if(n===0)txt='今天出發・18:00 基隆開船';
 else if(n>=-3)txt='第 '+(1-n)+' 天・今天在'+port[today];else if(n===-4)txt='今天回到基隆';else txt='旅程結束，辛苦了';
 cd.textContent=txt;
+try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)document.getElementById('a2hs').hidden=true;}catch(e){}
 [].forEach.call(document.querySelectorAll('#route li'),function(li){if(li.getAttribute('data-d')===today)li.className+=' now';});
 }catch(e){}})();
 </script>
@@ -115,8 +127,8 @@ function extra(st){return st.skipped?'，'+st.skipped+' 張圖庫照片需連網
 function show(st){
  if(st.state==='unsupported'){b.hidden=true;s.textContent='這個瀏覽器不能離線使用，請改用 Chrome 或 Safari';return;}
  if(st.state==='none'){
-  if(st.online===false)return paint('離線下載','現在沒有網路，連網後再下載','', 'dl',true);
-  return paint('離線下載','整站約 '+OfflinePack.mb(st.sizeAll||0)+' MB，建議連 Wi-Fi');}
+  if(st.online===false)return paint('整站離線','現在沒有網路，連網後再下載','', 'dl',true);
+  return paint('整站離線','整站約 '+OfflinePack.mb(st.sizeAll||0)+' MB，建議連 Wi-Fi');}
  var at=st.meta&&st.meta.at?when(st.meta.at)+' 下載':'';
  if(st.state==='ready')return paint('已可離線',at+'・'+st.total+' 個檔案都在手機'+extra(st),'ok','ok');
  if(st.state==='update'){
@@ -124,7 +136,7 @@ function show(st){
   return paint(gap?'補齊離線檔':'更新離線版',(gap?'還有 '+st.missing.length+' 個檔案沒存到':at+'・有新版')+'，'+mb(st.updateBytes),gap?'warn':'',gap?'retry':'dl');}
  if(st.state==='partial')return paint('補齊離線檔','已存 '+st.have+'/'+st.total+' 個'+(st.online?'':'，連網後再補'),'warn','retry',!st.online);
 }
-function refresh(){OfflinePack.status().then(show).catch(function(){paint('離線下載','');});}
+function refresh(){OfflinePack.status().then(show).catch(function(){paint('整站離線','');});}
 b.addEventListener('click',function(){
  if(busy)return;
  if(b.className==='ok'){s.textContent='正在逐一確認…';refresh();return;}
