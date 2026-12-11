@@ -206,29 +206,90 @@ function ride(steps,from,to,b,pref,firstWalk,transfer){
 }
 
 /* ---------- 側面圖 ---------- */
-var W=700,H=372,X0=46,XW=636,Y0=44,ROW=21;
+var W=1240,H=428,X0=14,XW=1210,Y0=70,ROW=22,DW=34;
 function X(f){return X0+f*XW;}
 function Y(d){var i=DECKS.indexOf(d);return Y0+i*ROW+ROW/2;}
-var DECK_END={19:[.1,.86],18:[.07,.88],16:[.02,.9],15:[.02,.91],14:[.03,.92],13:[.03,.925],12:[.03,.93],11:[.035,.935],10:[.04,.94],9:[.045,.945],8:[.02,.955],7:[.01,.965],6:[.02,.975],5:[.03,.985],4:[.05,.97]};
+function T(d){return Y(d)-ROW/2;}function B(d){return Y(d)+ROW/2;}
+/* 船形照 MSC 官方甲板圖側面：船尾階梯式甲板、船尾段頂上的大煙囪罩、船中段只到 16 樓、船頭段游艇俱樂部高到 19 樓、斜的船頭 */
+function P2(f,y){return X(f).toFixed(1)+' '+y.toFixed(1);}
+function hullPath(){
+ var r=ROW;
+ return 'M'+P2(0,B(4))+' L'+P2(0,T(7))+' L'+P2(.01,T(7))+' L'+P2(.01,B(15))+' L'+P2(.004,B(15))+' L'+P2(.004,T(16))
+  +' L'+P2(.074,T(16))+' L'+P2(.074,T(18))+' L'+P2(.093,T(18))+' L'+P2(.093,T(19))
+  +' L'+P2(.444,T(19))+' Q'+P2(.464,T(19))+' '+P2(.464,Y(18))+' L'+P2(.464,B(18))
+  +' L'+P2(.703,B(18))+' L'+P2(.703,T(19))+' L'+P2(.85,T(19))
+  +' L'+P2(.916,T(7))+' L'+P2(1,T(7))
+  +' Q'+P2(.992,Y(5))+' '+P2(.966,B(4))+' Z';
+}
+function slantX(y){var y0=T(19),y1=T(7);return .85+(.916-.85)*(y-y0)/(y1-y0);}
 function svgBase(){
- var s='',wy=Y(4)+ROW/2-6;
+ var s='',r=ROW,wy=B(4)-5,t=T(19);
+ s+='<defs><clipPath id="snhullclip"><path d="'+hullPath()+'"/></clipPath>'
+  +'<linearGradient id="sndome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f5"/><stop offset="1" stop-color="#c3ccd8"/></linearGradient></defs>';
  s+='<rect class="sn-sea" x="0" y="'+wy+'" width="'+W+'" height="'+(H-wy)+'"/>';
  var wv='M0 '+(wy+12);for(var wx=0;wx<W;wx+=40)wv+=' q10 -6 20 0 t20 0';s+='<path class="sn-wave" d="'+wv+'"/>';
+ /* 船尾高空步道、桅杆 */
+ s+='<path class="sn-deco" d="M'+P2(.112,t)+' L'+P2(.128,t-1.7*r)+' L'+P2(.137,t-1.6*r)+' L'+P2(.126,t)+'"/>';
+ s+='<path class="sn-deco" d="M'+P2(.762,t)+' L'+P2(.775,t-1.8*r)+' M'+P2(.773,t-1.3*r)+' L'+P2(.795,t-.9*r)+'"/>';
+ /* 水上樂園滑水道 */
+ s+='<path class="sn-slide" d="M'+P2(.15,t)+' C'+P2(.16,t-.9*r)+' '+P2(.2,t-.2*r)+' '+P2(.215,t-.8*r)+' S'+P2(.24,t-1.1*r)+' '+P2(.25,t-.5*r)+'"/>';
+ s+='<path class="sn-slide" d="M'+P2(.17,t)+' C'+P2(.18,t-1.4*r)+' '+P2(.225,t-.3*r)+' '+P2(.25,t-1.3*r)+'"/>';
+ /* 煙囪 */
+ [.262,.276,.29,.304].forEach(function(f){s+='<line class="sn-stack" x1="'+X(f)+'" y1="'+(t-1.9*r)+'" x2="'+(X(f)-4)+'" y2="'+(t-2.9*r)+'"/>';});
+ /* 船尾段的大煙囪罩 */
+ var dome='M'+P2(.236,t)+' C'+P2(.238,t-1.3*r)+' '+P2(.25,t-2.2*r)+' '+P2(.3,t-2.3*r)+' C'+P2(.37,t-2.35*r)+' '+P2(.41,t-1.3*r)+' '+P2(.418,t)+' Z';
+ s+='<path class="sn-dome" d="'+dome+'"/>';
+ s+='<clipPath id="sndomeclip"><path d="'+dome+'"/></clipPath><g clip-path="url(#sndomeclip)">';
+ for(var k=0;k<4;k++)s+='<line class="sn-domeline" x1="'+X(.23)+'" x2="'+X(.43)+'" y1="'+(t-3-k*4.2)+'" y2="'+(t-3-k*4.2)+'"/>';
+ s+='</g><circle class="sn-logo" cx="'+X(.3)+'" cy="'+(t-1.25*r)+'" r="5.5"/>';
  /* 船身 */
- var pts=[];DECKS.forEach(function(d){pts.push(X(DECK_END[d][1])+','+(Y(d)-ROW/2));});
- pts.push(X(.94)+','+(Y(4)+ROW/2));pts.push(X(.08)+','+(Y(4)+ROW/2));
- DECKS.slice().reverse().forEach(function(d){pts.push(X(DECK_END[d][0])+','+(Y(d)+ROW/2));pts.push(X(DECK_END[d][0])+','+(Y(d)-ROW/2));});
- s+='<polygon class="sn-hull" points="'+pts.join(' ')+'"/>';
- DECKS.forEach(function(d,i){var e=DECK_END[d];
-  s+='<g class="sn-deck" data-d="'+d+'"><rect class="sn-band" x="'+X(e[0])+'" y="'+(Y(d)-ROW/2)+'" width="'+(X(e[1])-X(e[0]))+'" height="'+ROW+'"/>'
-   +'<line x1="'+X(e[0])+'" x2="'+X(e[1])+'" y1="'+(Y(d)+ROW/2)+'" y2="'+(Y(d)+ROW/2)+'"/>'
-   +'<text class="sn-dn" x="'+(X0-10)+'" y="'+(Y(d)+5)+'">'+d+'</text></g>';
+ s+='<path class="sn-hull" d="'+hullPath()+'"/>';
+ s+='<g clip-path="url(#snhullclip)">';
+ /* 游艇俱樂部（官方圖的金色區） */
+ s+='<polygon class="sn-yc" points="'+X(.772)+','+T(19)+' '+X(.85)+','+T(19)+' '+X(slantX(B(13)))+','+B(13)+' '+X(.772)+','+B(13)+'"/>';
+ DECKS.forEach(function(d){
+  s+='<g class="sn-deck" data-d="'+d+'"><rect class="sn-band" x="0" y="'+T(d)+'" width="'+W+'" height="'+ROW+'"/>'
+   +(d!==4?'<line x1="0" x2="'+W+'" y1="'+B(d)+'" y2="'+B(d)+'"/>':'')+'</g>';
  });
- BANKS.forEach(function(b){var top=Y(b.hi)-ROW/2,bot=Y(b.lo)+ROW/2;
+ s+='</g><path class="sn-hullline" d="'+hullPath()+'"/>';
+ /* 慢跑步道斜坡 */
+ s+='<path class="sn-deco thin" d="M'+P2(.464,Y(18)+2)+' L'+P2(.52,B(18))+'"/>';
+ BANKS.forEach(function(b){var top=T(b.hi),bot=B(b.lo);
   s+='<g class="sn-bank"><rect x="'+(X(b.f)-7)+'" y="'+top+'" width="14" height="'+(bot-top)+'" rx="3"/><text x="'+X(b.f)+'" y="'+(top-6)+'">'+(b.id==='A'?'船尾電梯':b.id==='B'?'船中':'船頭電梯')+'</text></g>';
  });
- s+='<text class="sn-dir" x="'+X0+'" y="16">◀ 船尾 AFT</text><text class="sn-dir" x="'+(X0+XW)+'" y="16" text-anchor="end">船頭 FORWARD ▶</text>';
+ s+=iconLayer();
  return s;
+}
+/* 樓層數字（固定在左邊，不跟著左右滑） */
+function deckSvg(){
+ var s='';DECKS.forEach(function(d){s+='<g class="sn-deck" data-d="'+d+'"><text class="sn-dn" x="'+(DW-6)+'" y="'+(Y(d)+5)+'">'+d+'</text></g>';});
+ return s;
+}
+/* 設施小圖示：常去的做成有名字的大圓章，其他的小圖示，擠在一起的會略過 */
+var BIG={buffet:'自助餐',pool:'泳池',theatre:'劇院',reception:'服務台',gangway:'上下船',spa:'SPA',aqua:'水上樂園',galleria:'星空長廊',casino:'賭場'};
+var LSIDE={reception:'r'};
+function labelDeck(d){return d===4?0:DECKS[DECKS.indexOf(d)-1];}
+function iconLayer(){
+ var occ={},s='';
+ function hit(d,a,b){return (occ[d]||[]).some(function(o){return a<o[1]&&b>o[0];});}
+ function take(d,a,b){(occ[d]=occ[d]||[]).push([a,b]);}
+ BANKS.forEach(function(b){DECKS.forEach(function(d){if(d>=b.lo&&d<=b.hi)take(d,X(b.f)-9,X(b.f)+9);});});
+ var big='',small='',bigs=[];
+ P.forEach(function(p){var lb=BIG[p.id];if(!lb)return;var x=X(p.f),y=Y(p.d),w=lb.length*12+10;
+  bigs.push({p:p,lb:lb,x:x,y:y,w:w});take(p.d,x-17,x+17);
+ });
+ bigs.forEach(function(o){var p=o.p,x=o.x,w=o.w,i=DECKS.indexOf(p.d),up=DECKS[i-1],dn=DECKS[i+1],lx=0,ly,anc='middle';
+  if(LSIDE[p.id]==='r'){lx=18;ly=5;anc='start';take(p.d,x+17,x+17+w);}
+  else if(!up){ly=-19;}
+  else if(p.d!==4&&!hit(up,x-w/2,x+w/2)){ly=-19;take(up,x-w/2,x+w/2);}
+  else if(p.d===4||(dn&&!hit(dn,x-w/2,x+w/2))){ly=31;if(dn)take(dn,x-w/2,x+w/2);}
+  else{lx=18;ly=5;anc='start';take(p.d,x+17,x+17+w);}
+  big+='<g class="sn-pi big" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+o.y.toFixed(1)+')"><circle r="14"/><text class="e" y="5.5">'+p.ic+'</text><text class="l" x="'+lx+'" y="'+ly+'" style="text-anchor:'+anc+'">'+o.lb+'</text></g>';
+ });
+ P.forEach(function(p){if(BIG[p.id])return;var x=X(p.f);if(hit(p.d,x-10,x+10))return;take(p.d,x-10,x+10);
+  small+='<g class="sn-pi" data-k="'+p.id+'" transform="translate('+x.toFixed(1)+','+Y(p.d).toFixed(1)+')"><circle r="9.5"/><text class="e" y="4.5">'+p.ic+'</text></g>';
+ });
+ return '<g class="sn-icons">'+small+big+'</g>';
 }
 function pathOf(steps){return steps.map(function(s){return [X(s.f),Y(s.d)];});}
 
@@ -254,8 +315,16 @@ var CSS='\
 .sn-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}\
 .sn-qlab{font-size:12px;color:var(--muted);padding:10px 14px 0}\
 .sn-map{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 8px 4px;margin-top:8px;border-bottom:1px solid var(--line)}\
-.sn-map svg{display:block;width:100%;height:auto;max-height:34vh}\
-.sn-hull{fill:#fffdf9;stroke:#9aa7b4;stroke-width:1.4}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}\
+.sn-dirs{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted);padding:0 4px 4px}.sn-dirs .h{font-weight:500;font-size:11.5px;color:var(--accent)}.sn-dirs .h[hidden]{display:none}\
+.sn-mapwrap{display:flex;align-items:flex-start}.sn-decks{flex:none;display:block}.sn-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;border-radius:8px}\
+.sn-ship{display:block}\
+.sn-pi{cursor:pointer}.sn-pi circle{fill:#fffdf9;stroke:#c9bfae;stroke-width:1}.sn-pi .e{font-size:12.5px;text-anchor:middle}.sn-pi.big circle{stroke:#d9542b;stroke-width:2.4;fill:#fff}.sn-pi.big .e{font-size:16px}.sn-pi .l{font-size:12.5px;font-weight:800;fill:#13263d;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px;stroke-linejoin:round}\
+.sn-pi.near circle{stroke:#d9542b;stroke-width:2.6;fill:#fff3ec}.sn-pi.near{animation:snn 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.sn-pi.flash circle{fill:#ffe1d2;stroke:#d9542b;stroke-width:3}\
+@keyframes snn{50%{opacity:.55}}\
+.sn-room circle{fill:#13263d;stroke:#fff;stroke-width:2.4}.sn-room .e{font-size:15px;text-anchor:middle}.sn-room .l{font-size:12.5px;font-weight:800;fill:#13263d;text-anchor:middle;paint-order:stroke;stroke:#fffdf9;stroke-width:4px}\
+.sn-tip{display:flex;gap:10px;align-items:flex-start;margin:6px 2px 0;background:#13263d;color:#fff;border-radius:12px;padding:10px 12px}.sn-tip[hidden]{display:none}.sn-tip .i{font-size:24px;line-height:1}.sn-tip .t{flex:1;min-width:0}.sn-tip b{display:block;font-size:15.5px}.sn-tip small{display:block;font-size:12.5px;opacity:.8;margin-top:2px;line-height:1.4}.sn-tip .bs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sn-tip .bs button{border:0;border-radius:8px;padding:7px 11px;font-size:13.5px;font-weight:700;background:#fff;color:#13263d}.sn-tip .bs .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}\
+.sn-near{margin:8px -14px 0 0;padding-right:14px;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none}.sn-near::-webkit-scrollbar{display:none}.sn-near>*{flex:none}.sn-near>span{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}.sn-nc{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:5px 10px;font-size:13.5px;font-weight:600;white-space:nowrap}\
+.sn-hull{fill:#fffdf9}.sn-hullline{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-yc{fill:#e9c77a;opacity:.45}.sn-dome{fill:url(#sndome);stroke:#2a4563;stroke-width:1.4}.sn-domeline{stroke:#1d3a5c;stroke-width:2.2}.sn-logo{fill:#1d3a5c;stroke:#fff;stroke-width:1.4}.sn-stack{stroke:#2a4563;stroke-width:4;stroke-linecap:round}.sn-deco{fill:none;stroke:#2a4563;stroke-width:1.6;stroke-linejoin:round}.sn-deco.thin{stroke-width:1.2}.sn-slide{fill:none;stroke:#3b86b5;stroke-width:3;stroke-linecap:round}.sn-sea{fill:#d6e6ee}.sn-wave{fill:none;stroke:#b3cfdc;stroke-width:2}\
 .sn-deck line{stroke:#e4dccd;stroke-width:1}\
 .sn-band{fill:transparent}\
 .sn-deck.cur .sn-band{fill:rgba(217,84,43,.10)}\
@@ -263,7 +332,7 @@ var CSS='\
 .sn-dn{font-size:15px;fill:#6f6a5f;text-anchor:end;font-weight:600}\
 .sn-deck.cur .sn-dn{fill:#d9542b;font-weight:800}\
 .sn-bank rect{fill:#3f9a4f;opacity:.85}\
-.sn-bank text{font-size:14px;fill:#2f7d4f;text-anchor:middle;font-weight:700}\
+.sn-bank text{font-size:14px;fill:#2f7d4f;text-anchor:middle;font-weight:700;paint-order:stroke;stroke:#f4f0e8;stroke-width:4px;stroke-linejoin:round}\
 .sn-dir{font-size:15px;fill:#6f6a5f;font-weight:700}\
 .sn-r{fill:none;stroke-linecap:round;stroke-linejoin:round}\
 .sn-r.todo{stroke:#13263d;stroke-width:3;stroke-dasharray:2 7}\
@@ -341,8 +410,9 @@ function mount(el,opt){
   +'<button class="sn-swap" title="起點終點對調" aria-label="起點終點對調">⇅</button></div>'
   +'<div class="sn-qlab">常去的地方（點一下當目的地）</div><div class="sn-quick"></div>'
   +'<div class="sn-pref" role="group" aria-label="上下樓方式"><button data-p="lift">🛗 搭電梯</button><button data-p="stairs">🚶 走樓梯</button></div>'
-  +'<div class="sn-map"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="榮耀號側面圖"><g class="sn-base">'+svgBase()+'</g><g class="sn-route"></g></svg>'
-  +'<div class="sn-legend"><span><i style="background:#a9a397"></i>走過</span><span><i style="background:#d9542b"></i>下一段</span><span><i style="background:repeating-linear-gradient(90deg,#13263d 0 3px,transparent 3px 7px)"></i>還沒走</span><span><i style="background:#3f9a4f;height:10px;width:6px"></i>電梯／樓梯</span></div><div class="sn-nowslot"></div></div>'
+  +'<div class="sn-map"><div class="sn-dirs"><span>◀ 船尾 AFT</span><span class="h">← 左右滑看整艘船，點圖示看是什麼 →</span><span>船頭 FORWARD ▶</span></div>'
+  +'<div class="sn-mapwrap"><svg class="sn-decks" viewBox="0 0 '+DW+' '+H+'" aria-hidden="true">'+deckSvg()+'</svg><div class="sn-scroll"><svg class="sn-ship" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="榮耀號側面圖"><g class="sn-base">'+svgBase()+'</g><g class="sn-route"></g></svg></div></div>'
+  +'<div class="sn-legend"><span><i style="background:#a9a397"></i>走過</span><span><i style="background:#d9542b"></i>下一段</span><span><i style="background:repeating-linear-gradient(90deg,#13263d 0 3px,transparent 3px 7px)"></i>還沒走</span><span><i style="background:#3f9a4f;height:10px;width:6px"></i>電梯／樓梯</span></div><div class="sn-tip" hidden></div><div class="sn-nowslot"></div></div>'
   +'<div class="sn-body"></div>'
   +'<div class="sn-foot">位置依 MSC 官方甲板圖估算，只分船頭、船中、船尾；房號以外的設施名稱照船上英文指標。船上實際開放與動線以現場公告為準。<br>我們房間：<b class="sn-rn"></b>　<button class="sn-chg">改房號</button></div>'
   +'<div class="sn-bar"><button class="pv">‹ 上一步</button><span class="c"></span><button class="nx go">下一步 ›</button></div>'
@@ -377,9 +447,41 @@ function mount(el,opt){
   var st=S.steps,c=S.cur,s=st[c];
   var mins=minutes(st.reduce(function(m,x,i){return i?m+meters(x.f-st[i-1].f)+Math.abs(x.d-st[i-1].d)*6:m;},0));
   $('.sn-nowslot').innerHTML='<div class="sn-now" aria-live="polite"><div class="sn-k">'+(s.kind==='end'?'到了':'第 '+(c+1)+' 步，共 '+st.length+' 步')+(c===0?'・全程約 '+mins+' 分鐘':'')+'</div><h2>'+esc(s.t)+'</h2>'+(s.s?'<p>'+esc(s.s)+'</p>':'')
-   +(s.kind==='end'?'<button class="sn-again">📍 我到了，從這裡出發去別的地方</button>':'')+'</div>';
+   +nearHtml(c)+(s.kind==='end'?'<button class="sn-again">📍 我到了，從這裡出發去別的地方</button>':'')+'</div>';
   $('.sn-body').innerHTML='<ol class="sn-list">'+st.map(function(x,i){return '<li class="'+(i<c?'done':i===c?'cur':'')+'" data-i="'+i+'"><span class="n">'+(i<c?'✓':i+1)+'</span><span class="tx">'+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></li>';}).join('')+'</ol>';
   draw();bar();
+ }
+ function nearOf(c){
+  var st=S.steps,s=st[c];if(!s)return [];var a,b,ref;
+  if(c===0||s.kind==='end'){a=s.f-.03;b=s.f+.03;ref=s.f;}
+  else{var p=st[c-1];if(p.d!==s.d||Math.abs(p.f-s.f)<.004)return [];a=Math.min(p.f,s.f)-.006;b=Math.max(p.f,s.f)+.006;ref=p.f;}
+  var ends=[st[0],st[st.length-1]];
+  return P.filter(function(q){return q.d===s.d&&q.f>=a&&q.f<=b&&!ends.some(function(e){return e.d===q.d&&Math.abs(e.f-q.f)<.0005;});})
+   .sort(function(x,y){return Math.abs(x.f-ref)-Math.abs(y.f-ref);}).slice(0,6);
+ }
+ function nearHtml(c){
+  var n=nearOf(c);if(!n.length)return '';
+  var lab=c===0?'附近有':(S.steps[c].kind==='end'?'旁邊還有':'沿路看得到');
+  return '<div class="sn-near"><span>'+lab+'</span>'+n.map(function(q){return '<button class="sn-nc" data-k="'+q.id+'">'+q.ic+' '+esc(q.zh)+'</button>';}).join('')+'</div>';
+ }
+ function tip(k){
+  var p=BYID[k],t=$('.sn-tip');if(!p){t.hidden=true;return;}
+  $$('.sn-pi.flash').forEach(function(x){x.classList.remove('flash');});
+  var g=el.querySelector('.sn-pi[data-k="'+k+'"]');if(g){g.classList.add('flash');center(X(p.f),true);}
+  t.innerHTML='<span class="i">'+p.ic+'</span><span class="t"><b>'+esc(p.zh)+'</b><small>'+p.d+' 樓・'+zone(p.f)+'（'+esc(p.en)+'）'+(p.note?'<br>'+esc(p.note):'')+'</small><span class="bs"><button data-go="'+p.id+'">帶我去這裡</button><button class="ghost" data-tipx>關閉</button></span></span>';
+  t.hidden=false;
+ }
+ function sizeMap(){
+  var sc=$('.sn-scroll'),sh=$('.sn-ship'),dk=$('.sn-decks');if(!sc)return;
+  var h=Math.min(Math.max(innerHeight*.34,200),320),w=h*W/H,avail=sc.parentNode.clientWidth-h*DW/H;
+  if(avail>w){w=avail;h=w*H/W;}
+  sh.style.width=w+'px';sh.style.height=h+'px';dk.style.width=(h*DW/H)+'px';dk.style.height=h+'px';
+  var hint=$('.sn-dirs .h');if(hint)hint.hidden=w<=avail+2;
+ }
+ function center(x,smooth){
+  var sc=$('.sn-scroll'),sh=$('.sn-ship');if(!sc||!sh.clientWidth)return;
+  var left=x*sh.clientWidth/W-sc.clientWidth/2;
+  if(sc.scrollTo)sc.scrollTo({left:Math.max(0,left),behavior:smooth?'smooth':'auto'});else sc.scrollLeft=left;
  }
  function bar(){
   var n=S.steps.length,c=S.cur,on=n>1;
@@ -391,7 +493,7 @@ function mount(el,opt){
  function draw(){
   var st=S.steps,c=S.cur,g=$('.sn-route'),h='';
   $$('.sn-deck').forEach(function(d){var dn=+d.getAttribute('data-d');d.classList.toggle('cur',!!st[c]&&st[c].d===dn);d.classList.toggle('end',st.length>1&&st[st.length-1].d===dn&&st[c].d!==dn);});
-  if(!st.length){g.innerHTML='';return;}
+  if(!st.length){var rp0=placeOf('room');g.innerHTML=rp0?'<g class="sn-room" transform="translate('+X(rp0.f)+','+Y(rp0.d)+')"><circle r="13"/><text class="e" y="5">🛏</text><text class="l" y="-18">我們房間</text></g>':'';$$('.sn-pi.near').forEach(function(x){x.classList.remove('near');});return;}
   var pts=pathOf(st);
   for(var i=1;i<pts.length;i++){
    var cls=i<=c?'done':(i===c+1?'next':'todo');
@@ -405,8 +507,13 @@ function mount(el,opt){
   var m=pts[c];
   var flip=m[0]>W-90||BANKS.some(function(b){var dx=X(b.f)-m[0];return dx>8&&dx<70;});
   h+='<g class="sn-me" style="transform:translate('+m[0]+'px,'+m[1]+'px)"><circle class="p" r="9"/><circle class="d" r="8"/><text x="'+(flip?-14:14)+'" y="-12" text-anchor="'+(flip?'end':'start')+'">'+st[c].d+'F</text></g>';
+  var rp=placeOf('room');
+  if(rp){var rx=X(rp.f),ry=Y(rp.d);h='<g class="sn-room" transform="translate('+rx+','+ry+')"><circle r="13"/><text class="e" y="5">🛏</text><text class="l" y="-18">我們房間</text></g>'+h;}
+  var nk={};nearOf(c).forEach(function(q){nk[q.id]=1;});
+  $$('.sn-pi').forEach(function(x){x.classList.toggle('near',!!nk[x.getAttribute('data-k')]);});
   var old=g.querySelector('.sn-me'),prev=old&&old.style.transform;
   g.innerHTML=h;
+  center(m[0],!!prev);
   if(prev){var me=g.querySelector('.sn-me'),to=me.style.transform;me.style.transition='none';me.style.transform=prev;me.getBoundingClientRect();me.style.transition='';me.style.transform=to;}
  }
  function go(i){i=Math.max(0,Math.min(S.steps.length-1,i));if(i===S.cur)return;S.cur=i;render();}
@@ -446,11 +553,16 @@ function mount(el,opt){
   if(t.matches('li[data-i]'))return go(+t.getAttribute('data-i'));
   if(t.classList.contains('sn-again')){S.from=S.to;S.to='';build();return openPick('to');}
   if(t.classList.contains('sn-x'))return closePick();
+  if(t.classList.contains('sn-nc'))return tip(t.getAttribute('data-k'));
+  if(t.hasAttribute('data-tipx')){$('.sn-tip').hidden=true;$$('.sn-pi.flash').forEach(function(x){x.classList.remove('flash');});return;}
+  if(t.hasAttribute('data-go')){var k2=t.getAttribute('data-go');$('.sn-tip').hidden=true;S.to=k2;if(S.from===k2)S.from='room'===k2?'':'room';build();return scrollToMap();}
   if(t.hasAttribute('data-room')){store('room',t.getAttribute('data-room'));if(S.pick)S[S.pick]='room';closePick();return build();}
   if(t.classList.contains('sn-chg')){var v=prompt('我們房間的房號（例如 11206）',store('room')||'11206');if(v&&cabin(v)){store('room',String(cabin(v).n));build();}else if(v)alert('找不到這個房號');return;}
   if(t.classList.contains('sn-it')){var k=t.getAttribute('data-k');S[S.pick]=k;var other=S.pick==='from'?'to':'from';if(S[other]===k)S[other]='';closePick();build();if(S.from&&S.to)scrollToMap();return;}
  });
  $('.sn-sheet').addEventListener('click',function(e){if(e.target===this)closePick();});
+ $('.sn-ship').addEventListener('click',function(e){var g=e.target.closest('.sn-pi');if(g)tip(g.getAttribute('data-k'));});
+ addEventListener('resize',function(){sizeMap();});
  $('.sn-search').addEventListener('input',function(){list(this.value);});
  document.addEventListener('keydown',function(e){if(!el.offsetParent)return;if(e.key==='Escape'&&S.pick)closePick();else if(!S.pick&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')go(S.cur+1);if(e.key==='ArrowLeft')go(S.cur-1);}});
  /* 左右滑換步驟 */
@@ -458,7 +570,7 @@ function mount(el,opt){
  $('.sn-map').addEventListener('touchstart',function(e){if(!e.target.closest('.sn-now'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
  $('.sn-map').addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(S.cur+(dx<0?1:-1));},{passive:true});
  function scrollToMap(){var m=$('.sn-map');if(m.getBoundingClientRect().top<0||m.getBoundingClientRect().top>innerHeight*.5)m.scrollIntoView({behavior:'smooth',block:'start'});}
- build();
+ sizeMap();build();
  return {go:go,state:S,plan:plan,cabin:cabin};
 }
 var API={mount:mount,plan:plan,cabin:cabin,places:P,banks:BANKS,placeOf:placeOf};
