@@ -508,8 +508,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if ($("catalog-sort").checked) found.sort((a, b) => voteCount(b.id) - voteCount(a.id));
     const pages = Math.max(1, Math.ceil(found.length / catalogPageSize));
     catalogPage = Math.min(catalogPage, pages - 1);
-    const first = catalogPage * catalogPageSize;
-    const visible = found.slice(first, first + catalogPageSize);
+    const first = 0;
+    const visible = found.slice(0, (catalogPage + 1) * catalogPageSize);
+    const planDay = NahaPlan.dayOf(shared.plan, port.date);
+    const planStops = planDay ? NahaPlan.rows(planDay).filter(({ stop }) => !stop.skip).map(({ stop }) => stop) : [];
+    const planIds = new Set(planStops.filter(stop => stop.id).map(stop => NahaCatalog.primaryId(stop.id)));
+    const planText = planStops.map(stop => String(stop.t || "").replace(/\s/g, "")).join("|");
+    const inPlan = item => {
+      if (planIds.has(NahaCatalog.primaryId(item.id))) return true;
+      const { title, original } = NahaCatalog.names(item);
+      return [title, original].some(n => { const k = String(n || "").replace(/\s/g, ""); return k.length >= 3 && planText.includes(k); });
+    };
+    const dayNo = ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"].indexOf(port.date) + 1;
     for (const button of $("catalog-tools").querySelectorAll("[data-catalog-filter]")) {
       const active = button.dataset.catalogFilter === catalogGroup && (market || catalogGroup !== "all" || !recommendedOnly);
       button.setAttribute("aria-pressed", String(active));
@@ -530,6 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span>${e([item.category, item.store].filter(Boolean).join(" · "))}</span>
             ${item.price && !hasComparison ? `<span class="catalog-price">${e(item.price)}</span>` : ""}
           </button>
+          ${inPlan(item) ? `<a class="catalog-inplan" href="final.html?day=${e(port.date)}">✓ 已排進第 ${dayNo} 天行程 ›</a>` : ""}
           ${video ? `<a class="catalog-yt-link" href="${e(videoURL(video))}" target="_blank" rel="noopener" aria-label="${e(video.author)}，在 YouTube 看${e(title)}">
             ${cover ? `<span class="catalog-video-cover">
               <img src="${e(cover)}" width="48" height="32" alt="" loading="lazy">
@@ -545,10 +556,12 @@ document.addEventListener("DOMContentLoaded", () => {
     loadPhotos($("catalog-items"));
     paintShoppingButtons();
     for (const button of $("catalog-items").querySelectorAll("[data-vote]")) paintVote(button);
-    $("catalog-pages").hidden = pages === 1;
-    $("catalog-page").textContent = `第 ${catalogPage + 1} / ${pages} 頁`;
-    $("catalog-prev").disabled = catalogPage === 0;
-    $("catalog-next").disabled = catalogPage === pages - 1;
+    const rest = found.length - visible.length;
+    $("catalog-pages").hidden = rest <= 0;
+    $("catalog-page").textContent = "";
+    $("catalog-prev").hidden = true;
+    $("catalog-next").textContent = `顯示更多（還有 ${rest} 項）`;
+    $("catalog-next").disabled = rest <= 0;
   }
 
   function showCatalogItem(id) {
@@ -1416,7 +1429,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $(id).addEventListener("click", () => {
       catalogPage += offset;
       renderCatalog();
-      $("catalog-status").scrollIntoView({ block: "start" });
     });
   }
   $("shop-pending").addEventListener("change", renderShopping);

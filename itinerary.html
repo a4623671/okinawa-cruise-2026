@@ -136,6 +136,48 @@ body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei"
 .stop details{margin-top:6px;font-size:12.5px;color:#556}
 .stop details ul{margin:4px 0 0 18px}
 .nowbadge{background:#e05307;color:#fff;font-size:12px;border-radius:6px;padding:1px 8px;font-weight:700}
+.gobar{margin:6px 10px 6px;padding:7px 12px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line,#e4dccd);font-size:13.5px;font-weight:700;line-height:1.4;cursor:pointer;color:var(--ink,#1b2a3a)}
+.gobar[hidden]{display:none}
+.fab{display:none!important}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;background:var(--card,#fff);border-top:1px solid var(--line,#e4dccd);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px rgba(19,38,61,.08)}
+.tabbar button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink,#1b2a3a);position:relative;font:inherit}
+.tabbar button span{font-size:20px;line-height:1.15}
+.tabbar button b{font-size:12px;font-weight:800}
+.tabbar #tbBadge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px system-ui;font-style:normal;padding:0 4px}
+.tabbar #tbBadge[hidden]{display:none}
+.tabbar #tbMore.dbg-on b{color:#e05307}.tabbar #tbMore.dbg-on b::after{content:"・模擬中"}
+.morev{position:fixed;inset:0;z-index:62;background:rgba(15,34,58,.45);display:flex;align-items:flex-end;justify-content:center}
+.morev[hidden]{display:none}
+.mores{background:var(--card,#fff);color:var(--ink,#1b2a3a);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.moreh{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px}
+.moreh b{font-size:16px}.moreh button{border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
+.mores>button,.mores>a{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line,#e4dccd);padding:11px 6px;font:inherit;font-size:15px;font-weight:700;color:inherit;text-decoration:none;cursor:pointer}
+.mores small{display:block;font-size:12.5px;font-weight:500;color:var(--muted,#64748b)}
+.mores #tbMe[aria-pressed="true"]{color:var(--accent,#e05307)}
+body.printing .tabbar,body.printing .gobar{display:none!important}
+@media print{.tabbar,.gobar,.morev{display:none!important}}
+body.compact .stop .picwrap,body.compact .stop .kv,body.compact .stop .introbar,body.compact .stop .subhint,body.compact .stop .subbody,body.compact .stop:not(.port)>.sub,body.compact .legbox .modes,body.compact .stop.port .ph,body.compact .stop.port img,body.compact .health{display:none!important}
+body.compact .stop .acts .passbtn{display:none}
+body.compact #btnCompact{background:var(--ink,#1b2a3a);color:var(--bg,#fff)}
+.acts .drvbtn{font-weight:800}
+.drvport{float:right;margin-top:-30px;border:1px solid var(--line,#e4dccd);background:var(--card,#fff);color:var(--ink,#1b2a3a);border-radius:9px;padding:5px 10px;font-size:13px;font-weight:800;cursor:pointer}
+#drvcard{position:fixed;inset:0;z-index:9999;background:#fff;color:#111;overflow:auto;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
+#drvcard[hidden]{display:none}
+#drvcard .dv-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#555}
+#drvcard .dv-x{font-size:16px;font-weight:800;border:1px solid #bbb;background:#f4f4f4;color:#111;border-radius:10px;padding:8px 16px;cursor:pointer}
+#drvcard .dv-say{font-size:24px;font-weight:800;line-height:1.35}
+#drvcard .dv-name{font-size:38px;font-weight:900;line-height:1.25;word-break:break-word}
+#drvcard .dv-addr{font-size:26px;font-weight:700;line-height:1.35}
+#drvcard .dv-tel{font-size:24px;font-weight:700}
+#drvcard .dv-zh{font-size:15px;color:#555;border-top:1px solid #ddd;padding-top:10px;line-height:1.5}
+#drvcard .dv-zh a{color:#0a5c8a}
+@media (orientation:landscape){#drvcard .dv-name{font-size:44px}}
+.gobar .gb-now,.gobar .gb-by{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gobar .gb-by{color:var(--muted,#64748b);font-weight:600;font-size:12.5px}
+.gobar .gb-by b{font-variant-numeric:tabular-nums}
+.gobar.warn{border-color:var(--hot,#e05307)}.gobar.warn .gb-by{color:var(--hot,#e05307);font-weight:800}
+.gobar.bad{border-color:var(--bad,#dc2626);background:rgba(220,38,38,.10)}.gobar.bad .gb-by{color:var(--bad,#dc2626);font-weight:800}
 .port{background:#10293f;color:#fff;box-shadow:none}
 .port h3{color:#fff}.port .sub{color:#cfe0ee}
 .health{background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 8px;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:13px}
@@ -826,6 +868,7 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 <span class="th-sp"></span>
 <button onclick="toggleHelp(event)" id="btnHelp" class="ta-ic" title="使用說明" aria-label="使用說明"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
 <button onclick="cycleFs()" class="ta-ic" title="字體大小" aria-label="字體大小"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16.5h4"/></svg></button>
+<button onclick="toggleCompact()" id="btnCompact" class="ta-ic" title="精簡模式：只留時間、店名、導航" aria-label="精簡模式" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
 <button onclick="toggleDark()" class="ta-ic" title="深色模式" aria-label="深色模式"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
 </div>
 <div id="helpMenu" class="dlmenu" role="menu" hidden>
@@ -853,6 +896,7 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 <div class="day-nav">
 <div class="days" id="days"></div>
 <div id="geo-status" class="geo-status" role="status" hidden></div>
+<div id="gobar" class="gobar" role="button" tabindex="0" hidden onclick="locateNow()" onkeydown="if(event.key==='Enter')locateNow()"></div>
 </div>
 <div id="content"></div>
 <div id="printgifts" class="printonly"></div>
@@ -889,6 +933,23 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 </div>
 <button id="fabMain" class="fabmain" type="button" aria-label="工具：地圖、定位、備忘錄、採買" title="工具" aria-expanded="false" aria-controls="fabSet" onclick="event.stopPropagation();fabOpen()"><span aria-hidden="true" class="fmi">☰</span><em id="fabBadge" hidden></em></button>
 </div>
+<nav id="tabbar" class="tabbar" aria-label="工具列">
+<button type="button" id="tbNow" onclick="locateNow()"><span aria-hidden="true">⏱</span><b>現在</b></button>
+<button type="button" id="tbMap" onclick="openMap()"><span aria-hidden="true">🗺️</span><b>地圖</b></button>
+<button type="button" id="tbGift" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span><b>採買</b></button>
+<button type="button" id="tbMemo" onclick="openMemo()"><span aria-hidden="true">📝</span><b>備忘</b><em id="tbBadge" hidden></em></button>
+<button type="button" id="tbMore" aria-haspopup="dialog" onclick="openMore()"><span aria-hidden="true">⋯</span><b>更多</b></button>
+</nav>
+<div class="morev" id="morev" hidden onclick="if(event.target===this)closeMore()"><div class="mores" role="dialog" aria-modal="true" aria-label="更多工具">
+<div class="moreh"><b>更多工具</b><button type="button" onclick="closeMore()" aria-label="關閉">✕</button></div>
+<button type="button" id="tbMe" aria-pressed="false" onclick="closeMore();locateMe()">📍 顯示我的位置<small>在地圖上標出你現在在哪，再按一次關掉</small></button>
+<a href="emergency.html" target="_top">🆘 緊急資訊<small>110／119、駐那霸辦事處、走散怎麼辦</small></a>
+<button type="button" onclick="closeMore();toggleCompact()">☰ 精簡模式<small>卡片只留時間、店名、導航，再按一次還原</small></button>
+<button type="button" onclick="closeMore();cycleFs()">🔠 字體大小<small>每按一次換一個大小</small></button>
+<button type="button" onclick="closeMore();toggleDark()">🌙 深色模式</button>
+<button type="button" onclick="closeMore();var t=document.getElementById('tipCustoms');if(t){window.scrollTo(0,0);t.open=true;}">🧳 回台禁帶<small>不能帶回台灣的東西、免稅額度</small></button>
+<button type="button" onclick="closeMore();debugTime()">🐞 模擬時間<small>測試用：假裝現在是某個時間</small></button>
+</div></div>
 <div class="introv" id="introv" hidden onclick="if(event.target===this)closeIntro()"><div class="intros" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="ih-grip" aria-hidden="true"></div><div class="ih"><div><h2 id="introTitle"></h2><small id="introSub"></small></div><button type="button" onclick="closeIntro()" aria-label="關閉介紹">✕</button></div><div id="introWarn"></div><div class="itabs" id="introTabs" role="tablist"></div><div class="ipanel" id="introPanel" role="tabpanel" tabindex="0"></div><div class="isrc" id="introSrc"></div></div></div>
 <div class="memov" id="memov" hidden onclick="if(event.target===this)closeMemo()"><div class="memos" role="dialog" aria-label="備忘錄">
 <div class="memoh"><b>📝 備忘錄</b><button type="button" onclick="memoIcs()" title="把有時間的提醒加進手機行事曆">📅 加到行事曆</button><button type="button" onclick="closeMemo()" aria-label="關閉">✕</button></div>
@@ -968,8 +1029,8 @@ function memoDue(){var m=memoLoad(),done=m.done||{},n=NOW(),c=0;memoAll(m).forEa
 function fabOpen(on){var set=document.getElementById('fabSet'),b=document.getElementById('fabMain');if(!set||!b)return;
  if(on==null)on=set.hidden;set.hidden=!on;b.setAttribute('aria-expanded',String(!!on));}
 document.addEventListener('click',function(e){if(document.body.classList.contains('touring'))return;var g=document.getElementById('guide');if(g&&!g.hidden)return;if(!e.target.closest('#fab'))fabOpen(false);});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')fabOpen(false);});
-function paintMemoBadge(){var fb=document.getElementById('fabBadge');if(fb){var c0=memoDue();fb.hidden=!c0;fb.textContent=c0;}var b=document.getElementById('memoBadge');if(!b)return;var c=memoDue();b.hidden=!c;b.textContent=c;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){fabOpen(false);try{drvClose();closeMore();}catch(_){}}});
+function paintMemoBadge(){var tb=document.getElementById('tbBadge');if(tb){var c1=memoDue();tb.hidden=!c1;tb.textContent=c1;}var fb=document.getElementById('fabBadge');if(fb){var c0=memoDue();fb.hidden=!c0;fb.textContent=c0;}var b=document.getElementById('memoBadge');if(!b)return;var c=memoDue();b.hidden=!c;b.textContent=c;
  var m=memoLoad(),seen=m.seen||{},done=m.done||{},n=NOW();
  memoAll(m).forEach(function(x){var ts=memoDayTs(x.d,x.at);if(ts&&ts<=n&&n-ts<3*3600000&&!done[x.id]&&!seen[x.id]){seen[x.id]=1;m.seen=seen;memoSave(m);toast('⏰ 提醒：'+x.t);}});}
 function openMemo(){if(MEMOD==null)MEMOD=memoCurDay();document.getElementById('memov').hidden=false;paintMemo();}
@@ -1034,7 +1095,7 @@ var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單
 function gmNav(c,m){return 'https://www.google.com/maps/dir/?api=1&destination='+c[0]+','+c[1]+'&travelmode='+({taxi:'driving',bus:'transit',mono:'transit'}[m]||'walking');}
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261211-photo';/* 版本紀錄：20261211-photo（介紹抽屜的推薦菜色加示意照片，宮古神社加御守分頁與示意照片；照片來自 Wikimedia Commons，標明示意與作者授權）；原 20261211-ux1（導航連結跟著交通方式開開車／大眾運輸／步行；備忘錄和行事曆檔多每港兩個回船提醒；日本港口日標日本時間；打開時出發前停第一天、旅途中停今天；深色模式跟手機設定；下載選單改名「存一份行程檔（備用）」）；原 20261211-intro2c（介紹抽屜內容右側留白，價格不再被捲軸壓住）；原 20261211-pass2（臨時跳過某站後，前後兩站之間的交通改依距離自動選，不沿用給被跳過那站的走路設定；跳過後畫面停在那張卡）；原 20261211-intro2b（介紹抽屜的分頁鈕不再被擠扁；PARCO 分類鈕照固定順序排）；原 20261211-pass（行程卡加「臨時跳過」按鈕：旅途中臨時不去的站一鍵跳過，時間、路線、回船緩衝、行程健檢跟著重算，可恢復；只存在這支手機，不改共用排程）；原 20261211-intro2（卡片資訊欄改成同一條標籤欄對齊：介紹、停留、交通、費用各自一列，不再上下堆疊或斷成碎塊；泊港漁市場補兩家丼飯店完整價格與 22 家鮮魚店名單，PARCO CITY 列出 1–4F 全部店家並可依分類、樓層篩選，牧志公設市場補店家與代煮價格，石垣公設市場補三樓食堂與一樓便當）；原 20261211-plan3fix（12/17 麵店換成中午有開的大和食堂、海工房排到 11:00 開門後，12/18 歩改成只有原味；拿掉這三張卡已解決的紅色提醒）；原 20261211-introoff（下載的離線行程檔保留行程卡介紹：菜單、樓層、景點資訊改成可收合的靜態內容，細部行程裡有介紹的也接在卡片後面）；原 20261211-noship：20261211-noship（拿掉上船時間的點按船方時間提示，上船時間恢復純文字；基隆說明的船方報到時段保留）；原 20261211-intro：20261211-intro（行程卡加一行「介紹」列，點開底部抽屜分頁看推薦菜單、PARCO CITY 樓層與設施、景點時間票價與注意事項，附資料來源與查證日期）；原 20261211-shiptime2（基隆船方時間提示不顯示最晚回船說明）；原 20261211-shiptime（每日卡片的上船時間點一下或長按，顯示船方報到／最晚回船／開船時間；自排上船晚於船方最晚回船時標出差幾分）；原 20261211-offline：20261211-offline（版本號與管理入口收進標題列右上角的 i 按鈕，頁尾不再留空白；斷線時排程若來自首頁下載的整站包，顯示離線提示）；原 20261211-ship3；20261211-ship（新增船上導航：首頁卡片、ship.html；下載的離線行程檔多一個「船上導航」分頁）；原 20261211-dl（拿掉頁面文字版按鈕；「下載」選單加文字檔 .txt；下載離線檔／文字檔改顯示進度條，不再跳打包圖片提示）；原 20261211-hdr（頂部壓成兩列：返回＋標題一列；目前行程、文字版、下載、回台禁帶、跳港標準、說明、字體、深色八顆圖示一列）；原 20261211-dbg5（停留時間「調整」併進卡片右上：一顆筆形鈕同時改停留時間與時段）；原 20261211-dbg4（停留時間「調整」只留筆形圖示；卡片右上地圖小鈕拿掉，和卡片下方「地圖」重複）；原 20261211-dbg3（地圖鈕固定用彩色地圖圖示）；原 20261211-dbg2（🐞 模擬時間收回右下選單、放採買上面，所有人可見；模擬中選單鈕有橘點；右下選單與卡片「時段」只留圖示）；原 20261211-dbg（🐞 模擬時間鈕放回右下外面、所有人可見）；原 20261211-ui4b（時間軸直線加深）；原 20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
+var VER='20261211-ux2';/* 版本紀錄：20261211-ux2（行程頁上方常駐「現在／下一站／最晚上船倒數」，剩 1 小時變橘、30 分變紅；每站加「給司機看」日文大字卡，上船卡加回船版；右下 ☰ 改成底部有文字的工具列（現在、地圖、採買、備忘、更多）；加精簡模式）；原 20261211-photo（介紹抽屜的推薦菜色加示意照片，宮古神社加御守分頁與示意照片；照片來自 Wikimedia Commons，標明示意與作者授權）；原 20261211-ux1（導航連結跟著交通方式開開車／大眾運輸／步行；備忘錄和行事曆檔多每港兩個回船提醒；日本港口日標日本時間；打開時出發前停第一天、旅途中停今天；深色模式跟手機設定；下載選單改名「存一份行程檔（備用）」）；原 20261211-intro2c（介紹抽屜內容右側留白，價格不再被捲軸壓住）；原 20261211-pass2（臨時跳過某站後，前後兩站之間的交通改依距離自動選，不沿用給被跳過那站的走路設定；跳過後畫面停在那張卡）；原 20261211-intro2b（介紹抽屜的分頁鈕不再被擠扁；PARCO 分類鈕照固定順序排）；原 20261211-pass（行程卡加「臨時跳過」按鈕：旅途中臨時不去的站一鍵跳過，時間、路線、回船緩衝、行程健檢跟著重算，可恢復；只存在這支手機，不改共用排程）；原 20261211-intro2（卡片資訊欄改成同一條標籤欄對齊：介紹、停留、交通、費用各自一列，不再上下堆疊或斷成碎塊；泊港漁市場補兩家丼飯店完整價格與 22 家鮮魚店名單，PARCO CITY 列出 1–4F 全部店家並可依分類、樓層篩選，牧志公設市場補店家與代煮價格，石垣公設市場補三樓食堂與一樓便當）；原 20261211-plan3fix（12/17 麵店換成中午有開的大和食堂、海工房排到 11:00 開門後，12/18 歩改成只有原味；拿掉這三張卡已解決的紅色提醒）；原 20261211-introoff（下載的離線行程檔保留行程卡介紹：菜單、樓層、景點資訊改成可收合的靜態內容，細部行程裡有介紹的也接在卡片後面）；原 20261211-noship：20261211-noship（拿掉上船時間的點按船方時間提示，上船時間恢復純文字；基隆說明的船方報到時段保留）；原 20261211-intro：20261211-intro（行程卡加一行「介紹」列，點開底部抽屜分頁看推薦菜單、PARCO CITY 樓層與設施、景點時間票價與注意事項，附資料來源與查證日期）；原 20261211-shiptime2（基隆船方時間提示不顯示最晚回船說明）；原 20261211-shiptime（每日卡片的上船時間點一下或長按，顯示船方報到／最晚回船／開船時間；自排上船晚於船方最晚回船時標出差幾分）；原 20261211-offline：20261211-offline（版本號與管理入口收進標題列右上角的 i 按鈕，頁尾不再留空白；斷線時排程若來自首頁下載的整站包，顯示離線提示）；原 20261211-ship3；20261211-ship（新增船上導航：首頁卡片、ship.html；下載的離線行程檔多一個「船上導航」分頁）；原 20261211-dl（拿掉頁面文字版按鈕；「下載」選單加文字檔 .txt；下載離線檔／文字檔改顯示進度條，不再跳打包圖片提示）；原 20261211-hdr（頂部壓成兩列：返回＋標題一列；目前行程、文字版、下載、回台禁帶、跳港標準、說明、字體、深色八顆圖示一列）；原 20261211-dbg5（停留時間「調整」併進卡片右上：一顆筆形鈕同時改停留時間與時段）；原 20261211-dbg4（停留時間「調整」只留筆形圖示；卡片右上地圖小鈕拿掉，和卡片下方「地圖」重複）；原 20261211-dbg3（地圖鈕固定用彩色地圖圖示）；原 20261211-dbg2（🐞 模擬時間收回右下選單、放採買上面，所有人可見；模擬中選單鈕有橘點；右下選單與卡片「時段」只留圖示）；原 20261211-dbg（🐞 模擬時間鈕放回右下外面、所有人可見）；原 20261211-ui4b（時間軸直線加深）；原 20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -1090,8 +1151,8 @@ function dbgClearArr(){try{localStorage.removeItem('itinArrive');}catch(e){}rend
 function paintDebug(){var b=document.getElementById('fabDbg');if(!b)return;
  if(NOWOVR){var dd=DAYS.find(function(d){var s=dayStart(d);return NOWOVR>=s&&NOWOVR<s+864e5;});b.innerHTML='<span aria-hidden="true">🐞</span><b class="fl">'+(dd?hm2s(Math.round((NOWOVR-dayStart(dd))/60000)):'模擬中')+'</b>';b.classList.add('on');}
  else{b.innerHTML='<span aria-hidden="true">🐞</span><b class="fl">模擬時間</b>';b.classList.remove('on');}
- var fm=document.getElementById('fabMain');if(fm)fm.classList.toggle('dbg-on',!!NOWOVR);}
-function locateNowQuiet(){var r=findNow();NOWR=(r&&!r.toast)?r:null;paintNow();paintNowline();}
+ var fm=document.getElementById('fabMain');if(fm)fm.classList.toggle('dbg-on',!!NOWOVR);var tm=document.getElementById('tbMore');if(tm)tm.classList.toggle('dbg-on',!!NOWOVR);}
+function locateNowQuiet(){var r=findNow();NOWR=(r&&!r.toast)?r:null;paintNow();paintNowline();try{paintGobar();}catch(e){}}
 var PRESSTIP='';
 function pressHTML(d){
  var by=dayBoard(d),byt=by?hm(by):null;if(byt==null||LASTRET[d.k]==null)return '';
@@ -1702,6 +1763,7 @@ function dayHTML(d,di){
   var c=coordOf(x.o);
   if(c)acts+='<a href="'+gmNav(c,C&&C.mode)+'" target="_blank" rel="noopener">'+ICO.nav+'導航</a>';
   acts+='<button onclick="switchDay('+di+');openMap()">'+ICO.map+'地圖</button>';
+  if(isAct&&dayBoard(d))acts+='<button class="drvbtn" onclick="event.stopPropagation();openDriver('+di+','+k+')">🚕 給司機看</button>';
   if(isAct)acts+='<button class="passbtn" aria-label="臨時跳過這一站，時間重算" onclick="event.stopPropagation();tempSkip('+di+','+k+',true)">'+ICO.skip+'臨時跳過</button>';
   else if(x.o._lskip)acts+='<button class="unpass" onclick="event.stopPropagation();tempSkip('+di+','+k+',false)">↩ 恢復這站</button>';
   if(isAct&&byt!=null)acts+=(ARV!=null?'<button onclick="clearArrive('+di+','+k+')">↩ 取消到達</button>':'<button class="arrbtn" onclick="markArrive('+di+','+k+')">'+ICO.pin+'按此記錄抵達</button>');
@@ -1749,7 +1811,7 @@ function dayHTML(d,di){
  if(CO&&CO.min!=null)tm+=CO.min;
  if(NOARR)PLANRET[d.k]=tm;else LASTRET[d.k]=tm;
  var pimg=(PORTIMG2[d.port]||PORTIMG[d.port])?('<img class="ph" loading="lazy" src="'+(PORTIMG2[d.port]||PORTIMG[d.port])+'" onerror="this.style.display=\'none\'">'):'';
- h+= by?('<div class="stop port"><h3>'+ICO.ship+'上船</h3><div class="sub">上船 '+by+(d.dep?('・離港 '+d.dep):'')+'・預估返抵碼頭 '+hm2s(tm)+'（緩衝 '+fmtMin(Math.max(0,byt-tm))+(tm>byt?'・⚠️ 已超過':'')+'）</div>'+pimg+'</div>')
+ h+= by?('<div class="stop port"><h3>'+ICO.ship+'上船</h3><button class="drvbtn drvport" onclick="openDriverPort('+di+')">🚕 回船・給司機看</button><div class="sub">上船 '+by+(d.dep?('・離港 '+d.dep):'')+'・預估返抵碼頭 '+hm2s(tm)+'（緩衝 '+fmtMin(Math.max(0,byt-tm))+(tm>byt?'・⚠️ 已超過':'')+'）</div>'+pimg+'</div>')
  :('<div class="stop port"><h3>'+ICO.ship+'啟航</h3><div class="sub">'+(d.dep?('離港 '+d.dep):'')+'・登船後自由活動</div>'+pimg+'</div>');
  h+=shipHTML(d.k);
  h+='</div>';
@@ -1779,7 +1841,7 @@ function renderAll(){
  try{wxPaint();}catch(e){}
  paintOffbar();
  paintDebug();try{var _r=findNow();NOWR=(_r&&!_r.toast)?_r:null;paintNow();}catch(e){}
- paintNowline();
+ paintNowline();try{paintGobar();}catch(e){}
 }
 
 /* ================= 目前行程 ================= */
@@ -1824,6 +1886,62 @@ function paintNow(){
  var sr=el.querySelector('.stopright');if(sr)sr.appendChild(sp);
  var fp=document.getElementById('fabPress');if(fp){var ph=pressHTML(DAYS[NOWR.di]);fp.innerHTML=ph;fp.hidden=!ph;}
 }
+var DRVPORT={'那霸':{ja:'那覇港 新港ふ頭（安謝）クルーズ船乗り場',zh:'那霸 安謝新港 郵輪碼頭'},'宮古島':{ja:'平良港 漲水地区 クルーズ船岸壁',zh:'宮古島 平良港 郵輪碼頭'},'石垣島':{ja:'石垣港 クルーズ岸壁（国際埠頭）',zh:'石垣港 郵輪碼頭'}};
+function drvJa(t){t=String(t||'').replace(/✅/g,'').trim();var kana=/[぀-ヿ]/,m=t.match(/（([^）]+)）/),p=m?m[1]:'';
+ var ja=(p&&(kana.test(p)||/[A-Za-z]/.test(p)))?p:(kana.test(t)?t.replace(/（[^）]*）/g,'').trim():t.replace(/（[^）]*）/g,'').trim());
+ return ja.replace(/霸/g,'覇').replace(/國/g,'国');}
+function drvAddr(o,place){if(typeof TripIntro==='undefined')return {};var e=TripIntro.find(o.t,place);if(!e)return {};var r={};
+ (e.sections||[]).forEach(function(sec){(sec.rows||[]).forEach(function(row){
+  if(row[0]==='地址'&&!r.addr){var a=String(row[1]);if(a.indexOf('：')>=0)a=a.split('：')[1].split('；')[0];a=a.split(/[，（]/)[0].trim().replace(/霸/g,'覇');if(a)r.addr='沖縄県'+a;}
+  if(row[0]==='電話'&&!r.tel)r.tel=String(row[1]).trim();});});
+ return r;}
+function drvShow(name,addr,tel,zh,dest){
+ var el=document.getElementById('drvcard');
+ if(!el){el=document.createElement('div');el.id='drvcard';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','給司機看');document.body.appendChild(el);}
+ el.innerHTML='<div class="dv-top"><span>把手機拿給司機看</span><button class="dv-x" onclick="drvClose()">關閉</button></div>'
+  +'<div class="dv-say">ここまでお願いします。</div>'
+  +'<div class="dv-name">'+esc(name)+'</div>'
+  +(addr?'<div class="dv-addr">'+esc(addr)+'</div>':'')
+  +(tel?'<div class="dv-tel">☎ '+esc(tel)+'</div>':'')
+  +'<div class="dv-zh">'+esc(zh)+(addr?'':'<br>這一站沒有查證過的日文地址，司機看不懂的話，打開下面的地圖給他看。')+(dest?'<br><a href="https://www.google.com/maps/search/?api=1&query='+dest[0]+','+dest[1]+'" target="_blank" rel="noopener">在 Google 地圖打開這個地點</a>（要網路）':'')+'</div>';
+ el.hidden=false;try{history.pushState({drv:1},'');}catch(e){}
+}
+function drvClose(){var el=document.getElementById('drvcard');if(el&&!el.hidden){el.hidden=true;try{if(history.state&&history.state.drv)history.back();}catch(e){}}}
+window.addEventListener('popstate',function(){var el=document.getElementById('drvcard');if(el)el.hidden=true;});
+function openDriver(di,k){var d=DAYS[di],x=(TIMES[d.k]||[]).find(function(e){return String(e.k)===String(k)&&e.o&&e.o.t;});if(!x)return;
+ var r=drvAddr(x.o,x.o.place||dayPlaceOf(d));
+ drvShow(drvJa(x.o.t),r.addr,r.tel,String(x.o.t).replace(/✅/g,'').trim(),coordOf(x.o));}
+function openDriverPort(di){var d=DAYS[di],P=DRVPORT[d.port]||{},Q=PORT[d.port]||{};
+ drvShow((P.ja||d.port)+'（クルーズ船 MSCベリッシマ）',null,null,'回船：'+(P.zh||d.port)+'。最晚上船 '+(dayBoard(d)||''),Q.lat?[Q.lat,Q.lng]:null);}
+function gbName(t){return String(t||'').replace(/✅/g,'').replace(/（[^）]*）/g,'').trim();}
+function paintGobar(){
+ var el=document.getElementById('gobar');if(!el)return;
+ var now=NOW(),tS=dayStart(DAYS[0]),tE=dayStart(DAYS[DAYS.length-1])+864e5;
+ if(now<tS||now>tE){el.hidden=true;el.className='gobar';return;}
+ var di=-1;for(var i=0;i<DAYS.length;i++){var s0=dayStart(DAYS[i]);if(now>=s0&&now<s0+864e5){di=i;break;}}
+ if(di<0){el.hidden=true;return;}
+ var d=DAYS[di],s0=dayStart(d),nowm=Math.round((now-s0)/60000);
+ var L=(TIMES[d.k]||[]).filter(function(x){return x.s!=null&&!(x.o&&x.o.skip);});
+ var line1='',cls='';
+ var cur=null,nx=null;
+ for(var j=0;j<L.length;j++){if(nowm>=L[j].s&&nowm<L[j].e){cur=L[j];nx=L[j+1]||null;break;}if(L[j].s>nowm){nx=L[j];break;}}
+ if(cur){
+  line1='現在 '+gbName(cur.o.t)+'（剩 '+fmtMin(cur.e-nowm)+'）';
+  var lg=cache.legs[d.k+':'+cur.k];
+  if(nx)line1+=' → 下一站 '+gbName(nx.o.t)+' '+hm2s(nx.s)+(lg&&lg.min!=null?('・'+(MODEN[lg.mode]||'')+' '+fmtMin(lg.min)):'');
+  else{var lo=cache.legs[d.k+':out'];if(lo&&lo.min!=null&&dayBoard(d))line1+=' → 回碼頭・'+(MODEN[lo.mode]||'')+' '+fmtMin(lo.min);}
+ }else if(nx){line1='下一站 '+gbName(nx.o.t)+' '+hm2s(nx.s)+'（'+fmtMin(nx.s-nowm)+'後）';}
+ else line1='今天岸上的行程都走完了';
+ var by=dayBoard(d),byt=by?hm(by):null,line2='';
+ if(byt!=null&&L.length&&nowm>=L[0].s-120){
+  var left=byt-nowm;
+  if(left>0){line2=by+' 最晚上船，還有 <b>'+fmtMin(left)+'</b>';cls=left<=30?'bad':(left<=60?'warn':'');}
+  else line2=by+' 最晚上船時間已過';
+ }
+ el.innerHTML='<span class="gb-now">'+esc(line1)+'</span>'+(line2?'<span class="gb-by">'+line2+'</span>':'');
+ el.className='gobar'+(cls?' '+cls:'');el.hidden=false;
+ el.title='點一下跳到現在這一站';
+}
 function paintNowline(){
  var now=NOW();
  var tS=dayStart(DAYS[0]),tE=dayStart(DAYS[4])+86400000;
@@ -1837,14 +1955,14 @@ function paintNowline(){
   else el.textContent='按上方「目前行程」定位';
  }
 }
-setInterval(function(){paintNowline();paintNow();},30000);
+setInterval(function(){paintNowline();paintNow();paintGobar();},30000);
 
 /* ================= GPS ================= */
 var GEOID=null,GEOGEN=0;
 function paintGeoToggle(){
  var active=GEOID!=null;
  var fm=document.getElementById('fabMain');if(fm)fm.classList.toggle('geo-on',active);
- ['fabMe','mfabMe'].forEach(function(id){
+ ['fabMe','mfabMe','tbMe'].forEach(function(id){
   document.getElementById(id).setAttribute('aria-pressed',String(active));
  });
 }
@@ -3013,13 +3131,11 @@ var TOUR=[
  ['.day-nav','切換日期','點日期看當天行程，左右滑可以看更多天。'],
  ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車或公車（那霸另有單軌），時間會跟著重算。離島公車班次少，等車抓 30 分鐘。'],
  ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上筆形圖示可改停留時間和開始／結束時間，大家同步看到；按「導航」開 Google 地圖。'],
- ['#fabMain','☰ 工具','右下角這顆點開有：地圖、定位、備忘錄、採買。紅色數字＝今天待辦的備忘。'],
- ['#fabPress','時間壓力','左條＝回船扣打剩多少，右條＝離最後登船還有多久；數字是扣打剩幾分。點開看詳情。'],
- ['#fabDbg','🐞 模擬時間','測試用：選某天某站、拖時間，看延誤後行程怎麼順延。'],
- ['#fabMemo','📝 備忘錄','每天的提醒事項，可設時間、加進手機行事曆。'],
- ['#btnGift','🎁 我的採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
- ['#fabMe','📍 我的位置','在地圖上顯示你現在在哪。'],
- ['#fabMap','🗺️ 當日地圖','當天所有站點與路線畫在地圖上。']
+ ['#gobar','現在・下一站','旅途中這條一直在上面：現在在哪、下一站幾點、離最晚上船還有多久。剩 1 小時變橘、30 分變紅。點一下跳到那張卡。'],
+ ['#tbMap','🗺️ 地圖','當天所有站點與路線畫在地圖上。'],
+ ['#tbGift','🎁 採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
+ ['#tbMemo','📝 備忘','每天的提醒事項，可設時間、加進手機行事曆。紅色數字＝今天待辦。'],
+ ['#tbMore','⋯ 更多','定位、緊急資訊、精簡模式、字體、深色、回台禁帶、模擬時間。']
 ];
 var TI=0,TSTEPS=[];
 function tourVis(sel){var el=document.querySelector(sel);if(!el||el.hidden)return null;var r=el.getBoundingClientRect();return (r.width||r.height)?el:null;}
@@ -3040,6 +3156,10 @@ function tourShow(){var t=TSTEPS[TI],el=document.querySelector(t[0]),o=document.
   var left=Math.max(12,Math.min(r.left+r.width/2-cw/2,innerWidth-cw-12));if(el.closest('.fab'))left=Math.max(12,r.left-cw-14),top=Math.max(8,Math.min(r.top-20,innerHeight-ch-8));
   c.style.top=top+'px';c.style.left=left+'px';},fixed?0:350);}
 function cycleFs(){FSI=(FSI+1)%FS.length;document.body.style.zoom=FS[FSI];try{localStorage.setItem('ok_it_fs',FSI);}catch(e){}}
+function openMore(){var m=document.getElementById('morev');if(m)m.hidden=false;}
+function closeMore(){var m=document.getElementById('morev');if(m)m.hidden=true;}
+function toggleCompact(on){if(on==null)on=!document.body.classList.contains('compact');document.body.classList.toggle('compact',on);var b=document.getElementById('btnCompact');if(b)b.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem('ok_it_compact',on?'1':'0');}catch(e){}if(arguments.length===0&&typeof toast==='function')toast(on?'精簡模式：只留時間、店名、導航（再按一次還原）':'已切回完整卡片');}
+try{if(localStorage.getItem('ok_it_compact')==='1')document.addEventListener('DOMContentLoaded',function(){toggleCompact(true);});}catch(e){}
 function toggleDark(){document.body.classList.toggle('dark');try{localStorage.setItem('ok_it_dark',document.body.classList.contains('dark')?'1':'0');}catch(e){}}
 try{
  var _dk=localStorage.getItem('ok_it_dark');if(_dk==='1'||(_dk==null&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');
