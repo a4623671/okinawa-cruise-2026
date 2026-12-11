@@ -7,6 +7,11 @@
   <title>沖繩郵輪｜三港行程與討論</title>
   <link rel="stylesheet" href="naha.css?v=20261211-ui">
   <link id="board-style" rel="stylesheet" href="trip-board.css?v=20261211-ui">
+  <script>/* 網址加 ?debug 時把錯誤顯示在畫面上，方便手機回報 */
+  if (/[?&]debug/.test(location.search)) { const show = t => { let b = document.getElementById("okc-debug"); if (!b) { b = document.createElement("pre"); b.id = "okc-debug"; b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:40vh;overflow:auto;margin:0;padding:8px;background:#300;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap"; document.documentElement.append(b); } b.textContent += t + "\n"; };
+    addEventListener("error", e => show("錯誤：" + e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno + (e.target && e.target.src && !e.message ? " 載不到 " + e.target.src : "")), true);
+    addEventListener("unhandledrejection", e => show("未處理：" + (e.reason && (e.reason.stack || e.reason.message) || e.reason))); }
+  </script>
   <script src="trip-data.js" defer></script>
   <script src="trip-timing.js" defer></script>
   <script src="naha-plan.js?v=20261117-ports-r10" defer></script>
