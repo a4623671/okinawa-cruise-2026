@@ -14,6 +14,9 @@ DAY_ROW = re.compile(
 )
 PORT_ROW = re.compile(r"'([^']+)':\{n:'([^']+)',lat:[\d.]+,lng:[\d.]+\}")
 SLOTS = {"morning": "上午", "afternoon": "下午", "evening": "晚上"}
+# 船方真實時間（12/11 查；最晚回船＝開船前 1 小時）。「上船」是自己排的時間。
+SHIP_REAL = {"2026-12-16": ("報到", "12:30–15:30"), "2026-12-17": ("船方最晚回船", "17:00"),
+             "2026-12-18": ("船方最晚回船", "18:00"), "2026-12-19": ("船方最晚回船", "18:00")}
 
 
 def render(plan, source):
@@ -33,7 +36,11 @@ def render(plan, source):
         departure = None if day["dep"] == "null" else day["dep"].strip("'")
         board = details.get("board") or (None if day["board"] == "null" else day["board"].strip("'"))
         off = details.get("off")
-        times = {"抵達": arrival, "下船" if arrival else "集合": off, "最晚回船": board, "啟航": departure}
+        real = SHIP_REAL.get(date)
+        times = {"抵達": arrival, "下船" if arrival else "集合": off, "我們上船": board}
+        if real:
+            times[real[0]] = real[1]
+        times["啟航"] = departure
         times_html = "".join(f"<li>{label} <strong>{escape(value)}</strong></li>" for label, value in times.items() if value)
         groups = []
         for key, label in SLOTS.items():
@@ -80,7 +87,7 @@ section {{ border-top: 1px solid #b8c4cf; margin-top: 1.5rem; }} li {{ margin-bo
 <h1>MSC 榮耀號・沖繩 5 日離線行程</h1>
 <p><strong>{status}</strong>・排程更新於 <time id="ver" datetime="{version}">{readable}</time></p>
 <p id="stale" class="stale" hidden>⚠️ 排程板上有比這份更新的行程。連網時請改開線上版，或重新下載離線行程檔。</p>
-<p>時間為停靠港當地時間。列出排程已填的時間和地點。請以船上公告確認當日最晚回船時間。</p>
+<p>時間為停靠港當地時間。列出排程已填的時間和地點。「我們上船」是自己排的時間；船方時間以紙本船票、行前手冊和船上公告為準。</p>
 {chr(10).join(sections)}
 </main>
 <script>

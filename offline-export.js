@@ -1,5 +1,10 @@
 const OfflineTrip = (() => {
   const slots = { morning: "上午", afternoon: "下午", evening: "晚上" };
+  // 船方真實時間（12/11 查；最晚回船＝開船前 1 小時）。「我們上船」是自己排的時間。
+  const shipReal = {
+    "2026-12-16": ["報到", "12:30–15:30"], "2026-12-17": ["船方最晚回船", "17:00"],
+    "2026-12-18": ["船方最晚回船", "18:00"], "2026-12-19": ["船方最晚回船", "18:00"],
+  };
   const html = value => String(value ?? "").replace(/[&<>"']/g, character =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
   const stamp = new Intl.DateTimeFormat("zh-TW", {
@@ -20,7 +25,7 @@ const OfflineTrip = (() => {
       const details = plan.items[day.k];
       const times = [
         ["抵達", day.arr], [day.arr ? "下船" : "集合", details.off],
-        ["最晚回船", details.board || day.by], ["啟航", day.dep],
+        ["我們上船", details.board || day.by], shipReal[day.k] || [], ["啟航", day.dep],
       ].filter(([, value]) => value).map(([label, value]) => `<li>${label} <strong>${html(value)}</strong></li>`).join("");
       const groups = Object.entries(slots).map(([key, label]) => {
         const stops = (details.slots[key] || []).filter(stop => stop && !stop.skip && !stop.gap && typeof stop.t === "string" && stop.t.trim());
@@ -57,7 +62,7 @@ section { border-top: 1px solid #b8c4cf; margin-top: 1.5rem; } li { margin-botto
 <main>
 <h1>MSC 榮耀號・沖繩 5 日離線行程</h1>
 <p><strong>${status}</strong>・排程資料版本 <time datetime="${version}">${version}</time></p>
-<p>時間為停靠港當地時間。請以船上公告確認最晚回船時間。</p>
+<p>時間為停靠港當地時間。「我們上船」是自己排的時間；船方時間以紙本船票、行前手冊和船上公告為準。</p>
 ${sections}
 </main>
 </body>
