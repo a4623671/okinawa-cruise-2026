@@ -403,7 +403,8 @@ function mount(el,opt){
    var e=pts[pts.length-1];h+='<text class="sn-flag" x="'+(e[0]-4)+'" y="'+(e[1]-4)+'">🏁</text>';
   }
   var m=pts[c];
-  h+='<g class="sn-me" style="transform:translate('+m[0]+'px,'+m[1]+'px)"><circle class="p" r="9"/><circle class="d" r="8"/><text x="'+(m[0]>W-90?-14:14)+'" y="-12" text-anchor="'+(m[0]>W-90?'end':'start')+'">'+st[c].d+'F</text></g>';
+  var flip=m[0]>W-90||BANKS.some(function(b){var dx=X(b.f)-m[0];return dx>8&&dx<70;});
+  h+='<g class="sn-me" style="transform:translate('+m[0]+'px,'+m[1]+'px)"><circle class="p" r="9"/><circle class="d" r="8"/><text x="'+(flip?-14:14)+'" y="-12" text-anchor="'+(flip?'end':'start')+'">'+st[c].d+'F</text></g>';
   var old=g.querySelector('.sn-me'),prev=old&&old.style.transform;
   g.innerHTML=h;
   if(prev){var me=g.querySelector('.sn-me'),to=me.style.transform;me.style.transition='none';me.style.transform=prev;me.getBoundingClientRect();me.style.transition='';me.style.transform=to;}
