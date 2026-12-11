@@ -209,6 +209,10 @@
     {
       id: 'naha-parco', place: 'naha', type: 'mall', match: ['PARCO CITY', 'パルコシティ'],
       label: '樓層導覽', sum: '1–3F 全部店家可依分類篩選・退稅 1F・ATM',
+      card: [
+        ['退稅', '1F 綠區免稅櫃台（GLOBAL TAX FREE），10:00–22:00，限購買當天辦，要帶護照；部分店家可在店內直接辦。結帳先付含稅價。'],
+        ['海關確認', '12/19 石垣港上船前（日本最後一港），用港口免稅機台刷護照給海關確認，之後店家才退款；機台在港口哪裡官方沒寫，到港先問海關。收據上的東西要全部帶著，少一件整張不退。']
+      ],
       sections: [
         { tab: '樓層', kind: 'floors', filter: true, cats: ['吃喝', '超市伴手禮', '藥妝美妝', '服飾配件', '珠寶鐘錶', '眼鏡', '電器手機', '生活雜貨', '玩具動漫', '母嬰兒童', '服務設施'], floors: [
           { f: '1F', g: [
@@ -249,7 +253,7 @@
           ] }
         ], tips: ['店名照官方樓層導覽全部列出；官網只分「流行、生活雜貨、美食、服務」四類，這裡的細分類和括號中文是我整理的。', '同一家店官網列在兩類的（像無印良品），這裡兩邊都放。'] },
         { tab: '設施', kind: 'facts', rows: [
-          ['退稅', '1F 綠區（Green Zone），10:00–22:00，官方寫限購買當天辦理'],
+          ['退稅', '1F 綠區（Green Zone）免稅櫃台，10:00–22:00，官方寫限購買當天辦理；部分店家可在店內辦，各店辦理地點看官網店家頁'],
           ['置物櫃', '橘、綠、藍三區都有（官網沒寫樓層）'],
           ['廁所', '1F–4F 各處'],
           ['哺乳室', '橘、綠、藍三區'],
@@ -273,7 +277,8 @@
         { t: 'PARCO CITY 官方樓層導覽', u: 'https://www.parcocity.jp/floorguide/index.html' },
         { t: 'PARCO CITY 官方設施頁', u: 'https://www.parcocity.jp/facilities/' },
         { t: 'PARCO CITY 官方交通頁', u: 'https://www.parcocity.jp/access/index.html' },
-        TAXFREE_SRC
+        TAXFREE_SRC,
+        { t: '觀光廳 旅客常見問題（海外出發郵輪在日本最後一港辦，2026-12-11 查）', u: 'https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00023.html' }
       ]
     },
     {
