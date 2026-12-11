@@ -143,23 +143,44 @@
     /* ================= 那霸 ================= */
     {
       id: 'naha-tomari', place: 'naha', type: 'food', match: ['泊いゆまち', '泊港漁市場'],
-      label: '推薦點餐', sum: '23 家鮮魚店・生鮪魚丼・買了可在場內吃',
+      label: '店家與價格', sum: '2 家內用丼飯店・生鮪魚丼 ¥1,408 起・22 家鮮魚店',
       sections: [
-        { tab: '點什麼', kind: 'menu', items: [
-          { n: '鮪魚丼', ja: 'まぐろ丼', p: '¥500', note: 'まぐろや本舗，2019 年食記價格，現在可能較高' },
-          { n: '湯三選一', ja: 'アラ汁／イカ墨汁／アーサ汁', note: '魚骨湯、墨魚汁、石蓴湯' },
-          { n: '生鮪魚刺身、壽司', note: '各店價格不同，查不到統一價' },
-          { n: '現炸天婦羅', note: '可在場內吃' }
-        ], tips: ['鮪魚丼要先付錢。', '有的店賣完就收，早點去選擇最多。', 'Tabelog 預算每人約 ¥1,000–1,999。'] },
+        { tab: 'みーかがん', kind: 'menu', items: [
+          { n: '生鮪魚丼', ja: '生まぐろ丼', p: '¥1,408', note: '第一次來點這個' },
+          { n: '至福鮪魚丼', ja: '至福のまぐろ丼', p: '¥2,178' },
+          { n: '特上本鮪丼', ja: '特上！本まぐろ丼', p: '¥3,278' },
+          { n: '海鮮丼', p: '¥1,738' },
+          { n: '特上海鮮丼', p: '¥3,278' },
+          { n: '生鮭魚丼', ja: '生サーモン丼', p: '¥1,408' },
+          { n: '生鮭魚鮭魚卵丼', ja: '生サーモンいくら丼', p: '¥2,178' },
+          { n: '特上生鮭魚丼', p: '¥3,278' },
+          { n: '鰻魚丼', ja: 'うなぎ丼', p: '¥1,738' },
+          { n: '松葉蟹湯', ja: 'ずわいがに汁', p: '¥2,178' },
+          { n: '白飯／味噌湯', p: '¥330／¥165' }
+        ], tips: ['店名：まぐろ屋 みーかがん 泊いとまん店，2024 年 12 月開的二號店。', '9:00–16:00，最後點餐 15:00；櫃台外帶賣到 17:00。官網沒寫公休日。', '官網價格，含稅；有 Orion 啤酒和清酒。'] },
+        { tab: 'まぐろや本舗', kind: 'menu', items: [
+          { n: '鮪魚丼、海鮮丼', note: '近期價格查不到；Tabelog 食記 2019 年每人 ¥1,000 內、2021 年 ¥1,000–1,999' },
+          { n: '赤身、醬漬鮪魚、蔥花鮪魚', ja: '赤身・づけ・ネギトロ', note: '2023 年食記提到，價格查不到' },
+          { n: '湯二選一', ja: 'アラ汁／アーサ汁', note: '魚骨湯或石蓴湯' }
+        ], tips: ['點餐要先付錢（舊食記）。', '營業時間各來源不一致：Tabelog 寫 6:00–18:00、週一公休。12/18 是週五，應該有開，賣完就收。'] },
+        { tab: '鮮魚店', kind: 'floors', floors: [
+          { f: '鮮魚', g: [
+            ['鮮魚店（官網名單）', '中真水産、マルイシ水産、大国海産、坂下水産、三高水産、マルサン、海人市場、沖縄中央魚類、丸六水産、かねい沖縄、茂水産、宮里鮮魚、マルチ商店、中村鮮魚、沖興水産食品、徳嶺水産、西崎水産、マルカ水産、魚しげ、沖縄海鮮問屋、かねは水産'],
+            ['鮪魚專門', 'まぐろ屋本舗（另有內用丼飯店）'],
+            ['其他', '売店']
+          ] }
+        ], tips: ['官網只列店名，沒寫各家招牌和價格（查不到），以現場標價為準。', '有鮪魚和海蘊（もずく）專門店；買了可在場內內用區吃。'] },
         { tab: '資訊', kind: 'facts', rows: [
-          ['營業', '6:00–18:00（Tabelog；各店不同）'],
-          ['店家', '23 家鮮魚店，含鮪魚和海蘊（もずく）專門店'],
+          ['營業', '6:00–18:00（官網；各店不同，有的賣完就收）'],
+          ['預算', 'Tabelog 每人約 ¥1,000–1,999'],
           ['用餐', '場內有內用區'],
-          ['地址', '那霸市港町 1-1-18（泊港附近）'],
-          ['停車', '35 台']
+          ['地址', '那霸市港町 1-1-18（泊港附近）']
         ] }
       ],
       src: [
+        { t: '泊いゆまち 官方店家名單', u: 'https://www.tomariiyumachi.com/shop.html' },
+        { t: 'まぐろ屋 みーかがん 泊いとまん店 官網', u: 'https://maguroya-miikagan.com/tomari_iyumachi/' },
+        { t: 'Tabelog まぐろ屋本舗', u: 'https://ssl.tabelog.com/en/okinawa/A4701/A470101/47017447/dtlrvwlst' },
         { t: 'Tabelog 泊いゆまち', u: 'https://tabelog.com/en/okinawa/A4701/A470101/47010966/' },
         { t: 'ちゅらとく 泊いゆまち', u: 'https://www.churatoku.net/info/0000262.aspx' },
         { t: 'good-okinawa 鮪魚丼食記', u: 'https://www.good-okinawa.com/tomari-iyumachi/' }
@@ -167,30 +188,46 @@
     },
     {
       id: 'naha-parco', place: 'naha', type: 'mall', match: ['PARCO CITY', 'パルコシティ'],
-      label: '樓層導覽', sum: '1–3F 約 250 店・退稅 1F 綠區・置物櫃・ATM',
+      label: '樓層導覽', sum: '1–3F 全部店家可依分類篩選・退稅 1F・ATM',
       sections: [
-        { tab: '樓層', kind: 'floors', floors: [
+        { tab: '樓層', kind: 'floors', filter: true, floors: [
           { f: '1F', g: [
-            ['吃喝', 'サンエー食品館（超市）、ちいかわレストラン（吉伊卡哇餐廳）、Blue Seal 冰淇淋、丸亀製麺、大阪王将、肯德基、Soup Stock Tokyo、築地銀だこ、Mister Donut、HAPPY BOWLS、ピッピのおにぎり'],
-            ['伴手禮食品', '沖縄宝島、カルディ、久世福商店、ルピシア、杉養蜂園、プーゾ＆檸檬とスパイス'],
-            ['藥妝美妝', 'マツモトキヨシ、ハンズ、サンエー化粧品、SuiSavon 首里石鹸、ハウス オブ ローゼ'],
-            ['電器雜貨', 'エディオン（家電）、3COINS＋plus、ガシャポンバンダイ（扭蛋）、サンキューマート'],
-            ['服務', '郵局、服務台、退稅櫃台']
+            ['吃喝', 'ちいかわレストラン（吉伊卡哇餐廳）、ブルーシール（Blue Seal 冰淇淋）、丸亀製麺、大阪王将、ケンタッキー（肯德基）、Soup Stock Tokyo、築地銀だこ、ミスタードーナツ、HAPPY BOWLS、ピッピのおにぎりセンター、PIER\'S BAKERY、アンティ・アンズ（椒鹽脆餅）、しゃぶしゃぶ美山、旬果屋フルーツスタンド、LITTLE MERMAID（麵包）、Ameri'],
+            ['超市伴手禮', 'サンエー食品館（超市）、沖縄宝島、カルディコーヒーファーム、久世福商店、ルピシア（茶葉）、杉養蜂園（蜂蜜）、プーゾ＆檸檬とスパイス、OKINAWA CERRADO COFFEE BeansStore'],
+            ['藥妝美妝', 'マツモトキヨシ（松本清）、サンエー化粧品コーナー、SuiSavon 首里石鹸、ハウス オブ ローゼ、POLA THE BEAUTY、漢方みず堂薬局'],
+            ['服飾配件', 'P.R.S カトレアサックス'],
+            ['珠寶鐘錶', 'アイプリモ、ESTELLE LUXURY、BIJOUPIKO、山城時計店、ストーンマーケット、LUNA EARTH'],
+            ['電器手機', 'エディオン（家電）、ゲオモバイル（二手手機）、スマートクール（手機維修）'],
+            ['生活雜貨', 'ハンズ、3COINS＋plus、サンキューマート、Thingsly、studio CLIP、JACKY select、Measis、ペットショップ ワンラブ（寵物）'],
+            ['玩具動漫', 'ガシャポンバンダイオフィシャルショップ（扭蛋）、キャラトラステーション（含 POP-UP STORE）'],
+            ['服務設施', 'GLOBAL TAX FREE（退稅）、サンエーパルコシティチャンスセンター、浦添パルコシティ郵便局、F PREMIUM-PLAZA、クイックウォッシュ（洗衣）、フラワーショップ はなまさ（花店）、ラフィネ（按摩）、Lounge-T、TUTU wedding produce、琉球アスティーダ×ReCORE 鍼灸接骨院']
           ] },
           { f: '2F', g: [
-            ['吃喝（美食廣場）', '一風堂、A&W、タコライスcafé きじむなぁ、ステーキハウス88Jr.、仙台牛たん物語、鳥玉、やまや食堂、GODIVA、Lindt、31 冰淇淋、塔利咖啡'],
-            ['服飾鞋包', 'ZARA、H&M、GU、URBAN RESEARCH、niko and...、THE NORTH FACE、COACH、MICHAEL KORS、ABC-MART、atmos'],
-            ['美妝雜貨', 'Francfranc、PLAZA、SABON、ALBION'],
-            ['母嬰', 'アカチャンホンポ（阿卡將）']
+            ['吃喝', '一風堂、A&W、タコライスcafé きじむなぁ（塔可飯）、ステーキハウス88Jr.（牛排）、仙台牛たん物語（牛舌）、鳥と卵の専門店 鳥玉、博多めんたい やまや食堂、麦とろヘルシー村、オ肉ヤ YOSHIMI、極味や（漢堡排）、GODIVA、Lindt Chocolat Boutique ＆ Café、サーティワン（31 冰淇淋）、タリーズ（塔利咖啡）、サンマルクカフェ、珈琲待夢、Sucre'],
+            ['藥妝美妝', 'SABON、ALBION DRESSER、コスメテリア、Esthe Pro Labo'],
+            ['服飾配件', 'ZARA、H&M、ジーユー（GU）、URBAN RESEARCH DOORS、SENSE OF PLACE、FREAK\'S STORE、niko and ...、BAYFLOW、THE NORTH FACE／HELLY HANSEN、ムラサキスポーツ、atmos、ABC-MART、Dr.Martens／OKI★ROCK、LEVI\'S® STORE、Calvin Klein、A|X ARMANI EXCHANGE、ポロ ラルフ ローレン、COACH、MICHAEL KORS、SAC\'S BAR（包包）、サンエー衣料館、MOUSSY、SLY、２３区、GRACE CONTINENTAL、CHELSEA New York、anySiS、EPOCHGATE、intimissimi、PEACH JOHN、AIMER、SHOETELIER、MEDOC、RANDA、RE:ALLY、SORA、WHITECLOSET、VIS／ROPÉ PICNIC、BIBI\'S BOUTIQUE、Chocolate Jesus、HUF、POTR、\'47 OKINAWA、AVO.HANDMADE、WONDER CUBE'],
+            ['珠寶鐘錶', 'SWAROVSKI、Pandora、4℃、THE KISS、festaria VOYAGE、銀座ダイヤモンドシライシ／エクセルコダイヤモンド、Gready Brilliant'],
+            ['眼鏡', 'OWNDAYS、PARIS MIKI、Lunetterie'],
+            ['電器手機', 'docomo howlive Urasoe'],
+            ['生活雜貨', 'Francfranc、PLAZA ライフスタイルストア、STARRY HOME、フルーツギャザリング、マイまくら（枕頭）'],
+            ['母嬰兒童', 'アカチャンホンポ（阿卡將）'],
+            ['服務設施', 'ヘアカラー専門店 fufu／fufu+、Bianca、ママのリフォーム（修改衣服）']
           ] },
           { f: '3F', g: [
-            ['吃喝（餐廳街）', '叙々苑、廻転寿司やざえもん、THE PLATINUM（自助餐）、かつ乃屋、和風亭、博多天ぷら たかお、PANDA EXPRESS、ゴンチャ、nana\'s green tea、星巴克'],
-            ['玩具動漫', 'POP MART（11/6 新開）、LEGO、バンダイナムコ、どんぐり共和国、オトナモ（扭蛋）、シルバニア、Nintendo 區'],
-            ['生活', 'ユニクロ、無印良品、DAISO、2nd STREET（二手）、HMV&BOOKS、ヴィレッジヴァンガード'],
+            ['吃喝', '叙々苑（燒肉）、廻転寿司まぐろ問屋やざえもん、THE PLATINUM（自助餐）、かつ乃屋（豬排）、和風亭、博多天ぷら たかお、月島もんじゃ くうや、ピッツェリア マリノ、北海道キッチン YOSHIMI、PANDA EXPRESS、ゴンチャ（貢茶）、nana\'s green tea、スターバックス（星巴克）、無印良品（餐飲）'],
             ['伴手禮', 'シーサーのおみやげやさん'],
-            ['其他', 'Lawson 便利商店、電影院、namco 遊樂場']
+            ['服飾配件', 'ユニクロ、GLOBAL WORK、WEGO、コムサイズム、2nd STREET（二手）、OSHMAN\'S、ABC-MART GRANDSTAGE、crocs、SKECHERS、shoes shop MATSUMOTO／REGAL SHOES、SUIT SELECT、DIFFERENCE、aimerfeel、HUND RED JAPAN、illusie300、F.O.Store、GORGE、JAY AMAMI、Top of the hill、NANTENuraraka、LOVETOXIC、RETRO GIRL、MARKEY\'S'],
+            ['眼鏡', 'JINS'],
+            ['電器手機', 'au Style、ドコモショップ、ソフトバンク／ワイモバイル、楽天モバイル'],
+            ['生活雜貨', '無印良品、DAISO（大創）、Standard Products、HMV&BOOKS（書店）、ヴィレッジヴァンガード、サーモス ストア（膳魔師）、島村楽器、Style、PETI＆HEIM、Re:MAKE'],
+            ['玩具動漫', 'POP MART、レゴ®ストア、バンダイナムコ オフィシャルショップ、サンエー Nintendo Area、どんぐり共和国（吉卜力）、カプセルトイ専門店 オトナモ（扭蛋）、シルバニアファミリー森のお家／マスターピース、にしむらゆうじ購買部、Hobby shop G-SouL'],
+            ['母嬰兒童', 'MIKI HOUSE、petit main、BeBe Petits Pois Vert、BABYDOLL、Nuna Baby Okinawa、Hare no hi、Ludic Park'],
+            ['服務設施', 'ローソン（便利商店）、ユナイテッドシネマ（電影院）、namco（遊樂場）、スタジオアリス（兒童照相）、中央コンタクト、うみそら眼科、ALBA 歯科、銀座グラティア・ラココ、スーモカウンター、ほけんの110番、浦添市子育て支援センター てぃんさぐ、ネイス体操教室、ベビーパーク／トイズアカデミー']
+          ] },
+          { f: '4F', g: [
+            ['服務設施', '停車場、洗車（官網 4F 沒有列店家）']
           ] }
-        ], tips: ['店家清單來自官方樓層導覽，只列一部分；完整清單看官網。'] },
+        ], tips: ['店名照官方樓層導覽全部列出；官網只分「流行、生活雜貨、美食、服務」四類，這裡的細分類和括號中文是我整理的。', '同一家店官網列在兩類的（像無印良品），這裡兩邊都放。'] },
         { tab: '設施', kind: 'facts', rows: [
           ['退稅', '1F 綠區（Green Zone），10:00–22:00，官方寫限購買當天辦理'],
           ['置物櫃', '橘、綠、藍三區都有（官網沒寫樓層）'],
@@ -247,18 +284,33 @@
     },
     {
       id: 'naha-makishi', place: 'naha', type: 'food', match: ['牧志公設市場'],
-      label: '怎麼點', sum: '一樓買海鮮、二樓代煮・調理費另計',
+      label: '店家與價格', sum: '一樓買海鮮・二樓代煮每人 ¥550（3 道內）',
       sections: [
         { tab: '怎麼點', kind: 'text', p: [
-          '「持ち上げ」代煮：① 一樓鮮魚或肉舖挑食材、付食材錢 → ② 拿到二樓食堂 → ③ 食堂煮好上桌，調理費在食堂付。',
-          '調理費依料理方式不同，每家食堂也不一樣，下單前先問清楚總價和等多久。可以代煮的食材先問一樓店家。'
+          '「持ち上げ」代煮：① 一樓鮮魚或肉舖挑食材、付食材錢 → ② 拿到二樓食堂 → ③ 食堂煮好上桌，代煮費在食堂付。',
+          '代煮費：二樓 10 家食堂，每人 ¥550，最多煮 3 道（Serai 2026-11-20 報導）。下單前先問清楚總價和要等多久。'
         ] },
-        { tab: '推薦', kind: 'menu', items: [
-          { n: '伊勢龍蝦刺身', note: '可請二樓做「半刺身半燒烤」' },
-          { n: '夜光貝奶油燒' },
-          { n: '石垣牛鹽燒' },
-          { n: '海葡萄、島豆腐' }
-        ], tips: ['站內攻略估每人約 ¥2,000–3,500，實際看挑的海鮮。'] },
+        { tab: '吃什麼', kind: 'menu', items: [
+          { n: '紅肉鮪魚中腹', ja: 'キハダ中落ち', p: '¥600', note: '一樓 与那嶺鮮魚（Serai 2026-11）' },
+          { n: '代煮 3 道內', ja: '持ち上げ', p: '¥550／人', note: '二樓食堂收' },
+          { n: '滷五花肉', ja: 'ラフテー', p: '¥1,100', note: '二樓 食堂「豊年」單點' },
+          { n: '苦瓜炒', ja: 'ゴーヤーチャンプルー', p: '¥990', note: '二樓 食堂「豊年」單點' },
+          { n: '沖繩善哉（冰紅豆）', ja: '沖縄ぜんざい', p: '¥500', note: '琉球牛乳餅' },
+          { n: '牛奶麻糬', ja: '牛乳餅', p: '¥600', note: '琉球牛乳餅' },
+          { n: '義式冰淇淋 3 球', p: '¥850', note: 'H&B ジェラ沖縄（MAPPLE 2025-03）' },
+          { n: '伊勢龍蝦、夜光貝、鸚哥魚（イラブチャー）', note: '時價；co-trip 2023 年寫鸚哥魚約 ¥4,000，在「ツバメ」代煮' }
+        ], tips: ['Serai 範例：一樓買 3 樣海鮮約 ¥5,000，加代煮費和兩道單點。', '一樓 75 家店、二樓 12 家餐飲（政府廣報 2025-11）。'] },
+        { tab: '店家', kind: 'floors', floors: [
+          { f: '1F', g: [
+            ['鮮魚', '与那嶺鮮魚、長嶺鮮魚店、魚久鮮魚'],
+            ['肉舖', '照光精肉店（阿古豬）、丸昌ミート'],
+            ['乾貨醃漬', '平田漬物店、かねこ蒲鉾店（魚板）、山城こんぶ店（昆布）'],
+            ['甜點', '琉球牛乳餅、城間田芋店（田芋）、H&B ジェラ沖縄（冰淇淋）']
+          ] },
+          { f: '2F', g: [
+            ['食堂（代煮）', '食堂「豊年」、お食事処ツバメ，其他食堂名稱這次沒查到']
+          ] }
+        ], tips: ['只列報導有寫到的店，不是全部；樓層照報導和店的種類整理。'] },
         { tab: '資訊', kind: 'facts', rows: [
           ['營業', '8:00–22:00（各店不同）'],
           ['最後點餐', '一樓代煮食材 19:45，二樓食堂 20:00'],
@@ -267,6 +319,10 @@
         ] }
       ],
       src: [
+        { t: 'Serai 牧志公設市場（2026-11-20）', u: 'https://serai.jp/?p=1291237' },
+        { t: 'MAPPLE 牧志公設市場（2025-03-21 更新）', u: 'https://www.mapple.net/article/50808/' },
+        { t: 'co-trip 持ち上げ體驗（2023-06-14）', u: 'https://co-trip.jp/article/613167/' },
+        { t: '政府廣報 Highlighting Japan（2025-11）', u: 'https://www.gov-online.go.jp/hlj/ja/november_2025/november_2025-07.html' },
         { t: '第一牧志公設市場 官方 持ち上げ說明', u: 'https://www.makishi-public-market.jp/about/howto/' },
         { t: '站內三港攻略', u: 'guide.html' }
       ]
@@ -377,12 +433,12 @@
     },
     {
       id: 'ishigaki-market', place: 'ishigaki', type: 'mall', match: ['ユーグレナモール'],
-      label: '樓層導覽', sum: '公設市場 1F 生鮮・2F 特產中心・3F 食堂',
+      label: '樓層導覽', sum: '1F 生鮮與 ¥500 便當・2F 特產・3F いちば食堂',
       sections: [
         { tab: '樓層', kind: 'floors', floors: [
-          { f: '1F', g: [['生鮮', '肉、鮮魚、魚板，還有內用區（現炸甜甜圈在這裡）']] },
+          { f: '1F', g: [['生鮮', '肉、鮮魚、魚板，還有內用區（現炸甜甜圈在這裡）'], ['便當', '島のおにぎり屋うちょうりゃ：大份便當 ¥500（Retty 2024-12 食記）']] },
           { f: '2F', g: [['伴手禮', '石垣市特產品販售中心、T 恤店'], ['體驗', '三線琴體驗']] },
-          { f: '3F', g: [['吃飯', 'いちば食堂（沖繩料理）']] }
+          { f: '3F', g: [['吃飯', 'いちば食堂：定食、沖繩麵、八重山麵、塔可飯、拿坡里麵、午餐肉煎蛋；Tabelog 預算每人 ¥1,000–1,999，各品項價格查不到']] }
         ], tips: ['公設市場共 23 家店。'] },
         { tab: '買什麼', kind: 'text', p: [
           '泡盛（請福、白百合）、米薩織小物（ミンサー織）、黑糖、金楚糕、海鹽、苦瓜乾貨（站內攻略）。',
@@ -396,6 +452,8 @@
       ],
       src: [
         { t: 'GLTJP 石垣市公設市場', u: 'https://www.gltjp.com/ja/directory/item/13820/' },
+        { t: 'Tabelog いちば食堂', u: 'https://ssl.tabelog.com/en/okinawa/A4705/A470501/47024008/' },
+        { t: 'Retty 石垣市公設市場（2026-09-23 更新）', u: 'https://retty.me/restaurant/100001716260/' },
         { t: 'るるぶ ユーグレナモール', u: 'https://rurubu.jp/andmore/spot/80042761' },
         { t: '站內三港攻略', u: 'guide.html' }
       ]
