@@ -14,3 +14,9 @@
 - `itinerary.html` 的文字版（`#txtpre`、`renderTripText()`、`TXT_RAW`、精簡／完整切換）借用 `itinerary-text-mode` skill 的樣板；日後本站或同類旅游／行程專案的文字版直接引用該 skill，不要另立一套。
 - skill 位置：`/Volumes/2TB/Projects/ai-workbench/shared/skills/itinerary-text-mode/SKILL.md`（已於 `.agents`、`.config/opencode`、`.claude` 建立共用連結）。
 - 部署 repo 為真相；`travel-plan/web/trips/*` 為唯讀快照，不要用快照覆蓋本站。
+
+## 整站離線下載
+
+- 首頁「下載整個網站離線用」依 `offline-manifest.json` 把所有頁面、程式、樣式、圖片、站外圖片和共用資料存進手機（`offline-pack.js`，快取名稱和 `sw.js` 的 PACK、DATA 一致）。
+- 改了任何頁面、程式、樣式或圖片後，執行 `python3 tools/build-offline-manifest.py` 再發布；`node --test tests/offline-manifest.test.cjs` 會擋下清單沒更新的情況。
+- 版本號與管理入口收在頁面右上角的 i 按鈕（`site-info.js`），頁尾不要再放版本號或管理連結、不要留大片空白。

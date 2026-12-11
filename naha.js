@@ -22,6 +22,9 @@ const NahaShared = (() => {
     if (!response.ok) throw new Error("共用資料暫時讀不到");
     const value = await response.json();
     if (!validate(file, value)) throw new Error("共用資料缺少那霸行程或格式不符");
+    // 斷線時 sw.js 給的是手機裡存下的資料，記下存的時間
+    const cached = Number(response.headers.get("x-okc-cached")) || 0;
+    if (cached) Object.defineProperty(value, "okcCached", { value: cached });
     return value;
   }
 
@@ -1044,8 +1047,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (result.status === "fulfilled") shared[requestedFiles[idx]] = result.value;
     });
     const count = results.filter(result => result.status === "fulfilled").length;
+    const offline = results.some(result => result.status === "fulfilled" && result.value.okcCached);
     if (count) writeStorage(cacheKey, shared);
-    displayStatus = count === files.length ? "共用資料已載入" : count || Object.keys(shared).length
+    displayStatus = offline ? "離線中，顯示手機裡存下的共用資料" : count === files.length ? "共用資料已載入" : count || Object.keys(shared).length
       ? "部分共用資料暫無法更新" : "目前無法連線讀取共用資料";
     loading = false;
     render();

@@ -8,7 +8,8 @@
 :root{--navy:#0c2a43;--navy2:#123a5a;--ink:#10263a;--muted:#5b6b7a;--paper:#fbf8f2;--cream:#f3ead8;--gold:#d6a85a;--line:rgba(255,255,255,.22);--r:12px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--navy);color:#fff;min-height:100vh;padding:28px 16px 0}
-.box{max-width:520px;margin:0 auto}
+.box{max-width:520px;margin:0 auto;padding-bottom:20px}
+body{--okc-info-fg:#fff;--okc-info-bg:rgba(255,255,255,.08);--okc-info-line:rgba(255,255,255,.35)}
 .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}
 h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:.02em}
 .cd{display:inline-block;font-size:13px;font-weight:700;color:var(--navy);background:var(--gold);border-radius:999px;padding:4px 11px}
@@ -38,6 +39,19 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid a.card{flex-direction:column;gap:10px;min-height:128px}
 .sec{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.6);font-weight:700;margin:18px 2px 8px}
+.dl{display:flex;align-items:center;gap:12px;background:var(--navy2);border:1px solid rgba(214,168,90,.6);border-radius:var(--r);padding:14px;margin:0 0 12px}
+.dl-ic{flex:none;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(214,168,90,.18);color:var(--gold)}
+.dl-tx{flex:1;min-width:0}
+.dl h2{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.dl p{font-size:12px;line-height:1.5;color:#c9d6e2;margin-top:3px;overflow-wrap:anywhere}
+.dl-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}
+.dl-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:inherit;transition:width .2s}
+.dl button{flex:none;min-height:44px;min-width:64px;padding:0 14px;border:0;border-radius:10px;background:var(--gold);color:var(--navy);font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.dl button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.dl button:disabled{opacity:.6;cursor:default}
+.dl button.ghost{background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.dl.ok{border-color:rgba(134,214,160,.6)}
+.dl.ok .dl-ic{background:rgba(134,214,160,.16);color:#9fe0b4}
 @media (min-width:480px){h1{font-size:32px}.grid a.card{padding:16px}}
 </style>
 </head>
@@ -53,7 +67,13 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <li class="port" data-d="2026-12-19"><i></i><b>石垣島</b><small>12/19</small></li>
 <li data-d="2026-12-20"><i></i><b>基隆</b><small>12/20</small></li>
 </ol>
-<a class="card feat" href="final.html"><span class="ic">📋</span><span><span class="tag">每天必看</span><h2>岸上觀光定稿</h2><p>每天行程、目前位置、天氣、延誤扣打與離線下載</p></span><span class="go" aria-hidden="true">→</span></a>
+<section class="dl" id="dl" aria-labelledby="dl-t">
+<span class="dl-ic" id="dl-ic" aria-hidden="true">⬇</span>
+<div class="dl-tx"><h2 id="dl-t">下載整個網站離線用</h2><p id="dl-s" aria-live="polite">所有頁面、照片和排程一次存進手機</p>
+<div class="dl-bar" id="dl-bar" role="progressbar" aria-label="下載進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="dl-fill"></i></div></div>
+<button type="button" id="dl-b">下載</button>
+</section>
+<a class="card feat" href="final.html"><span class="ic">📋</span><span><span class="tag">每天必看</span><h2>岸上觀光定稿</h2><p>每天行程、目前位置、天氣與延誤扣打</p></span><span class="go" aria-hidden="true">→</span></a>
 <div class="sec">船上與行前</div>
 <div class="grid">
 <a class="card" href="ship.html"><span class="ic">🧭</span><span><h2>船上導航</h2><p>我在哪、要去哪，一步步帶路搭電梯</p></span></a>
@@ -61,8 +81,6 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <a class="card" href="naha.html?view=discussion"><span class="ic">💬</span><span><h2>三港攻略與投票</h2><p>宮古島、那霸、石垣島的攻略與排程</p></span></a>
 <a class="card" href="naha.html?area=shopping#shopping"><span class="ic">🎁</span><span><h2>我的採買</h2><p>推薦排行、個人清單、台幣換算</p></span></a>
 </div>
-<a href="admin.html" title="管理（主揪用）" aria-label="管理（主揪用）" style="position:fixed;bottom:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(16,41,63,.35);display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;opacity:.6">🔑</a>
-<div id="ver" style="text-align:center;font-size:12px;color:#b5ced9;padding:16px 0 40px"></div>
 <script>
 (function(){try{
 var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -75,12 +93,53 @@ cd.textContent=txt;
 [].forEach.call(document.querySelectorAll('#route li'),function(li){if(li.getAttribute('data-d')===today)li.className+=' now';});
 }catch(e){}})();
 </script>
-<script>try{var lm=new Date(document.lastModified);document.getElementById("ver").textContent="更新 "+(lm.getMonth()+1)+"/"+lm.getDate()+" "+String(lm.getHours()).padStart(2,"0")+":"+String(lm.getMinutes()).padStart(2,"0"); }catch(e){}</script>
 </div>
 <script>
 /* 管理導航：僅 sessionStorage 有 admin_ok 才建出「管理首頁」連結（無旗標時 DOM 不存在） */
 try{if(sessionStorage.getItem('admin_ok')==='1'){var a=document.createElement('a');a.href='https://a4623671.github.io/trips-hub/';a.textContent='‹‹ 管理首頁';a.style.cssText='position:fixed;top:14px;left:14px;background:rgba(16,41,63,.55);color:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.2)';document.body.appendChild(a);}}catch(e){}
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
+<script src="site-info.js?v=20261211-offline" data-ver="20261211-offline" defer></script>
+<script src="offline-pack.js?v=20261211-offline"></script>
+<script>
+(function(){
+var box=document.getElementById('dl'),t=document.getElementById('dl-t'),s=document.getElementById('dl-s'),b=document.getElementById('dl-b'),
+ ic=document.getElementById('dl-ic'),bar=document.getElementById('dl-bar'),fill=document.getElementById('dl-fill'),busy=false,action=null;
+function when(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function paint(title,sub,btn,opt){opt=opt||{};t.textContent=title;s.textContent=sub;box.classList.toggle('ok',!!opt.ok);ic.textContent=opt.ok?'✓':'⬇';
+ if(btn){b.hidden=false;b.textContent=btn;b.disabled=!!opt.disabled;b.classList.toggle('ghost',!!opt.ghost);}else b.hidden=true;
+ bar.hidden=!opt.bar;}
+function show(st){
+ action='download';
+ if(st.state==='unsupported')return paint('這個瀏覽器不能離線使用','請改用 Chrome 或 Safari 開啟這個網站',null);
+ if(st.state==='none'){
+  if(st.online===false)return paint('下載整個網站離線用','現在沒有網路，連上網路後再按下載','下載',{disabled:true});
+  return paint('下載整個網站離線用','所有頁面、照片和排程一次存進手機，約 '+OfflinePack.mb(st.sizeAll||0)+' MB，建議連 Wi-Fi','下載');}
+ var at=st.meta&&st.meta.at?when(st.meta.at)+' 下載・':'';
+ if(st.state==='ready')return paint('已可離線使用',at+'全部 '+st.total+' 個檔案都在手機裡','再檢查',{ok:true,ghost:true});
+ if(st.state==='update'){
+  return paint(st.missing.length&&st.updateCount===st.missing.length?'還有 '+st.missing.length+' 個檔案沒存到':'有新版內容可以更新',
+   at+'按更新只抓有改過的 '+st.updateCount+' 個檔案，約 '+OfflinePack.mb(st.updateBytes)+' MB','更新',{ok:!st.missing.length});}
+ if(st.state==='partial')return paint('還有 '+st.missing.length+' 個檔案沒存到',at+'已存 '+st.have+'/'+st.total+' 個'+(st.online?'，按重試補齊':'，連上網路後按重試補齊'),'重試',{disabled:!st.online});
+}
+function refresh(){OfflinePack.status().then(show).catch(function(){paint('下載整個網站離線用','狀態讀取失敗，按下載再試一次','下載');});}
+b.addEventListener('click',function(){
+ if(busy)return;busy=true;
+ paint('下載中…','正在準備檔案清單','下載中',{disabled:true,bar:true});fill.style.width='0';bar.setAttribute('aria-valuenow','0');
+ OfflinePack.download(function(p){
+  var pct=p.totalBytes?Math.min(100,Math.round(p.bytes/p.totalBytes*100)):100;
+  fill.style.width=pct+'%';bar.setAttribute('aria-valuenow',String(pct));
+  s.textContent=p.total?pct+'%・'+OfflinePack.mb(p.bytes)+' / '+OfflinePack.mb(p.totalBytes)+' MB（'+p.done+'/'+p.total+' 個檔案）':'檔案都已是最新，正在逐一確認';
+ }).then(function(r){
+  busy=false;
+  var dataNote=r.dataOk<r.dataTotal?'；排程資料 '+r.dataOk+'/'+r.dataTotal+' 份更新成功':'';
+  if(r.missing.length)return paint('還有 '+r.missing.length+' 個檔案沒存到','已存 '+r.have+'/'+r.total+' 個，按重試補齊'+dataNote,'重試');
+  if(r.stale)return paint('已可離線使用','全部 '+r.total+' 個檔案都在手機裡，其中 '+r.stale+' 個伺服器還沒換新版，過幾分鐘再按更新'+dataNote,'更新',{ok:true,ghost:true});
+  paint('已可離線使用','剛剛下載・全部 '+r.total+' 個檔案都在手機裡'+dataNote,'再檢查',{ok:true,ghost:true});
+ }).catch(function(e){busy=false;paint('下載沒有完成',(e&&e.message)||'請連上網路再試一次','重試');});
+});
+refresh();
+})();
+</script>
 </body>
 </html>
