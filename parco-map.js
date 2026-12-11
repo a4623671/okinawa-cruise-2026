@@ -403,18 +403,19 @@ function wrapN(t,maxEm,maxL,hard){
 function fitOne(t,w,h,ic,hard,min){
  for(var fs=11;fs>=min;fs-=.5){
   var maxL=Math.floor((h-fs*.3)/(fs*1.12));if(maxL<1)continue;
-  var L=wrapN(t,(w-fs*.6)/fs-ic,Math.min(maxL,3),hard);if(L)return {fs:fs,L:L};
+  var em=(w-fs*.6)/fs-ic,L=wrapN(t,em,Math.min(maxL,3),hard);if(!L)continue;
+  /* 行數不變的前提下把每行拉平均，避免「San-A 配／件」這種只剩一個字掉下去 */
+  if(L.length>1){for(var e=em-.25;e>0;e-=.25){var M=wrapN(t,e,L.length,hard);if(!M||M.length!==L.length)break;L=M;}}
+  return {fs:fs,L:L};
  }
  return null;
 }
-/* 店名放進格子：先橫寫不切英文單字；格子太窄就改直的寫；都不行才把英文單字切開 */
+/* 店名放進格子：先橫寫不切英文單字；格子太窄就改直的寫；英文單字只有在完全放不下時才切開 */
 function fitLab(t,w,h,ic){
- var a=fitOne(t,w,h,ic,0,6.5),r=h>w*1.3&&/[A-Za-z]{3}/.test(t)?fitOne(t,h,w,ic,0,6.5):null;
- if(r&&(!a||r.fs>a.fs+1)){r.rot=1;return r;}
- if(a&&a.fs>=8)return a;
- var c=fitOne(t,w,h,ic,1,6.5);
- if(a&&(!c||c.fs<a.fs+1.5))return a;
- return c||a||fitOne(t,w,h,ic,1,5)||{fs:5,L:[t],over:true};
+ var a=fitOne(t,w,h,ic,0,5.5),r=h>w*1.2&&/[A-Za-z]{3}/.test(t)?fitOne(t,h,w,ic,0,5.5):null;
+ if(r&&(!a||r.fs>a.fs+.5)){r.rot=1;return r;}
+ if(a)return a;
+ return fitOne(t,w,h,ic,1,5)||{fs:5,L:[t],over:true};
 }
 function layoutFloor(f){
  if(LAYOUT[f])return LAYOUT[f];
