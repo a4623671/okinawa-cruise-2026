@@ -156,7 +156,8 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .mores small{display:block;font-size:12.5px;font-weight:500;color:var(--muted,#64748b)}
 .mores #tbMe[aria-pressed="true"],.mores #mLite[aria-pressed="true"],.mores #mDark[aria-pressed="true"]{color:var(--accent,#e05307)}
 .mores #mLite[aria-pressed="true"]::after,.mores #mDark[aria-pressed="true"]::after{content:"已開啟";float:right;font-size:12px;font-weight:700;margin-top:-34px}
-.mores>details{border-top:1px solid var(--line,#e4dccd)}
+.mores>details,body.dark .mores>details{background:none!important;border:0!important;border-top:1px solid var(--line,#e4dccd)!important;border-radius:0!important;margin:0!important;padding:0!important;color:inherit!important;box-shadow:none!important}
+.mores>details>summary{color:inherit}
 .mores>details>summary{padding:11px 6px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}
 .mores>details>summary::-webkit-details-marker{display:none}
 .mores>details>summary::after{content:"›";float:right;color:var(--muted,#64748b);transition:transform .15s}
