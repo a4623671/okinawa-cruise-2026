@@ -470,5 +470,62 @@
   }
   function byId(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
 
-  root.TripIntro = { list: LIST, find: find, byId: byId, checked: '2026-12-11' };
+  /* 離線檔用：一張可收合的靜態介紹（不需要 JS，樓層全部列出） */
+  var PLACE = { miyako: '宮古島', naha: '那霸', ishigaki: '石垣島' };
+  function h(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function secHTML(sec) {
+    var o = '';
+    if (sec.kind === 'menu') {
+      o += '<ul class="xi-menu">' + (sec.items || []).map(function (m) {
+        return '<li><span>' + h(m.n) + (m.ja ? '<i>' + h(m.ja) + '</i>' : '') + (m.note ? '<i>' + h(m.note) + '</i>' : '') +
+          '</span>' + (m.p ? '<b>' + h(m.p) + '</b>' : '') + '</li>';
+      }).join('') + '</ul>';
+    } else if (sec.kind === 'facts') {
+      o += '<dl class="xi-facts">' + (sec.rows || []).map(function (r) {
+        return '<div><dt>' + h(r[0]) + '</dt><dd>' + h(r[1]) + '</dd></div>';
+      }).join('') + '</dl>';
+    } else if (sec.kind === 'floors') {
+      o += (sec.floors || []).map(function (f) {
+        return '<div class="xi-floor"><b>' + h(f.f) + '</b>' + (f.g || []).map(function (g) {
+          return '<p><span>' + h(g[0]) + '</span>' + h(g[1]) + '</p>';
+        }).join('') + '</div>';
+      }).join('');
+    } else {
+      o += (sec.p || []).map(function (t) { return '<p>' + h(t) + '</p>'; }).join('');
+    }
+    if (sec.tips && sec.tips.length) o += '<ul class="xi-tips">' + sec.tips.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul>';
+    return o;
+  }
+  function staticHTML(e, name) {
+    if (!e) return '';
+    var title = name ? String(name).replace(/✅/g, '').trim() : '';
+    return '<details class="xintro"><summary><span class="xi-k">' + h(e.label || '介紹') + '</span>' +
+      (title ? '<span class="xi-n">' + h(title) + '</span>' : '') +
+      (e.warn ? '<span class="xi-w">要注意</span>' : '') + '<span class="xi-s">' + h(e.sum || '') + '</span></summary>' +
+      '<div class="xi-body">' + (e.warn ? '<div class="xi-warn"><b>要注意：</b>' + h(e.warn) + '</div>' : '') +
+      (e.sections || []).map(function (s) { return '<h4>' + h(s.tab) + '</h4>' + secHTML(s); }).join('') +
+      '<p class="xi-src">來源（' + h(CHECKED) + ' 查，實際以現場為準）：' + (e.src || []).map(function (s) {
+        return s.u ? '<a href="' + h(s.u) + '">' + h(s.t) + '</a>' : h(s.t);
+      }).join('、') + '</p></div></details>';
+  }
+  var CHECKED = '2026-12-11';
+  var CSS = '.xintro{margin:8px 0 0;border:1px solid #d8e0ea;border-radius:10px;background:#fff;color:#13263d;font-size:13px;line-height:1.55}' +
+    '.xintro summary{cursor:pointer;padding:8px 10px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}' +
+    '.xintro summary::-webkit-details-marker{display:none}.xintro summary::after{content:"展開 ▾";margin-left:auto;font-size:12px;color:#5b6b7c}' +
+    '.xintro[open] summary::after{content:"收起 ▴"}.xi-k{font-weight:800}.xi-n{font-weight:700}.xi-s{color:#5b6b7c;flex-basis:100%}' +
+    '.xi-w{font-size:11px;font-weight:800;color:#b42318;border:1px solid #b42318;border-radius:6px;padding:0 5px}' +
+    '.xi-body{padding:0 10px 10px;border-top:1px solid #e3e8ef}.xi-body h4{margin:10px 0 4px;font-size:13px;color:#0e3a5d}.xi-body p{margin:4px 0}' +
+    '.xi-warn{margin-top:8px;border:1px solid #b42318;border-left-width:4px;border-radius:8px;padding:6px 9px;background:#fdf1ea}.xi-warn b{color:#b42318}' +
+    '.xi-menu{list-style:none;margin:0;padding:0}.xi-menu li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid #eef1f5}' +
+    '.xi-menu li span{flex:1;font-weight:700}.xi-menu i{display:block;font-style:normal;font-weight:400;font-size:12px;color:#5b6b7c}.xi-menu li b{white-space:nowrap}' +
+    '.xi-facts{margin:0}.xi-facts div{display:grid;grid-template-columns:5.2em 1fr;gap:8px;padding:4px 0;border-bottom:1px solid #eef1f5}.xi-facts dt{font-weight:800}.xi-facts dd{margin:0;overflow-wrap:anywhere}' +
+    '.xi-floor{margin:6px 0}.xi-floor>b{display:inline-block;background:#0e3a5d;color:#fff;border-radius:6px;padding:0 7px;font-size:12px}.xi-floor p span{display:block;font-size:12px;color:#5b6b7c}' +
+    '.xi-tips{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#5b6b7c}.xi-src{font-size:12px;color:#5b6b7c;overflow-wrap:anywhere}.xi-src a{color:#146b8c}' +
+    '@media print{.xintro .xi-body{display:block}}';
+
+  root.TripIntro = { list: LIST, find: find, byId: byId, checked: CHECKED, staticHTML: staticHTML, css: CSS };
 })(typeof window !== 'undefined' ? window : globalThis);

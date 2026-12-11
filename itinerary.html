@@ -757,9 +757,9 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 </style>
 <script src="trip-data.js"></script>
 <script src="trip-timing.js?v=20261211-ui"></script>
-<script src="offline-export.js?v=20261211-shiptime"></script>
+<script src="offline-export.js?v=20261211-introoff"></script>
 <script src="ship-nav.js?v=20261211-ship6"></script>
-<script src="trip-intro.js?v=20261211-intro"></script>
+<script src="trip-intro.js?v=20261211-introoff"></script>
 </head>
 <body>
 <div class="topbar">
@@ -1000,7 +1000,7 @@ var PORTIMG2={
 var MODEN={walk:'🚶走路',taxi:'🚕計程車',bus:'🚌公車',mono:'🚝單軌'};
 var GH_REPO='https://api.github.com/repos/a4623671/cruise-votes/contents/plan.json';
 var RAW='https://raw.githubusercontent.com/a4623671/cruise-votes/main/';
-var VER='20261211-noship';/* 版本紀錄：20261211-noship（拿掉上船時間的點按船方時間提示，上船時間恢復純文字；基隆說明的船方報到時段保留）；原 20261211-intro：20261211-intro（行程卡加一行「介紹」列，點開底部抽屜分頁看推薦菜單、PARCO CITY 樓層與設施、景點時間票價與注意事項，附資料來源與查證日期）；原 20261211-shiptime2（基隆船方時間提示不顯示最晚回船說明）；原 20261211-shiptime（每日卡片的上船時間點一下或長按，顯示船方報到／最晚回船／開船時間；自排上船晚於船方最晚回船時標出差幾分）；原 20261211-offline：20261211-offline（版本號與管理入口收進標題列右上角的 i 按鈕，頁尾不再留空白；斷線時排程若來自首頁下載的整站包，顯示離線提示）；原 20261211-ship3；20261211-ship（新增船上導航：首頁卡片、ship.html；下載的離線行程檔多一個「船上導航」分頁）；原 20261211-dl（拿掉頁面文字版按鈕；「下載」選單加文字檔 .txt；下載離線檔／文字檔改顯示進度條，不再跳打包圖片提示）；原 20261211-hdr（頂部壓成兩列：返回＋標題一列；目前行程、文字版、下載、回台禁帶、跳港標準、說明、字體、深色八顆圖示一列）；原 20261211-dbg5（停留時間「調整」併進卡片右上：一顆筆形鈕同時改停留時間與時段）；原 20261211-dbg4（停留時間「調整」只留筆形圖示；卡片右上地圖小鈕拿掉，和卡片下方「地圖」重複）；原 20261211-dbg3（地圖鈕固定用彩色地圖圖示）；原 20261211-dbg2（🐞 模擬時間收回右下選單、放採買上面，所有人可見；模擬中選單鈕有橘點；右下選單與卡片「時段」只留圖示）；原 20261211-dbg（🐞 模擬時間鈕放回右下外面、所有人可見）；原 20261211-ui4b（時間軸直線加深）；原 20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
+var VER='20261211-introoff';/* 版本紀錄：20261211-introoff（下載的離線行程檔保留行程卡介紹：菜單、樓層、景點資訊改成可收合的靜態內容，細部行程裡有介紹的也接在卡片後面）；原 20261211-noship：20261211-noship（拿掉上船時間的點按船方時間提示，上船時間恢復純文字；基隆說明的船方報到時段保留）；原 20261211-intro：20261211-intro（行程卡加一行「介紹」列，點開底部抽屜分頁看推薦菜單、PARCO CITY 樓層與設施、景點時間票價與注意事項，附資料來源與查證日期）；原 20261211-shiptime2（基隆船方時間提示不顯示最晚回船說明）；原 20261211-shiptime（每日卡片的上船時間點一下或長按，顯示船方報到／最晚回船／開船時間；自排上船晚於船方最晚回船時標出差幾分）；原 20261211-offline：20261211-offline（版本號與管理入口收進標題列右上角的 i 按鈕，頁尾不再留空白；斷線時排程若來自首頁下載的整站包，顯示離線提示）；原 20261211-ship3；20261211-ship（新增船上導航：首頁卡片、ship.html；下載的離線行程檔多一個「船上導航」分頁）；原 20261211-dl（拿掉頁面文字版按鈕；「下載」選單加文字檔 .txt；下載離線檔／文字檔改顯示進度條，不再跳打包圖片提示）；原 20261211-hdr（頂部壓成兩列：返回＋標題一列；目前行程、文字版、下載、回台禁帶、跳港標準、說明、字體、深色八顆圖示一列）；原 20261211-dbg5（停留時間「調整」併進卡片右上：一顆筆形鈕同時改停留時間與時段）；原 20261211-dbg4（停留時間「調整」只留筆形圖示；卡片右上地圖小鈕拿掉，和卡片下方「地圖」重複）；原 20261211-dbg3（地圖鈕固定用彩色地圖圖示）；原 20261211-dbg2（🐞 模擬時間收回右下選單、放採買上面，所有人可見；模擬中選單鈕有橘點；右下選單與卡片「時段」只留圖示）；原 20261211-dbg（🐞 模擬時間鈕放回右下外面、所有人可見）；原 20261211-ui4b（時間軸直線加深）；原 20261211-ui4（下方行程卡改同一套航海日誌樣式：線條圖示、淺色卡片、交通改分段按鈕、港口卡不再用深藍底）；原 20261211-ui3b（逐時預報展開不撐破卡片）；原 20261211-ui3（定稿頁改「航海日誌」淺色設計：米白底深藍字、線條圖示、日期列底線、當日卡四格時間標出最晚上船、天氣收成大溫度兩行；深色模式改夜航配色）；原 20261211-cards2（當日卡與天氣接成一塊）；原 20261211-cards（卡片文字改中文為主、日文放括號；頂部倒數與兩顆提醒併成一排、天氣併進當日卡片）；原 20261211-ui2（修正 🐞 測試鈕仍顯示）；原 20261211-ui（全站統一深藍配色、手機頂部壓矮、右下工具加字、測試鈕只給管理者）；原 20261211-nover（定稿頁底下不再顯示版本說明長文，只留短版號）；原 20261210-offline7（出發前 7 項：離線可用、天氣逾時與手機快取、離島交通不再預設單軌、酒類 1.5 公升、文字版補 12/16、備用離線檔更新、右下按鈕收合）；原 20261210-descFlow（情報詞組不斷行：菜色/價格詞組 nowrap 只在標點間自然換行，取消強制逐項換行）；原 20261210-descLines（卡片情報改語意斷行：：／；、，。後換行，詞不中途拆斷）；原 20261210-descStack（卡片情報列改上下堆疊：標籤一行、內容整排放寬）；原 20261210-descColor（卡片情報上色：菜色紅字、價格綠字、時段橘字，取消 justify 拉字距改靠左工整）；原 20261210-kvjust（卡片「情報」列文字兩端對齊，手機拉字距故由 descColor 取消）；原 20261210-ticketloc（12/16 下船備忘：若發號碼牌，去 16 樓運動中心領）；原 20261210-shortnotes（12/16 兩筆備忘簡述：下船排隊制、地點 5 樓 Reception；水療 SPA 7 樓船頭）；原 20261210-floornotes（12/16 備忘補船上地點：下船號碼牌／冬季排隊制看公告、詢問處 5 樓 Reception；水療 SPA 預約在 7 樓船頭 Aurea Spa。焼肉おおつか卡加「不是吃到飽」資訊，文字版同步）；原 20261210-cavelink（12/18 備忘「訂鐘乳石門票」附 Trip.com 石垣島鍾乳洞門票頁連結，新分頁開啟）；原 20261210-slot（行程卡右上加「🕙 時段」鈕：可調整開始／結束時間，結束連動停留時間；只填開始＝最早開始）；原 20261210-memo（12/18 晚上備忘：訂鐘乳石門票，隔天石垣島鍾乳洞行程）；原 20261209-ship（12/19 船上活動卡：白色閃耀派對，不進港口時間軸；日視圖、文字版、離線檔同步）；原 20261208-f30（PDF 每天一頁＋附錄提醒；下載離線行程檔改用最新排程；原 f29：定稿離線版：📄 PDF 一鍵列印／存檔、A4 分頁與伴手禮附錄（已勾選項目依港口／分類）；原 f28：排行加回 Bic Camera／3COINS；新增 3COINS 必買 30；伴手禮視窗直接顯示全部、✅ 標記投票；原 f25：伴手禮改為討論區勾選清單・60 項伴手禮/用品/電器；原 f24：港口卡加上下船時間；原 f23：步行距離上限修正；原 f22：效能：交通/天氣快取、編輯後保留天氣、停留=時段同步；原 f21：卡片可調停留時間（含週邊細部）；原 f20：PARCO CITY 時段顯示；原 f19：第1天登船流程：集合→報到→登船→自助餐→SPA；定稿＋文字版：一鍵複製／下載純文字行程；原 f17 功能：空檔可切交通前/後＋時段設定＋開門等待＋卡片圖片輪播滿版＋餐廳推薦菜色＋右上氣溫＋地圖真實路徑＋多時段天氣＋交通方式選擇＋定位/方向＋週邊摺疊與細部地圖＋伴手禮圖文分類＋天氣風浪靠港評估） */
 var FS=['1','1.12','1.25'];
 
 /* ================= 狀態 ================= */
@@ -2386,6 +2386,7 @@ async function downloadRichOffline(){
  try{
   dlProg('準備離線行程檔',2);
   var box=document.createElement('div');box.innerHTML=document.getElementById('content').innerHTML;
+  offIntros(box);
   box.querySelectorAll('.acts,.mined,.pinbtn,.stopright,.subhint,.subbody,.introbar,.sintro,.arrbtn,.wxchip,.nowbadge,.wxcard,.wxstrip,script,iframe,.leaflet-container').forEach(function(x){x.remove();});
   box.querySelectorAll('[onclick]').forEach(function(x){x.removeAttribute('onclick');});
   box.querySelectorAll('.stop.now').forEach(function(x){x.classList.remove('now');});
@@ -2400,7 +2401,7 @@ async function downloadRichOffline(){
   var css=[].map.call(document.querySelectorAll('style'),function(x){return x.textContent;}).join('\n');
   var tips=[].map.call(document.querySelectorAll('details.customs.tipd'),function(c){return '<details class="customs" style="'+(c.getAttribute('style')||'')+'"><summary>'+c.querySelector('summary').innerHTML+'</summary>'+c.querySelector('ul').outerHTML+'</details>';}).join('');
   var stamp=new Date().toLocaleString('zh-TW',{hour12:false});
-  var doc='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>沖繩郵輪離線行程</title><style>'+css+'\n.plan{display:block!important}.offnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e8ef}.offnav a{flex:none;text-decoration:none;color:#14294a;border:1px solid #d8e0ea;border-radius:12px;padding:5px 12px;text-align:center;font-weight:700}.offnav small{display:block;font-weight:400;color:#6b7a8c}.plan{scroll-margin-top:70px}.offhead{background:linear-gradient(135deg,#0e3a5d,#146b8c);color:#fff;padding:12px 14px}.offhead h1{font-size:18px;margin:0 0 4px}.offhead p{margin:0;font-size:12px;opacity:.9}</style></head><body>'
+  var doc='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>沖繩郵輪離線行程</title><style>'+css+'\n'+((typeof TripIntro!=='undefined'&&TripIntro.css)||'')+'\n.plan{display:block!important}.offnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e8ef}.offnav a{flex:none;text-decoration:none;color:#14294a;border:1px solid #d8e0ea;border-radius:12px;padding:5px 12px;text-align:center;font-weight:700}.offnav small{display:block;font-weight:400;color:#6b7a8c}.plan{scroll-margin-top:70px}.offhead{background:linear-gradient(135deg,#0e3a5d,#146b8c);color:#fff;padding:12px 14px}.offhead h1{font-size:18px;margin:0 0 4px}.offhead p{margin:0;font-size:12px;opacity:.9}</style></head><body>'
    +'<div class="offhead"><h1>喝光船長的蘭姆酒！沖繩5天4夜</h1><p>離線版・匯出 '+stamp+'・時間為當地時間，以船上公告為準</p></div>'
    +'<nav class="offnav">'+tabs+(SHIPTAB||'')+'</nav><div class="tips">'+tips+'</div><div id="content">'+box.innerHTML+'</div></body></html>';
   doc=withShipNav(doc);
@@ -2410,6 +2411,21 @@ async function downloadRichOffline(){
   dlProgDone('離線行程檔已下載（約 '+(doc.length/1048576).toFixed(1)+' MB）');
  }catch(e){dlProg('改下載精簡離線檔',50);document.getElementById('offline-dl').click();}
  finally{OFFBUSY=false;}
+}
+/* 離線檔保留介紹：介紹列換成可收合的靜態內容；細部行程（離線檔不帶）裡有介紹的也接在卡片後面 */
+function offIntros(box){
+ if(typeof TripIntro==='undefined'||!TripIntro.staticHTML)return;
+ box.querySelectorAll('.stop[id^="stop-"]').forEach(function(st){
+  var mm=/^stop-(\d+)-(\d+)$/.exec(st.id),seen={},h='';
+  var bar=st.querySelector('.introbar'),bm=bar&&/openIntro\('([^']+)'/.exec(bar.getAttribute('onclick')||'');
+  var be=bm&&TripIntro.byId(bm[1]);
+  if(bar){if(be){seen[be.id]=1;bar.insertAdjacentHTML('beforebegin',TripIntro.staticHTML(be));}bar.remove();}
+  var d=mm&&DAYS[+mm[1]],x=d&&PLAN&&PLAN.items[d.k]&&flatOf(d)[+mm[2]];
+  if(!x)return;
+  var pl=x.o.place||dayPlaceOf(d);
+  subOf(x.o).forEach(function(s){if(s.note)return;var e=introFind(s.t,pl);if(e&&!seen[e.id]){seen[e.id]=1;h+=TripIntro.staticHTML(e,s.t);}});
+  if(h){var w=document.createElement('div');w.className='xsubintro';w.innerHTML=h;var hint=st.querySelector('.subhint');if(hint)hint.parentNode.insertBefore(w,hint);else st.appendChild(w);}
+ });
 }
 /* 離線檔加「船上導航」分頁：網址 #shipnav 時只顯示導航，其餘時候照常顯示行程 */
 function withShipNav(doc){

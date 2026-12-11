@@ -20,6 +20,23 @@ const OfflineTrip = (() => {
     return { plan, days, version, status, ships: ships || {}, label: status + " · " + stamp.format(updated) };
   }
 
+  // 介紹（trip-intro.js）：每站後面接一張可收合的介紹，細部行程裡有介紹的也一起列
+  const placeOf = port => ({ "那霸": "naha", "宮古島": "miyako", "石垣島": "ishigaki" })[port] || null;
+  function introsOf(stop, port) {
+    const intro = globalThis.TripIntro;
+    if (!intro || !intro.staticHTML) return "";
+    const place = stop.place || placeOf(port), seen = new Set();
+    let out = "";
+    const main = intro.find(stop.t, place);
+    if (main) { seen.add(main.id); out += intro.staticHTML(main); }
+    for (const sub of stop.sub || []) {
+      if (!sub || sub.note) continue;
+      const entry = intro.find(sub.t, place);
+      if (entry && !seen.has(entry.id)) { seen.add(entry.id); out += intro.staticHTML(entry, sub.t); }
+    }
+    return out;
+  }
+
   function render({ plan, days, version, status, ships }) {
     const sections = days.map(day => {
       const details = plan.items[day.k];
@@ -35,7 +52,7 @@ const OfflineTrip = (() => {
           const address = stop.address || stop.addr ||
             (Number.isFinite(stop.lat) && Number.isFinite(stop.lng) ? `${stop.lat}, ${stop.lng}` : "");
           const meta = [time, address].filter(Boolean).map(html).join(" · ");
-          return `<li><strong>${html(stop.t)}</strong>${meta ? "<br>" + meta : ""}</li>`;
+          return `<li><strong>${html(stop.t)}</strong>${meta ? "<br>" + meta : ""}${introsOf(stop, day.port)}</li>`;
         }).join("");
         return `<h3>${label}</h3><ol>${rows}</ol>`;
       }).join("");
@@ -56,6 +73,7 @@ h1 { line-height: 1.15; } h2 { font-size: 1.3rem; } h3 { font-size: 1rem; margin
 section { border-top: 1px solid #b8c4cf; margin-top: 1.5rem; } li { margin-bottom: .35rem; overflow-wrap: anywhere; }
 .times { list-style: none; padding: 0; } time { overflow-wrap: anywhere; }
 @media print { body { font-size: 10pt; } h2,h3 { break-after: avoid; } li { break-inside: avoid; } }
+${(globalThis.TripIntro && globalThis.TripIntro.css) || ""}
 </style>
 </head>
 <body>
