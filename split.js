@@ -396,7 +396,7 @@
   });
   /* ---------- 拍收據自動填（Google Gemini） ----------
      金鑰不放在程式裡（網站是公開的）：每支手機自己貼一次，只存在這支手機。 */
-  var LS_GKEY = "ok_gemini_key_v1", MODEL = "gemini-3.1-flash-lite", scanned = null;
+  var LS_GKEY = "ok_gemini_key_v1", MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"], scanned = null;
   function itemsHtml(items, cur, fold) {
     if (!Array.isArray(items) || !items.length) return "";
     var rows = items.map(function (it) {
@@ -453,16 +453,21 @@
     if (!key) { scanMsg("要有 Gemini API 金鑰才能辨識。也可以直接手動填。", true); return; }
     if (!navigator.onLine) { scanMsg("現在沒有網路，連上後再拍，或先手動填。", true); return; }
     $("scanBtn").disabled = true; scanMsg("辨識中…");
-    shrink(file).then(function (data) {
-      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+    /* 先用 3.5 Flash-Lite；找不到、額度用完或暫時出錯就改用 3.1 Flash-Lite */
+    function ask(data, i) {
+      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODELS[i] + ":generateContent", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: data } }, { text: ASK }] }],
           generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 } })
+      }).then(function (r) {
+        if (r.ok) return r.json();
+        return r.text().then(function (t) {
+          if (i + 1 < MODELS.length && (r.status === 404 || r.status === 429 || r.status >= 500)) return ask(data, i + 1);
+          var e = new Error("http"); e.status = r.status; e.body = t; throw e;
+        });
       });
-    }).then(function (r) {
-      if (!r.ok) return r.text().then(function (t) { var e = new Error("http"); e.status = r.status; e.body = t; throw e; });
-      return r.json();
-    }).then(function (j) {
+    }
+    shrink(file).then(function (data) { return ask(data, 0); }).then(function (j) {
       var t = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
       var txt = t.map(function (p) { return p.text || ""; }).join("");
       var s = cleanScan(JSON.parse(txt));
@@ -479,7 +484,7 @@
       if (e && e.message === "img") scanMsg("這個檔案打不開，請用相機拍或選一張照片。", true);
       else if (e && (e.status === 400 && /API_KEY|api key/i.test(b) || e.status === 401 || e.status === 403)) scanMsg("金鑰不能用，按「換金鑰」重新貼一次。", true);
       else if (e && e.status === 429) scanMsg("Gemini 用量到上限了，等一下再試，或先手動填。", true);
-      else if (e && e.status === 404) scanMsg("找不到辨識模型（" + MODEL + "），先手動填。", true);
+      else if (e && e.status === 404) scanMsg("找不到辨識模型，先手動填。", true);
       else if (e && e.status) scanMsg("辨識失敗（代碼 " + e.status + "），先手動填。", true);
       else if (e instanceof SyntaxError) scanMsg("辨識結果看不懂，再拍一次或手動填。", true);
       else scanMsg("連不上 Gemini，檢查網路後再試，或先手動填。", true);
