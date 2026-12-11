@@ -33,3 +33,7 @@ test('merge keeps newest per key and deletions',()=>{
 test('settle rounding produces no dust transfers',()=>{
   const p=C.settle({a:333.4,b:-166.7,c:-166.7},1); assert.equal(p.length,2);
 });
+test('settle pays match balances after rounding',()=>{
+  const p=C.settle({帆:69,掐臉:292.5,年:-361.5},1);
+  assert.deepEqual(p,[{from:'年',to:'掐臉',amt:293},{from:'年',to:'帆',amt:69}]);
+});

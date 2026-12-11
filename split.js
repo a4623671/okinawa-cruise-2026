@@ -71,19 +71,20 @@
   /* 最少轉帳：欠最多的先給收最多的 */
   function settle(bal, unit) {
     unit = unit || 1;
-    var cr = [], db = [], pays = [];
+    var cr = [], db = [], pays = [], half = unit / 2;
+    /* 用沒四捨五入的數字配對，只把每筆轉帳金額取整，避免差一塊錢 */
     Object.keys(bal).forEach(function (n) {
-      var v = Math.round(bal[n] / unit) * unit;
-      if (v > 0) cr.push({ n: n, v: v }); else if (v < 0) db.push({ n: n, v: -v });
+      var v = bal[n];
+      if (v >= half) cr.push({ n: n, v: v }); else if (v <= -half) db.push({ n: n, v: -v });
     });
     cr.sort(function (a, b) { return b.v - a.v; }); db.sort(function (a, b) { return b.v - a.v; });
     var i = 0, j = 0;
     while (i < db.length && j < cr.length) {
-      var x = Math.min(db[i].v, cr[j].v);
-      if (x >= unit) pays.push({ from: db[i].n, to: cr[j].n, amt: x });
+      var x = Math.min(db[i].v, cr[j].v), amt = Math.round(x / unit) * unit;
+      if (amt >= unit) pays.push({ from: db[i].n, to: cr[j].n, amt: Math.round(amt * 100) / 100 });
       db[i].v -= x; cr[j].v -= x;
-      if (db[i].v < unit) i++;
-      if (cr[j].v < unit) j++;
+      if (db[i].v < half) i++;
+      if (cr[j].v < half) j++;
     }
     return pays;
   }
