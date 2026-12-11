@@ -9,6 +9,8 @@ const OfflinePack = (() => {
   const META = scope.origin + scope.pathname + "__okc-pack-meta.json";
   const MANIFEST = scope.origin + scope.pathname + "offline-manifest.json";
   const EXT_GUESS = 150 * 1024; // 站外圖片大小未知，進度條先用這個估
+  // 不給讀內容的站外圖片只能存成「不透明檔案」，瀏覽器每個都按約 7 MB 計算空間，空間夠大才存
+  const OPAQUE_COST = 8 * 1048576;
   const PARALLEL = 6;
 
   // 和 sw.js 的 keyOf 相同：不分 ?v= ?t=，資料夾等於 index.html
@@ -62,8 +64,9 @@ const OfflinePack = (() => {
       if (done[f.u] === f.h && await pack.match(keyOf(f.u))) continue;
       list.push({ kind: "local", u: f.u, h: f.h, size: f.s });
     }
+    const skip = new Set(meta?.extSkip || []);
     for (const u of m.external || []) {
-      if (await pack.match(new URL(u).href)) continue;
+      if (skip.has(u) || await pack.match(new URL(u).href)) continue;
       list.push({ kind: "ext", u, size: EXT_GUESS });
     }
     return list;
@@ -90,14 +93,15 @@ const OfflinePack = (() => {
     return { bytes: body.byteLength, fresh: !actual || actual === item.h };
   }
 
-  async function getExternal(item, pack) {
+  async function getExternal(item, pack, allowOpaque) {
     const key = new URL(item.u).href;
     let res;
     try {
       res = await fetch(key, { mode: "cors", cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
-    } catch {
-      res = await fetch(key, { mode: "no-cors" }); // 不給讀內容的圖片站：存成不透明檔案，照樣能顯示
+    } catch (error) {
+      if (!allowOpaque) { const skip = new Error("站外圖片不允許存"); skip.skip = true; throw skip; }
+      res = await fetch(key, { mode: "no-cors" }); // 存成不透明檔案，照樣能顯示
       if (res.type !== "opaque" && !res.ok) throw new Error("HTTP " + res.status);
     }
     await pack.put(key, res.clone());
@@ -142,27 +146,36 @@ const OfflinePack = (() => {
     const meta = (await readMeta()) || { files: {} };
     const list = await todo(m, meta);
     const totalBytes = list.reduce((sum, item) => sum + item.size, 0);
+    const pack = await caches.open(PACK);
+    let free = Infinity;
     try {
       const est = await navigator.storage?.estimate?.();
-      if (est && est.quota - est.usage < totalBytes * 1.2) {
-        throw new Error("手機可用空間不足，約需 " + mb(totalBytes) + " MB。");
-      }
-    } catch (error) { if (/空間不足/.test(error.message)) throw error; }
+      if (est?.quota) free = est.quota - est.usage;
+    } catch {}
+    if (free < totalBytes * 1.2) throw new Error("手機可用空間不足，約需 " + mb(totalBytes) + " MB。");
+    const extCount = list.filter(item => item.kind === "ext").length;
+    const allowOpaque = free > totalBytes * 1.2 + extCount * OPAQUE_COST * 1.2;
+    if (!allowOpaque) await dropOpaque(pack); // 空間不夠時，先清掉以前存的不透明檔案
 
-    const pack = await caches.open(PACK);
     const failed = [];
-    let done = 0, bytes = 0, stale = 0, next = 0;
+    const extSkip = new Set(meta.extSkip || []);
+    let done = 0, bytes = 0, stale = 0, next = 0, full = false;
     const report = () => onProgress?.({ done, total: list.length, bytes, totalBytes });
     report();
     async function worker() {
-      while (next < list.length) {
+      while (next < list.length && !full) {
         const item = list[next++];
-        let result = null;
-        for (let attempt = 0; attempt < 3 && !result; attempt++) {
-          try { result = item.kind === "local" ? await getLocal(item, pack) : await getExternal(item, pack); }
-          catch { await new Promise(r => setTimeout(r, 600 * (attempt + 1))); }
+        let result = null, skipped = false;
+        for (let attempt = 0; attempt < 3 && !result && !skipped && !full; attempt++) {
+          try { result = item.kind === "local" ? await getLocal(item, pack) : await getExternal(item, pack, allowOpaque); }
+          catch (error) {
+            if (error?.name === "QuotaExceededError") full = true;
+            else if (error?.skip) skipped = true;
+            else await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+          }
         }
-        if (!result) failed.push(item.u);
+        if (skipped) extSkip.add(item.u);
+        else if (!result) failed.push(item.u);
         else if (item.kind === "local") {
           if (result.fresh) meta.files[item.u] = item.h;
           else { stale++; delete meta.files[item.u]; }
@@ -173,27 +186,45 @@ const OfflinePack = (() => {
       }
     }
     await Promise.all(Array.from({ length: Math.min(PARALLEL, list.length) }, worker));
+    if (full) throw new Error("手機可用空間不足，已存的檔案會保留，清出空間後按重試。");
     const dataOk = await getData(m.data || []);
 
     // 清單已拿掉的舊檔案不再記
     const keep = new Set(m.files.map(f => f.u));
     for (const u of Object.keys(meta.files)) if (!keep.has(u)) delete meta.files[u];
-    Object.assign(meta, { version: m.version, at: Date.now(), failed, stale, dataOk, dataTotal: (m.data || []).length });
-    await writeMeta(meta);
-    return { ...(await check(m)), failed, stale, dataOk, dataTotal: meta.dataTotal, fetched: list.length };
+    const extList = new Set(m.external || []);
+    Object.assign(meta, {
+      version: m.version, at: Date.now(), failed, stale, dataOk, dataTotal: (m.data || []).length,
+      extSkip: [...extSkip].filter(u => extList.has(u)),
+    });
+    try { await writeMeta(meta); }
+    catch { throw new Error("手機可用空間不足，已存的檔案會保留，清出空間後按重試。"); }
+    return { ...(await check(m, meta)), failed, stale, dataOk, dataTotal: meta.dataTotal, fetched: list.length };
   }
 
-  // 逐一確認清單裡每個檔案都在手機裡
-  async function check(m) {
+  async function dropOpaque(pack) {
+    for (const request of await pack.keys()) {
+      const hit = await pack.match(request);
+      if (hit?.type === "opaque") await pack.delete(request);
+    }
+  }
+
+  // 逐一確認清單裡每個檔案都在手機裡；不允許存的站外圖片另外計數
+  async function check(m, meta) {
     const pack = await caches.open(PACK);
     const data = await caches.open(DATA);
+    const skip = new Set(meta?.extSkip || []);
     const missing = [];
-    let have = 0;
+    let have = 0, skipped = 0;
     for (const f of m.files) (await pack.match(keyOf(f.u))) ? have++ : missing.push(f.u);
-    for (const u of m.external || []) (await pack.match(new URL(u).href)) ? have++ : missing.push(u);
+    for (const u of m.external || []) {
+      if (await pack.match(new URL(u).href)) have++;
+      else if (skip.has(u)) skipped++;
+      else missing.push(u);
+    }
     let dataHave = 0;
     for (const u of m.data || []) if (await data.match(u)) dataHave++;
-    return { have, total: m.files.length + (m.external || []).length, missing, dataHave, dataTotal: (m.data || []).length };
+    return { have, skipped, total: m.files.length + (m.external || []).length - skipped, missing, dataHave, dataTotal: (m.data || []).length };
   }
 
   // 首頁打開時看狀態：沒下載過、已下載、有新版
@@ -204,7 +235,7 @@ const OfflinePack = (() => {
     if (!m) return { state: "none", online };
     const sizeAll = m.files.reduce((s, f) => s + f.s, 0) + (m.external || []).length * EXT_GUESS;
     if (!meta?.version) return { state: "none", online, sizeAll };
-    const result = await check(m);
+    const result = await check(m, meta);
     const list = online ? await todo(m, meta) : [];
     const updateBytes = list.reduce((s, item) => s + item.size, 0);
     if (online) getData(m.data || []).catch(() => {}); // 有網路就順手把排程等資料換新
