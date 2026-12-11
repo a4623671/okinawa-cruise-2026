@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSC榮耀號・沖繩郵輪岸上觀光（2026/12/16–12/20）</title>
+<style>
+:root{--navy:#0c2a43;--navy2:#123a5a;--ink:#10263a;--muted:#5b6b7a;--paper:#fbf8f2;--cream:#f3ead8;--gold:#d6a85a;--line:rgba(255,255,255,.22);--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--navy);color:#fff;min-height:100vh;padding:28px 16px 0}
+.box{max-width:520px;margin:0 auto}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:.02em}
+.cd{display:inline-block;font-size:13px;font-weight:700;color:var(--navy);background:var(--gold);border-radius:999px;padding:4px 11px}
+.cd:empty{display:none}
+.route{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:22px 0 24px;position:relative}
+.route:before{content:"";position:absolute;left:10%;right:10%;top:6px;border-top:2px dashed var(--line)}
+.route li{text-align:center;position:relative}
+.route i{display:block;width:14px;height:14px;margin:0 auto 7px;border-radius:50%;background:var(--navy);border:2px solid rgba(255,255,255,.55)}
+.route li.port i{background:#fff;border-color:#fff}
+.route li.now i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(214,168,90,.28)}
+.route b{display:block;font-size:13px;font-weight:700;white-space:nowrap}
+.route small{display:block;font-size:11px;opacity:.65;margin-top:2px}
+.route li.now b{color:var(--gold)}
+a.card{display:flex;gap:12px;color:var(--ink);text-decoration:none;background:var(--paper);border-radius:var(--r);padding:14px;transition:transform .12s,box-shadow .12s;outline:none}
+a.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.28)}
+a.card:active{transform:scale(.98)}
+a.card:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.ic{flex:none;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#e8eef3}
+a.card h2{font-size:16px;line-height:1.3}
+a.card p{font-size:12px;line-height:1.5;color:var(--muted);margin-top:3px}
+a.feat{background:var(--cream);padding:18px 16px;align-items:center;margin-bottom:10px;border-left:5px solid var(--gold)}
+a.feat .ic{width:52px;height:52px;font-size:28px;background:#fff}
+a.feat h2{font-size:20px}
+a.feat p{font-size:13px}
+a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;color:#8a6428;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid a.card{flex-direction:column;gap:10px;min-height:128px}
+.sec{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.6);font-weight:700;margin:18px 2px 8px}
+@media (min-width:480px){h1{font-size:32px}.grid a.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="eyebrow">MSC 榮耀號 BELLISSIMA</div>
+<h1>沖繩五日郵輪</h1>
+<span class="cd" id="cd"></span>
+<ol class="route" id="route" aria-label="航程">
+<li data-d="2026-12-16"><i></i><b>基隆</b><small>12/16</small></li>
+<li class="port" data-d="2026-12-17"><i></i><b>宮古島</b><small>12/17</small></li>
+<li class="port" data-d="2026-12-18"><i></i><b>那霸</b><small>12/18</small></li>
+<li class="port" data-d="2026-12-19"><i></i><b>石垣島</b><small>12/19</small></li>
+<li data-d="2026-12-20"><i></i><b>基隆</b><small>12/20</small></li>
+</ol>
+<a class="card feat" href="../final.html"><span class="ic">📋</span><span><span class="tag">每天必看</span><h2>岸上觀光定稿</h2><p>每天行程、目前位置、天氣、延誤扣打與離線下載</p></span><span class="go" aria-hidden="true">→</span></a>
+<div class="sec">船上與行前</div>
+<div class="grid">
+<a class="card" href="../ship.html"><span class="ic">🧭</span><span><h2>船上導航</h2><p>我在哪、要去哪，一步步帶路搭電梯</p></span></a>
+<a class="card" href="../prep.html"><span class="ic">🧳</span><span><h2>搭船準備事項</h2><p>證件、服裝、網路、酒水，勾選式清單</p></span></a>
+<a class="card" href="../naha.html?view=discussion"><span class="ic">💬</span><span><h2>三港攻略與投票</h2><p>宮古島、那霸、石垣島的攻略與排程</p></span></a>
+<a class="card" href="../naha.html?area=shopping#shopping"><span class="ic">🎁</span><span><h2>我的採買</h2><p>推薦排行、個人清單、台幣換算</p></span></a>
+</div>
+<a href="../admin.html" title="管理（主揪用）" aria-label="管理（主揪用）" style="position:fixed;bottom:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(16,41,63,.35);display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;opacity:.6">🔑</a>
+<div id="ver" style="text-align:center;font-size:12px;color:#b5ced9;padding:16px 0 40px"></div>
+<script>
+(function(){try{
+var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
+var today=f.format(new Date());var t0=Date.parse(today+'T00:00:00Z'),dep=Date.parse('2026-12-16T00:00:00Z');
+var n=Math.round((dep-t0)/864e5),cd=document.getElementById('cd'),txt;
+var port={'2026-12-17':'宮古島','2026-12-18':'那霸','2026-12-19':'石垣島'};
+if(n>1)txt='還有 '+n+' 天出發';else if(n===1)txt='明天出發';else if(n===0)txt='今天出發・18:00 基隆開船';
+else if(n>=-3)txt='第 '+(1-n)+' 天・今天在'+port[today];else if(n===-4)txt='今天回到基隆';else txt='旅程結束，辛苦了';
+cd.textContent=txt;
+[].forEach.call(document.querySelectorAll('#route li'),function(li){if(li.getAttribute('data-d')===today)li.className+=' now';});
+}catch(e){}})();
+</script>
+<script>try{var lm=new Date(document.lastModified);document.getElementById("ver").textContent="更新 "+(lm.getMonth()+1)+"/"+lm.getDate()+" "+String(lm.getHours()).padStart(2,"0")+":"+String(lm.getMinutes()).padStart(2,"0"); }catch(e){}</script>
+</div>
+<script>
+/* 管理導航：僅 sessionStorage 有 admin_ok 才建出「管理首頁」連結（無旗標時 DOM 不存在） */
+try{if(sessionStorage.getItem('admin_ok')==='1'){var a=document.createElement('a');a.href='https://a4623671.github.io/trips-hub/';a.textContent='‹‹ 管理首頁';a.style.cssText='position:fixed;top:14px;left:14px;background:rgba(16,41,63,.55);color:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 1px 6px rgba(0,0,0,.2)';document.body.appendChild(a);}}catch(e){}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});</script>
+</body>
+</html>
