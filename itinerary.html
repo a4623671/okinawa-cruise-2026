@@ -138,8 +138,6 @@ body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei"
 .nowbadge{background:#e05307;color:#fff;font-size:12px;border-radius:6px;padding:1px 8px;font-weight:700}
 .gobar{margin:6px 10px 6px;padding:7px 12px;border-radius:10px;background:var(--card,#fff);border:1px solid var(--line,#e4dccd);font-size:13.5px;font-weight:700;line-height:1.4;cursor:pointer;color:var(--ink,#1b2a3a)}
 .gobar[hidden]{display:none}
-.fab{display:none!important}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;background:var(--card,#fff);border-top:1px solid var(--line,#e4dccd);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px rgba(19,38,61,.08)}
 .tabbar button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink,#1b2a3a);position:relative;font:inherit}
 .tabbar button span{font-size:20px;line-height:1.15}
@@ -914,24 +912,17 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 <div class="fab" id="fab">
 <button id="fabPress" class="press" type="button" hidden aria-label="時間壓力" onclick="this.classList.toggle('open');if(this.classList.contains('open'))toast(PRESSTIP)"></button>
 <div id="fabSet" class="fabset" hidden onclick="if(event.target.closest('button'))fabOpen(false)">
+<button id="fabMore" type="button" title="更多工具" aria-label="更多工具" aria-haspopup="dialog" onclick="openMore()"><span aria-hidden="true">⋯</span><b class="fl">更多</b></button>
 <button id="fabDbg" class="dbg" type="button" title="模擬時間（測試用）" aria-label="模擬時間（測試用）" onclick="debugTime()"><span aria-hidden="true">🐞</span><b class="fl">模擬時間</b></button>
 <button id="btnGift" type="button" aria-label="我的採買" title="我的採買" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span><b class="fl">採買</b></button>
 <button id="fabMemo" type="button" aria-label="備忘錄" title="備忘錄" onclick="openMemo()"><span aria-hidden="true">📝</span><b class="fl">備忘</b><em id="memoBadge" hidden></em></button>
 <button id="fabMe" class="geo-toggle" type="button" aria-label="定位" aria-pressed="false" onclick="locateMe()"><span aria-hidden="true">📍</span><b class="fl">定位</b></button>
 <button id="fabMap" type="button" title="當日地圖" aria-label="當日地圖" onclick="openMap()"><span aria-hidden="true">🗺️</span><b class="fl">地圖</b></button>
 </div>
-<button id="fabMain" class="fabmain" type="button" aria-label="工具：地圖、定位、備忘錄、採買" title="工具" aria-expanded="false" aria-controls="fabSet" onclick="event.stopPropagation();fabOpen()"><span aria-hidden="true" class="fmi">☰</span><em id="fabBadge" hidden></em></button>
+<button id="fabMain" class="fabmain" type="button" aria-label="工具：地圖、定位、備忘錄、採買、更多" title="工具" aria-expanded="false" aria-controls="fabSet" onclick="event.stopPropagation();fabOpen()"><span aria-hidden="true" class="fmi">☰</span><em id="fabBadge" hidden></em></button>
 </div>
-<nav id="tabbar" class="tabbar" aria-label="工具列">
-<button type="button" id="tbNow" onclick="locateNow()"><span aria-hidden="true">⏱</span><b>現在</b></button>
-<button type="button" id="tbMap" onclick="openMap()"><span aria-hidden="true">🗺️</span><b>地圖</b></button>
-<button type="button" id="tbGift" aria-haspopup="dialog" aria-controls="shopping-dialog" onclick="openShopping()"><span aria-hidden="true">🎁</span><b>採買</b></button>
-<button type="button" id="tbMemo" onclick="openMemo()"><span aria-hidden="true">📝</span><b>備忘</b><em id="tbBadge" hidden></em></button>
-<button type="button" id="tbMore" aria-haspopup="dialog" onclick="openMore()"><span aria-hidden="true">⋯</span><b>更多</b></button>
-</nav>
 <div class="morev" id="morev" hidden onclick="if(event.target===this)closeMore()"><div class="mores" role="dialog" aria-modal="true" aria-label="更多工具">
 <div class="moreh"><b>更多工具</b><button type="button" onclick="closeMore()" aria-label="關閉">✕</button></div>
-<button type="button" id="tbMe" aria-pressed="false" onclick="closeMore();locateMe()">📍 顯示我的位置<small>在地圖上標出你現在在哪，再按一次關掉</small></button>
 <a href="emergency.html" target="_top">🆘 緊急資訊<small>110／119、駐那霸辦事處、走散怎麼辦</small></a>
 <a href="split.html" target="_top">💴 分帳<small>記帳、日圓／台幣結算</small></a>
 <button type="button" id="mLite" aria-pressed="false" onclick="closeMore();toggleLite()">☰ 精簡模式<small>卡片只留時間、店名、導航，再按一次還原</small></button>
@@ -959,7 +950,6 @@ body.printing .introbar,body.printing .sintro{display:none!important}
 <li>本頁風險等級僅為公開預報推估；<b>是否靠港一律由船長與當地港務局現場決定</b></li>
 </ul></div>
 </details>
-<button type="button" onclick="closeMore();debugTime()">🐞 模擬時間<small>測試用：假裝現在是某個時間</small></button>
 </div></div>
 <div class="introv" id="introv" hidden onclick="if(event.target===this)closeIntro()"><div class="intros" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="ih-grip" aria-hidden="true"></div><div class="ih"><div><h2 id="introTitle"></h2><small id="introSub"></small></div><button type="button" onclick="closeIntro()" aria-label="關閉介紹">✕</button></div><div id="introWarn"></div><div class="itabs" id="introTabs" role="tablist"></div><div class="ipanel" id="introPanel" role="tabpanel" tabindex="0"></div><div class="isrc" id="introSrc"></div></div></div>
 <div class="memov" id="memov" hidden onclick="if(event.target===this)closeMemo()"><div class="memos" role="dialog" aria-label="備忘錄">
@@ -3149,10 +3139,14 @@ var TOUR=[
  ['.plan.on .legbox','交通方式','每段移動可以選步行、計程車或公車（那霸另有單軌），時間會跟著重算。離島公車班次少，等車抓 30 分鐘。'],
  ['.plan.on .stop:not(.port):not(.skip)','行程卡片','時段、停留時間、介紹都在這。按右上筆形圖示可改停留時間和開始／結束時間，大家同步看到；按「導航」開 Google 地圖。'],
  ['#gobar','現在・下一站','旅途中這條一直在上面：現在在哪、下一站幾點、離最晚上船還有多久。剩 1 小時變橘、30 分變紅。點一下跳到那張卡。'],
- ['#tbMap','🗺️ 地圖','當天所有站點與路線畫在地圖上。'],
- ['#tbGift','🎁 採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
- ['#tbMemo','📝 備忘','每天的提醒事項，可設時間、加進手機行事曆。紅色數字＝今天待辦。'],
- ['#tbMore','⋯ 更多','定位、緊急資訊、分帳、精簡模式、字體、深色、回台禁帶、跳港標準、模擬時間。']
+ ['#fabMain','☰ 工具','右下角這顆點開有：地圖、定位、備忘錄、採買和更多。紅色數字＝今天待辦的備忘。'],
+ ['#fabPress','時間壓力','左條＝回船扣打剩多少，右條＝離最後登船還有多久；數字是扣打剩幾分。點開看詳情。'],
+ ['#fabDbg','🐞 模擬時間','測試用：選某天某站、拖時間，看延誤後行程怎麼順延。'],
+ ['#fabMore','⋯ 更多','緊急資訊、分帳、精簡模式、字體大小、深色模式、回台禁帶、跳港標準。'],
+ ['#btnGift','🎁 採買','推薦排行、自己的採買清單，可調數量、估金額、換算台幣。'],
+ ['#fabMemo','📝 備忘錄','每天的提醒事項，可設時間、加進手機行事曆。'],
+ ['#fabMe','📍 我的位置','在地圖上顯示你現在在哪。'],
+ ['#fabMap','🗺️ 當日地圖','當天所有站點與路線畫在地圖上。']
 ];
 var TI=0,TSTEPS=[];
 function tourVis(sel){var el=document.querySelector(sel);if(!el||el.hidden)return null;var r=el.getBoundingClientRect();return (r.width||r.height)?el:null;}
