@@ -17,6 +17,6 @@
 
 ## 整站離線下載
 
-- 首頁「下載整個網站離線用」依 `offline-manifest.json` 把所有頁面、程式、樣式、圖片、站外圖片和共用資料存進手機（`offline-pack.js`，快取名稱和 `sw.js` 的 PACK、DATA 一致）。
-- 改了任何頁面、程式、樣式或圖片後，執行 `python3 tools/build-offline-manifest.py` 再發布；`node --test tests/offline-manifest.test.cjs` 會擋下清單沒更新的情況。
+- 首頁倒數旁的「離線下載」小按鈕依 `offline-manifest.json` 把所有頁面、程式、樣式、圖片、站外圖片和共用資料存進手機（`offline-pack.js`，快取名稱和 `sw.js` 的 PACK、DATA 一致）。
+- 清單不用手寫：腳本自動收根目錄所有 .html/.js/.css（admin.html、sw.js 除外）和 `images/` 底下全部檔案，新增圖片放進 `images/` 就會被收進去。但每次新增或修改這些檔案後都要執行 `python3 tools/build-offline-manifest.py` 再發布，清單沒重建，手機就不會存到新檔；`node --test tests/offline-manifest.test.cjs` 會擋下清單沒更新的情況。
 - 版本號與管理入口收在頁面右上角的 i 按鈕（`site-info.js`），頁尾不要再放版本號或管理連結、不要留大片空白。
