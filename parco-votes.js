@@ -274,7 +274,13 @@
         }
       }
     }
-    sheet.querySelector(".pv-pan").innerHTML = o;
+    /* 同步回來會重畫，正在打的名字和游標要留著 */
+    var inp = sheet.querySelector("#pvnew"), keep = inp ? inp.value : "", foc = inp && document.activeElement === inp;
+    var pan = sheet.querySelector(".pv-pan"), top = pan.scrollTop;
+    pan.innerHTML = o; pan.scrollTop = top;
+    inp = sheet.querySelector("#pvnew");
+    if (inp && keep) inp.value = keep;
+    if (inp && foc) { inp.focus(); try { inp.setSelectionRange(keep.length, keep.length); } catch (e) {} }
   }
 
   function mount(host, m) {
