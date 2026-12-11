@@ -16,9 +16,30 @@
  * isAuthorized(request)：沿用現有 /write/* 檢查通行碼的那段邏輯，回傳 true/false
  */
 const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const SITE = "https://a4623671.github.io";
 const MAX_BODY = 4 * 1024 * 1024; // 網頁會先把照片縮到最長邊 1600px，正常 < 1MB
 
 export async function handleGemini(request, env, corsHeaders, isAuthorized) {
+  /* CORS：沿用 Worker 原本的標頭；萬一沒有給網站的 Allow-Origin，就只對網站本身補上 */
+  const origin = request.headers.get("Origin");
+  const cors = Object.assign({}, corsHeaders || {});
+  const has = (k) => Object.keys(cors).some((h) => h.toLowerCase() === k);
+  if (!has("access-control-allow-origin") && origin === SITE) cors["Access-Control-Allow-Origin"] = SITE;
+  if (!has("vary")) cors["Vary"] = "Origin";
+  corsHeaders = cors;
+
+  /* 瀏覽器帶 Authorization 送 JSON 會先發 OPTIONS 預檢，這裡直接回 204，不靠 Worker 其他地方處理 */
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: Object.assign({}, corsHeaders, {
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type",
+        "Access-Control-Max-Age": "86400",
+      }),
+    });
+  }
+
   const reply = (obj, status = 200) =>
     new Response(JSON.stringify(Object.assign({ proxy: true }, obj)), {
       status,

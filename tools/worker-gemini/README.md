@@ -24,13 +24,21 @@
    npx wrangler secret put GEMINI_KEY
    ```
 5. 部署：`npx wrangler deploy`
-6. 驗證（不需要金鑰，也不需要通行碼）：
+6. 驗證（不需要金鑰，也不需要通行碼；原本的 Worker 會檢查 Origin，所以每個指令都要帶網站的 Origin）：
    ```sh
-   curl -s -X POST https://travel-data.a4623671-97c.workers.dev/gemini -H "Content-Type: application/json" -d '{}'
+   W=https://travel-data.a4623671-97c.workers.dev
+   O="Origin: https://a4623671.github.io"
+   # 6a 瀏覽器預檢：應該是 204，而且有 access-control-allow-origin: https://a4623671.github.io
+   curl -s -i -X OPTIONS $W/gemini -H "$O" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: authorization,content-type" | head -12
+   # 6b 沒通行碼：應該回 {"proxy":true,"ok":false,"status":401,...}，標頭也有 access-control-allow-origin
+   curl -s -i -X POST $W/gemini -H "$O" -H "Content-Type: application/json" -d '{}' | grep -i -E "^HTTP|access-control-allow-origin|proxy"
    ```
-   應該回 `{"proxy":true,"ok":false,"status":401,...}`。看到這個就代表路由上線、而且沒通行碼的人用不了。
-7. 確認現有功能沒壞：`curl -s https://travel-data.a4623671-97c.workers.dev/read/votes` 仍然回得到資料。
-8. 回報：做了哪些檔案修改、第 6、7 步的實際輸出（不要貼出金鑰或通行碼）。
+7. 確認現有功能沒壞（一樣要帶 Origin）：
+   ```sh
+   curl -s $W/read/votes -H "$O" | head -c 200; echo
+   ```
+   應該看到投票資料（JSON，有 content 欄位）。沒帶 Origin 會回 `Origin not allowed`，那是原本就有的保護，不是壞掉。
+8. 回報：做了哪些檔案修改、第 6a、6b、7 步的實際輸出（不要貼出金鑰或通行碼）。
 
 ## 不要做
 - 不要把金鑰放進 `wrangler.toml` 的 `[vars]`、程式碼或任何 commit。
