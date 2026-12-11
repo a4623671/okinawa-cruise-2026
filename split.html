@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分帳・沖繩郵輪</title>
+<meta name="theme-color" content="#0c2a43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/app-icon-v2-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="images/app-icon-v2-32.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#f2f5f8;color:#1f2d3a;line-height:1.6}
+.topbar{background:#fff;border-bottom:1px solid #d9e2ea;padding:10px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.topbar a{color:#10293f;text-decoration:none;font-weight:700}
+.topbar .sync{margin-left:auto;font-size:12.5px;color:#5b6b7c;text-align:right}
+.topbar .sync.err{color:#b45309}
+.hero{background:linear-gradient(135deg,#0c2a43,#0e6e5a);color:#fff;padding:16px}
+.hero h1{font-size:21px}.hero p{font-size:13px;opacity:.95;margin-top:2px}
+.wrap{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+.box{background:#fff;border:1px solid #d9e2ea;border-radius:14px;padding:12px 14px;margin:12px 0}
+.box h2{font-size:17px;margin-bottom:8px;color:#10293f;display:flex;align-items:center;gap:8px}
+.box h2 small{font-size:12.5px;font-weight:400;color:#5b6b7c;margin-left:auto}
+.muted{color:#5b6b7c;font-size:12.5px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid #c8d3de;background:#fff;border-radius:10px;padding:7px 12px;font-size:14.5px;color:#10293f}
+.btn.pri{background:#0e6e5a;border-color:#0e6e5a;color:#fff;font-weight:700}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.del{color:#b91c1c;border-color:#f1c4c4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #c8d3de;border-radius:999px;padding:5px 12px;background:#fff;font-size:14.5px;color:#1f2d3a}
+.chip[aria-pressed="true"]{background:#0e6e5a;border-color:#0e6e5a;color:#fff}
+.seg{display:inline-flex;border:1px solid #c8d3de;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-size:14px;color:#1f2d3a}
+.seg button[aria-pressed="true"]{background:#10293f;color:#fff}
+label.f{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#33475b}
+input[type=text],input[type=number],input[type=date],select{width:100%;font-size:16px;padding:8px 10px;border:1px solid #c8d3de;border-radius:9px;background:#fff;color:inherit}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row>*{flex:1}
+.row>.cur{flex:0 0 96px}
+.prow{display:flex;align-items:center;gap:8px;margin:5px 0}
+.prow .nm{flex:1;font-size:15px}
+.prow input{width:110px;flex:0 0 110px}
+.sum{font-size:13px;margin-top:6px}
+.sum.bad{color:#b91c1c}
+.bal{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3e8ee;font-size:15px}
+.bal:last-child{border-bottom:0}
+.pos{color:#15803d;font-weight:700}.neg{color:#b91c1c;font-weight:700}
+.pay{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#f4f8f6;margin:6px 0;font-size:15.5px}
+.pay b{font-variant-numeric:tabular-nums}
+.ent{padding:9px 0;border-bottom:1px solid #eef2f5}
+.ent:last-child{border-bottom:0}
+.ent .t{display:flex;gap:8px;align-items:baseline}
+.ent .t .ti{flex:1;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.ent .t .am{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.ent .m{font-size:12.5px;color:#5b6b7c}
+.ent .a{display:flex;gap:6px;margin-top:5px}
+.ent.wait .m::after{content:"・還沒送出";color:#b45309}
+.day{font-size:13px;font-weight:800;color:#0e6e5a;margin:12px 0 2px}
+.rates{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.fab{position:fixed;right:16px;bottom:18px;z-index:20;border-radius:999px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:16px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg{padding:14px 16px}
+.dlg h3{font-size:18px;margin-bottom:4px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:inherit;padding-top:8px}
+.err{color:#b91c1c;font-size:13px;min-height:18px;margin-top:6px}
+.empty{color:#5b6b7c;font-size:14px;padding:6px 0}
+@media (prefers-color-scheme:dark){
+body{background:#0c1a2a;color:#eaf1f8}
+.topbar,.box,dialog,.chip,.seg button,.btn,input[type=text],input[type=number],input[type=date],select{background:#132a42;border-color:rgba(255,255,255,.16);color:#eaf1f8}
+.topbar a,.box h2,.btn{color:#eaf1f8}
+.btn.pri,.chip[aria-pressed="true"]{background:#0e6e5a;color:#fff}
+.seg button[aria-pressed="true"]{background:#eaf1f8;color:#0c1a2a}
+.pay{background:#0f2b25}.ent{border-color:rgba(255,255,255,.08)}
+.muted,.ent .m,.topbar .sync{color:#a9bccd}
+label.f{color:#c9d6e2}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">‹ 首頁</a><span id="sync" class="sync" role="status" aria-live="polite"></span></div>
+<div class="hero"><h1>💴 分帳</h1><p>誰先付、誰有份記下來，最後算出誰該給誰多少。大家共用同一本帳。</p></div>
+<div class="wrap">
+
+<div class="box" id="settleBox">
+<h2>結算 <small id="settleNote"></small></h2>
+<div class="seg" role="group" aria-label="結算幣別"><button type="button" data-settle="JPY">用日圓算</button><button type="button" data-settle="TWD">換成台幣</button></div>
+<div id="rateMissing" class="err" hidden></div>
+<div id="pays" style="margin-top:8px"></div>
+<details style="margin-top:8px"><summary class="muted">每個人的收支</summary><div id="bals" style="margin-top:6px"></div></details>
+</div>
+
+<div class="box">
+<h2>帳目 <small id="cnt"></small></h2>
+<div id="list"></div>
+</div>
+
+<div class="box">
+<h2>成員</h2>
+<div class="chips" id="members"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="newMember" maxlength="12" placeholder="新增成員名字"><button class="btn" type="button" id="addMember" style="flex:0 0 auto">加入</button></div>
+<p class="muted" style="margin-top:6px">名字和採買頁的身分一樣用。成員有帳目時不能刪。</p>
+</div>
+
+<div class="box">
+<h2>匯率</h2>
+<div class="rates">
+<span>1 日圓 =</span><span class="row"><input type="number" id="rJPY" inputmode="decimal" step="0.0001" min="0" placeholder="例：去銀行網站查現金賣出"><span style="flex:0 0 auto">台幣</span></span>
+<span>1 美元 =</span><span class="row"><input type="number" id="rUSD" inputmode="decimal" step="0.01" min="0" placeholder="船上消費用美元才需要"><span style="flex:0 0 auto">台幣</span></span>
+</div>
+<p class="muted" style="margin-top:6px">換成台幣結算、或帳目幣別不同時才會用到。改了會同步給大家。</p>
+</div>
+
+<p class="muted">帳本放在大家共用的資料區，有通行碼的人都能新增和修改；沒網路時先存在這支手機，連上後自動送出。</p>
+</div>
+
+<button class="btn pri fab" type="button" id="addBtn">＋ 記一筆</button>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+<form class="dlg" id="form" method="dialog" novalidate>
+<h3 id="dlgTitle">記一筆</h3>
+<label class="f" for="fTitle">買了什麼</label>
+<input type="text" id="fTitle" maxlength="40" placeholder="例：泊港漁市場午餐" required>
+<div class="row">
+<div><label class="f" for="fAmt">金額</label><input type="number" id="fAmt" inputmode="decimal" min="0" step="any" required></div>
+<div class="cur"><label class="f" for="fCur">幣別</label><select id="fCur"><option value="JPY">日圓</option><option value="TWD">台幣</option><option value="USD">美元</option></select></div>
+</div>
+<div class="row">
+<div><label class="f" for="fDate">日期</label><input type="date" id="fDate"></div>
+<div><label class="f" for="fPayer">誰付的</label><select id="fPayer"></select></div>
+</div>
+<label class="f">怎麼分</label>
+<div class="seg" role="group" aria-label="分法"><button type="button" data-mode="eq">平分</button><button type="button" data-mode="shr">按份數</button><button type="button" data-mode="amt">各自金額</button></div>
+<div id="parts" style="margin-top:6px"></div>
+<div id="partSum" class="sum"></div>
+<div class="err" id="fErr"></div>
+<div class="acts"><button class="btn del" type="button" id="fDel" hidden>刪除</button><span style="flex:1"></span><button class="btn" type="button" id="fCancel">取消</button><button class="btn pri" type="submit">儲存</button></div>
+</form>
+</dialog>
+
+<script src="trip-data.js"></script>
+<script src="split.js?v=20261211-split"></script>
+<script src="site-info.js?v=20261211-split" data-ver="20261211-split" data-anchor=".topbar" defer></script>
+</body>
+</html>
