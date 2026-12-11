@@ -1,0 +1,464 @@
+/* 船上導航（MSC 榮耀號 Bellissima）
+ * 位置依 MSC 官方甲板圖 BE_zh-CN.pdf 第 2 頁側面圖估算：f = 從船尾 0 到船頭 1 的比例。
+ * 自成一體、不連網：ship.html 直接用；行程頁下載離線檔時，用 ShipNav.source 把整支程式包進去。
+ */
+(function factory(root){
+'use strict';
+var SHIP_LEN=316; /* 公尺 */
+var DECKS=[19,18,16,15,14,13,12,11,10,9,8,7,6,5,4];
+var DECK_INFO={19:'水上樂園、高空步道',18:'兒童俱樂部、天空酒廊',16:'運動區、保齡球、健身房',15:'自助餐、泳池甲板',14:'客房',13:'客房',12:'客房',11:'客房',10:'客房',9:'客房',8:'客房',7:'特色餐廳、賭場、SPA',6:'劇院、星空長廊、主餐廳',5:'服務台、主餐廳',4:'上下船口、醫務室'};
+var BANKS=[
+ {id:'A',name:'船尾電梯',sub:'旁邊有樓梯',f:0.363,lo:4,hi:19,stairs:true},
+ {id:'B',name:'船中電梯',sub:'只有電梯',f:0.45,lo:5,hi:15,stairs:false},
+ {id:'C',name:'船頭電梯',sub:'旁邊有樓梯',f:0.727,lo:4,hi:19,stairs:true}
+];
+/* 每層能一路走通的區段（游艇俱樂部另成一段） */
+var SEG={19:[[0.05,0.5],[0.72,0.9]],18:[[0.07,0.5],[0.72,0.9]],16:[[0.02,0.735],[0.74,0.9]],15:[[0.04,0.735],[0.74,0.91]],4:[[0.33,0.95]]};
+/* 房號區段：[最小, 最大, 最小號的位置, 最大號的位置]（號碼越小越靠船頭） */
+var Z=function(a,b,c,d){return [[a[0],a[1],.335,.03],[b[0],b[1],.44,.39],[c[0],c[1],.705,.465],[d[0],d[1],.9,.75]];};
+var CABINS={
+ 14:Z([14118,14268],[14088,14123],[14020,14089],[14001,14029]),
+ 13:Z([13153,13370],[13121,13230],[13059,13158],[13001,13070]),
+ 12:Z([12159,12370],[12127,12206],[12063,12174],[12002,12070]),
+ 11:Z([11171,11408],[11139,11260],[11075,11188],[11001,11082]),
+ 10:Z([10163,10394],[10131,10226],[10075,10196],[10001,10092]),
+ 9:Z([9173,9298],[9141,9190],[9079,9158],[9003,9090]),
+ 8:Z([8172,8239],[8128,8171],[8071,8127],[8001,8070]),
+ 15:[[15001,15039,.9,.75]],16:[[16001,16026,.89,.76]],18:[[18001,18019,.87,.77]],5:[[5001,5115,.68,.47]]
+};
+CABINS[12].push([12001,12008,.9,.88]);CABINS[9].push([9001,9002,.9,.89]);
+/* 地點：中文、英文（船上指標）、樓層、位置、圖示、搜尋別名 */
+var P=[
+ ['buffet','自助餐廳','Marketplace Buffet',15,.183,'🍽','自助餐 吃飯 早餐 午餐 宵夜','15 樓船尾段，船尾那頭還有親子區'],
+ ['buffetkids','自助餐親子區','Marketplace Family & Kids',15,.096,'🍽','自助餐 小孩'],
+ ['mbar','自助餐酒吧','Marketplace Bar',15,.259,'🍹','酒吧'],
+ ['icecream','冰淇淋吧','Atmosphere Ice Cream Bar',15,.397,'🍦','冰淇淋 甜點'],
+ ['barsouth','泳池酒吧（南）','Atmosphere Bar South',15,.427,'🍹','酒吧 泳池'],
+ ['pool','主泳池','Atmosphere Pool',15,.476,'🏊','泳池 游泳 戶外 甲板','15 樓戶外甲板，船中段'],
+ ['pooldeck','泳池甲板','Pool Deck',15,.51,'☀️','甲板 戶外 躺椅'],
+ ['dance','露天舞池','Dancing Floor',15,.542,'💃','派對 舞池 白色派對'],
+ ['barnorth','泳池酒吧（北）','Atmosphere Bar North',15,.575,'🍹','酒吧 泳池'],
+ ['gcbar','大峽谷酒吧','Grand Canyon Bar',15,.63,'🍹','酒吧'],
+ ['gcpool','大峽谷泳池','Grand Canyon Pool',15,.665,'🏊','泳池 游泳'],
+ ['hpool','船尾泳池','Horizon Pool',16,.03,'🏊','泳池 游泳 戶外'],
+ ['hamphi','船尾露天劇場','Horizon Amphitheatre',16,.059,'🎵','露天 表演'],
+ ['sportsbar','運動酒吧','Sports Bar',16,.141,'🍺','酒吧 運動'],
+ ['sportplex','運動中心','Sportplex',16,.18,'🏀','運動 籃球 號碼牌','如果下船有發號碼牌，依公告在這裡領'],
+ ['bowling','保齡球','Bowling',16,.188,'🎳','保齡球 遊戲'],
+ ['tvgames','電視遊樂器區','TV Games',16,.208,'🎮','遊戲 電玩'],
+ ['f1','F1 模擬賽車','MSC Formula Racer',16,.235,'🏎','賽車 遊戲'],
+ ['vrmaze','VR 迷宮','VR Maze',16,.26,'🥽','VR 遊戲'],
+ ['xd','XD 互動電影院','Interactive XD Cinema',16,.283,'🎬','電影 4D'],
+ ['arcade','電玩遊樂場','Virtual Games Arcade',16,.313,'🕹','電玩 遊戲'],
+ ['gym','健身房','MSC Gym by Technogym',16,.406,'🏋️','健身 運動'],
+ ['track','慢跑步道','Power Walking Track',16,.488,'🏃','跑步 散步 戶外'],
+ ['solarium16','日光浴區','Solarium',16,.68,'☀️','日光浴 躺椅'],
+ ['sundeck','日光甲板','Sun Deck',18,.088,'☀️','甲板 戶外 躺椅'],
+ ['hbar','地平線酒吧','Horizon Bar',18,.141,'🍹','酒吧'],
+ ['attic','閣樓俱樂部','Attic Club',18,.16,'🪩','夜店 跳舞'],
+ ['teen','青少年俱樂部','Young / Teen Club',18,.208,'🧒','小孩 青少年'],
+ ['doremi','Doremi 工作室','Doremi Studio',18,.233,'🧒','小孩'],
+ ['junior','兒童俱樂部（樂高）','Junior / Mini Club LEGO',18,.263,'🧒','小孩 樂高'],
+ ['baby','嬰幼兒俱樂部','Baby Club Chicco',18,.297,'👶','嬰兒 小孩'],
+ ['doremilab','Doremi 實驗室','Doremi Lab',18,.32,'🧒','小孩'],
+ ['sky','天空酒廊','Sky Lounge',18,.414,'🍸','酒吧 夜景'],
+ ['himalaya','喜馬拉雅高空步道','Himalayan Bridge',19,.11,'🧗','高空 步道 刺激'],
+ ['aqua','亞利桑那水上樂園','Arizona Aquapark',19,.147,'🛝','水上樂園 滑水道 小孩'],
+ ['azbar','亞利桑那酒吧','Arizona Bar',19,.164,'🍹','酒吧'],
+ ['top19','Top 19 成人日光浴區','Top 19 Exclusive Solarium',19,.426,'☀️','日光浴 成人 付費'],
+ ['carousel','旋轉木馬酒廊','Carousel Lounge',7,.035,'🎠','表演 酒廊'],
+ ['casino','皇家賭場','Imperial Casino',7,.199,'🎰','賭場'],
+ ['gallery','藝廊','The Gallery',7,.396,'🖼','藝術'],
+ ['champagne','香檳吧','Champagne Bar',7,.424,'🥂','酒吧'],
+ ['teppan','Kaito 鐵板燒','Kaito Teppanyaki',7,.474,'🍳','餐廳 日式 付費'],
+ ['butcher','Butcher\'s Cut 牛排館','Butcher\'s Cut',7,.506,'🥩','牛排 餐廳 付費'],
+ ['sushi','Kaito 壽司吧','Kaito Sushi Bar',7,.535,'🍣','壽司 餐廳 付費'],
+ ['masters','Masters of the Sea 酒吧','Masters of the Sea',7,.647,'🍺','酒吧 啤酒'],
+ ['tvstudio','電視攝影棚酒吧','TV Studio & Bar',7,.677,'📺','酒吧 表演'],
+ ['spa','水療 SPA','MSC Aurea Spa',7,.82,'💆','spa 按摩 水療 預約','7 樓船頭，SPA 預約也在這裡'],
+ ['lighthouse','燈塔主餐廳','Lighthouse Restaurant',6,.049,'🍴','主餐廳 晚餐'],
+ ['ciliegio','Il Ciliegio 主餐廳','Il Ciliegio',6,.163,'🍴','主餐廳 晚餐'],
+ ['cerisier','Le Cerisier 主餐廳','Le Cerisier',6,.21,'🍴','主餐廳 晚餐'],
+ ['emotions','沉浸式藝廊','Emotions - Immersive Gallery',6,.281,'✨','藝廊'],
+ ['iris','Iris 藝廊','Iris Galerie',6,.39,'🖼','藝術'],
+ ['photo','照片館','Photo Gallery',6,.406,'📷','照片 拍照'],
+ ['edge','Edge 調酒吧','Edge - Cocktail Bar',6,.428,'🍸','酒吧 調酒'],
+ ['luxury','精品區','Luxury Plaza',6,.474,'🛍','購物 免稅'],
+ ['plaza','中庭廣場','Plaza Bellissima',6,.505,'🛍','購物 中庭'],
+ ['excursion','岸上觀光櫃台','MSC Excursions',6,.535,'🗺','岸上觀光 行程 櫃台','6 樓這裡和 5 樓服務台旁都有'],
+ ['galleria','星空長廊','Galleria Bellissima',6,.565,'🌌','LED 長廊 購物 天幕','6、7 樓都能走，頭頂是 LED 天幕'],
+ ['jp','Jean-Philippe 巧克力咖啡館','Jean-Philippe Chocolat & Café',6,.596,'☕','咖啡 甜點 巧克力'],
+ ['watches','名錶珠寶','Fine Watches & Jewellery',6,.63,'💍','購物'],
+ ['hola','Hola! 西班牙小酒館','Hola! Tapas Bar',6,.656,'🥘','餐廳 西班牙'],
+ ['bbar','榮耀號酒廊','Bellissima Bar & Lounge',6,.682,'🍸','酒吧'],
+ ['theatre','倫敦劇院','London Theatre',6,.838,'🎭','劇院 表演 秀','船頭，5、6 樓都有入口'],
+ ['posidonia','Posidonia 主餐廳','Posidonia Restaurant',5,.255,'🍴','主餐廳 晚餐'],
+ ['reception','服務台','Infinity Reception · Guest Service',5,.399,'🛎','服務台 詢問 reception 櫃台','有問題、換錢、下船資訊都問這裡'],
+ ['excursion5','岸上觀光櫃台（5 樓）','MSC Excursions',5,.428,'🗺','岸上觀光 行程 櫃台'],
+ ['business','商務中心','Business Centre',5,.488,'💻','電腦'],
+ ['gangway','上下船口','Exit / Entrance',4,.39,'🚪','下船 上船 出口 登船','實際開哪個門依港口和廣播，跟著工作人員指示走'],
+ ['gangway2','上下船口（船頭側）','Exit / Entrance',4,.70,'🚪','下船 上船 出口 登船','實際開哪個門依港口和廣播'],
+ ['tender','接駁小艇登艇處','Tender Access',4,.6,'🚤','接駁 小艇'],
+ ['medical','醫務室','Medical Centre',4,.92,'🩺','醫生 生病 暈船 醫務'],
+ ['ycpool','游艇俱樂部泳池','MSC Yacht Club Pool',19,.837,'🏊','游艇俱樂部','游艇俱樂部專屬區'],
+ ['ycrest','游艇俱樂部餐廳','MSC Yacht Club Restaurant',18,.844,'🍴','游艇俱樂部','游艇俱樂部專屬區'],
+ ['topsail','Top Sail 酒廊','Top Sail Lounge',16,.857,'🍸','游艇俱樂部','游艇俱樂部專屬區']
+].map(function(a){return {id:a[0],zh:a[1],en:a[2],d:a[3],f:a[4],ic:a[5],kw:a[6]||'',note:a[7]||''};});
+var BYID={};P.forEach(function(p){BYID[p.id]=p;});
+var QUICK=['room','buffet','theatre','gangway','pool','reception','spa'];
+var QLAB={room:'回房間',buffet:'自助餐',theatre:'劇院',gangway:'上下船',pool:'泳池',reception:'服務台',spa:'SPA'};
+
+/* ---------- 工具 ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function zone(f){return f<0.34?'船尾段':(f<0.62?'船中段':'船頭段');}
+function store(k,v){try{if(v===undefined)return localStorage.getItem('shipnav_'+k);if(v===null)localStorage.removeItem('shipnav_'+k);else localStorage.setItem('shipnav_'+k,v);}catch(e){return null;}}
+function cabinDeck(n){return n>=10000?Math.floor(n/1000):Math.floor(n/1000);}
+function cabin(num){
+ var n=parseInt(String(num).replace(/\D/g,''),10);if(!n||n<4000||n>19999)return null;
+ var d=cabinDeck(n),z=CABINS[d];if(!z)return null;
+ var hits=z.filter(function(r){return n>=r[0]&&n<=r[1];});
+ if(!hits.length)return {d:d,f:0.5,guess:true,n:n};
+ var f=hits.reduce(function(s,r){var t=r[1]===r[0]?0:(n-r[0])/(r[1]-r[0]);return s+r[2]+(r[3]-r[2])*t;},0)/hits.length;
+ return {d:d,f:f,n:n};
+}
+function nearBank(f){var b=BANKS.slice().sort(function(x,y){return Math.abs(x.f-f)-Math.abs(y.f-f);})[0];return Math.abs(b.f-f)<0.05?b:null;}
+function placeOf(key){
+ if(!key)return null;
+ if(key==='room'){var r=store('room')||'11206';var c=cabin(r);if(!c)return null;return roomPlace(c,'我們房間 '+c.n,true);}
+ if(/^c\d+$/.test(key)){var c2=cabin(key.slice(1));return c2?roomPlace(c2,'房間 '+c2.n,false):null;}
+ return BYID[key]||null;
+}
+function roomPlace(c,zh,ours){
+ var b=nearBank(c.f);
+ return {id:ours?'room':'c'+c.n,zh:zh,en:'Cabin '+c.n,d:c.d,f:c.f,ic:'🛏',room:true,guess:!!c.guess,
+  note:c.guess?'官方圖上找不到這個房號，先用船中段計算':(b?'就在'+b.name+'附近':zone(c.f))};
+}
+function where(p){return p.d+' 樓・'+(p.room&&!p.guess?(nearBank(p.f)?nearBank(p.f).name+'附近':zone(p.f)):zone(p.f));}
+
+/* ---------- 路線 ---------- */
+function segOf(d,f){var s=SEG[d]||[[0.02,0.93]];for(var i=0;i<s.length;i++)if(f>=s[i][0]-0.012&&f<=s[i][1]+0.012)return i;
+ var best=0,bd=9;s.forEach(function(r,i){var dd=Math.min(Math.abs(f-r[0]),Math.abs(f-r[1]));if(dd<bd){bd=dd;best=i;}});return best;}
+function reaches(b,d,f){return d>=b.lo&&d<=b.hi&&segOf(d,f)===segOf(d,b.f);}
+function meters(df){return Math.max(5,Math.round(Math.abs(df)*SHIP_LEN/5)*5);}
+function minutes(m){return Math.max(1,Math.round(m/70));}
+function landmarks(d,a,b,skip){
+ var lo=Math.min(a,b)+0.025,hi=Math.max(a,b)-0.025;
+ var list=P.filter(function(p){return p.d===d&&p.f>lo&&p.f<hi&&!skip[p.id]&&!/^yc|topsail|gangway2|excursion5/.test(p.id);});
+ list.sort(function(x,y){return b>a?x.f-y.f:y.f-x.f;});
+ if(list.length<=3)return list;
+ return [list[0],list[Math.floor(list.length/2)],list[list.length-1]];
+}
+function walkSteps(d,a,b,goal,first){
+ var out=[],dir=b>a?'船頭':'船尾',m=meters(b-a);
+ if(m<=12){return out;}
+ var lm=landmarks(d,a,b,goal&&goal.id?(function(){var o={};o[goal.id]=1;return o;})():{});
+ var head='往'+dir+'方向走（指標 '+(b>a?'FORWARD':'AFT')+'）';
+ if(!lm.length){
+  if(m>70)out.push({d:d,f:(a+b)/2,t:(first?head:'繼續往'+dir+'走')+'，沿著走廊約 '+m+' 公尺',s:d>=8&&d<=14?'這層兩側都是客房，走中間的長走廊':''});
+  else if(first)out.push({d:d,f:a+(b-a)*0.5,t:head+'，約 '+m+' 公尺',s:''});
+  return out;
+ }
+ lm.forEach(function(p,i){
+  out.push({d:d,f:p.f,t:(i===0&&first?head+'，經過':'繼續往'+dir+'，經過')+'「'+p.zh+'」',s:p.en,ic:p.ic});
+ });
+ return out;
+}
+function plan(from,to,pref){
+ var steps=[];
+ steps.push({d:from.d,f:from.f,t:'從「'+from.zh+'」出發',s:where(from)+(from.room?'':'（'+from.en+'）'),ic:'●',kind:'start'});
+ if(from.d===to.d&&segOf(from.d,from.f)===segOf(to.d,to.f)){
+  steps=steps.concat(walkSteps(from.d,from.f,to.f,to,true));
+ }else{
+  var cands=BANKS.filter(function(b){return (pref!=='stairs'||b.stairs)&&reaches(b,from.d,from.f)&&reaches(b,to.d,to.f);});
+  if(cands.length){
+   /* 總步行最短；一樣短時，少走客房走廊、到了目的樓層少走一點 */
+   var cost=function(b){var a=Math.abs(from.f-b.f),c=Math.abs(to.f-b.f);return a+c+((from.d>=8&&from.d<=14)?a*0.3:0)+((to.d>=8&&to.d<=14)?c*0.3:0)+c*0.01;};
+   cands.sort(function(x,y){return cost(x)-cost(y);});
+   ride(steps,from,to,cands[0],pref,true);
+  }else{
+   /* 沒有一部電梯兩邊都到：先到 15 樓轉 */
+   var mid={d:15,f:0.5,zh:'15 樓',en:''};
+   var b1=BANKS.filter(function(b){return reaches(b,from.d,from.f)&&reaches(b,15,b.f);}).sort(function(x,y){return Math.abs(from.f-x.f)-Math.abs(from.f-y.f);})[0]||BANKS[0];
+   var b2=BANKS.filter(function(b){return b!==b1&&reaches(b,to.d,to.f)&&reaches(b,15,b.f);}).sort(function(x,y){return Math.abs(to.f-x.f)-Math.abs(to.f-y.f);})[0]||BANKS[2];
+   ride(steps,from,{d:15,f:b2.f,zh:b2.name,en:''},b1,pref,true,true);
+   steps=steps.concat(walkSteps(15,b1.f,b2.f,null,false));
+   ride(steps,{d:15,f:b2.f},to,b2,pref,false);
+  }
+ }
+ var last=steps[steps.length-1];
+ steps.push({d:to.d,f:to.f,t:'抵達「'+to.zh+'」',s:where(to)+(to.note?'。'+to.note:''),ic:'🏁',kind:'end'});
+ return steps;
+}
+function ride(steps,from,to,b,pref,firstWalk,transfer){
+ var walk=walkSteps(from.d,from.f,b.f,null,firstWalk);
+ steps.push.apply(steps,walk);
+ var up=to.d>from.d,n=Math.abs(to.d-from.d),useStairs=b.stairs&&(pref==='stairs'||n<=1);
+ steps.push({d:from.d,f:b.f,t:'到「'+b.name+'」'+(useStairs?'旁的樓梯':'電梯廳'),s:useStairs?(n>1?'爬 '+n+' 層，累了可以改搭旁邊的電梯':''):b.sub+(n<=2&&b.stairs?'，只差 '+n+' 層也可以走樓梯':''),ic:useStairs?'🚶':'🛗',kind:'bank'});
+ var skip17=(from.d<17&&to.d>17)||(from.d>17&&to.d<17);
+ steps.push({d:to.d,f:b.f,t:(useStairs?'走樓梯':'搭電梯')+(up?'上':'下')+'到 '+to.d+' 樓（'+(up?'往上 ':'往下 ')+(n-(skip17?1:0))+' 層）',
+  s:(transfer?'在 15 樓換另一組電梯':to.d+' 樓是'+DECK_INFO[to.d])+(skip17?'。這艘船沒有 17 樓，電梯按鈕 16 的上面就是 18':''),ic:up?'⬆️':'⬇️',kind:'ride'});
+ if(transfer)return;
+ var after=walkSteps(to.d,b.f,to.f,to,false);
+ var exitHead=(useStairs?'出樓梯間往':'出電梯往')+(to.f>b.f?'船頭':'船尾')+'走（指標 '+(to.f>b.f?'FORWARD':'AFT')+'）';
+ if(after.length){var m0=after[0].t.match(/經過(.*)$/);after[0].t=exitHead+(m0?'，經過'+m0[1]:after[0].t.replace(/^[^，]*/,''));}
+ else if(meters(to.f-b.f)>12){after.push({d:to.d,f:(b.f+to.f)/2,t:(useStairs?'出樓梯間往':'出電梯往')+(to.f>b.f?'船頭':'船尾')+'走約 '+meters(to.f-b.f)+' 公尺',s:''});}
+ steps.push.apply(steps,after);
+}
+
+/* ---------- 側面圖 ---------- */
+var W=700,H=372,X0=46,XW=636,Y0=44,ROW=21;
+function X(f){return X0+f*XW;}
+function Y(d){var i=DECKS.indexOf(d);return Y0+i*ROW+ROW/2;}
+var DECK_END={19:[.1,.86],18:[.07,.88],16:[.02,.9],15:[.02,.91],14:[.03,.92],13:[.03,.925],12:[.03,.93],11:[.035,.935],10:[.04,.94],9:[.045,.945],8:[.02,.955],7:[.01,.965],6:[.02,.975],5:[.03,.985],4:[.05,.97]};
+function svgBase(){
+ var s='';
+ /* 船身 */
+ var pts=[];DECKS.forEach(function(d){pts.push(X(DECK_END[d][1])+','+(Y(d)-ROW/2));});
+ pts.push(X(.94)+','+(Y(4)+ROW/2));pts.push(X(.08)+','+(Y(4)+ROW/2));
+ DECKS.slice().reverse().forEach(function(d){pts.push(X(DECK_END[d][0])+','+(Y(d)+ROW/2));pts.push(X(DECK_END[d][0])+','+(Y(d)-ROW/2));});
+ s+='<polygon class="sn-hull" points="'+pts.join(' ')+'"/>';
+ DECKS.forEach(function(d,i){var e=DECK_END[d];
+  s+='<g class="sn-deck" data-d="'+d+'"><rect class="sn-band" x="'+X(e[0])+'" y="'+(Y(d)-ROW/2)+'" width="'+(X(e[1])-X(e[0]))+'" height="'+ROW+'"/>'
+   +'<line x1="'+X(e[0])+'" x2="'+X(e[1])+'" y1="'+(Y(d)+ROW/2)+'" y2="'+(Y(d)+ROW/2)+'"/>'
+   +'<text class="sn-dn" x="'+(X0-10)+'" y="'+(Y(d)+5)+'">'+d+'</text></g>';
+ });
+ BANKS.forEach(function(b){var top=Y(b.hi)-ROW/2,bot=Y(b.lo)+ROW/2;
+  s+='<g class="sn-bank"><rect x="'+(X(b.f)-7)+'" y="'+top+'" width="14" height="'+(bot-top)+'" rx="3"/><text x="'+X(b.f)+'" y="'+(top-6)+'">'+(b.id==='A'?'船尾電梯':b.id==='B'?'船中':'船頭電梯')+'</text></g>';
+ });
+ s+='<text class="sn-dir" x="'+X0+'" y="16">◀ 船尾 AFT</text><text class="sn-dir" x="'+(X0+XW)+'" y="16" text-anchor="end">船頭 FORWARD ▶</text>';
+ return s;
+}
+function pathOf(steps){return steps.map(function(s){return [X(s.f),Y(s.d)];});}
+
+/* ---------- 介面 ---------- */
+var CSS='\
+.sn{--bg:#f4f0e8;--card:#fffdf9;--ink:#13263d;--muted:#6f6a5f;--line:#e4dccd;--accent:#d9542b;--done:#a9a397;--lift:#3f9a4f;color:var(--ink);font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;max-width:760px;margin:0 auto;padding:0 0 96px;-webkit-tap-highlight-color:transparent}\
+.sn *{box-sizing:border-box}\
+.sn button{font:inherit;color:inherit;cursor:pointer}\
+.sn-pick{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 12px 0;padding:4px 0;position:relative}\
+.sn-sel{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 54px 10px 14px;text-align:left;min-height:58px}\
+.sn-sel+.sn-sel{border-top:1px solid var(--line)}\
+.sn-lab{flex:none;width:34px;font-size:13px;color:var(--muted);font-weight:700}\
+.sn-sel .sn-v{flex:1;min-width:0}\
+.sn-sel b{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
+.sn-sel small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}\
+.sn-sel.empty b{color:var(--accent)}\
+.sn-sel .sn-i{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--bg)}\
+.sn-swap{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;display:flex;align-items:center;justify-content:center}\
+.sn-swap:active{background:var(--bg)}\
+.sn-quick{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}\
+.sn-quick::-webkit-scrollbar{display:none}\
+.sn-chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 13px;font-size:14.5px;font-weight:600;white-space:nowrap}\
+.sn-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}\
+.sn-qlab{font-size:12px;color:var(--muted);padding:10px 14px 0}\
+.sn-map{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 8px 4px;margin-top:8px;border-bottom:1px solid var(--line)}\
+.sn-map svg{display:block;width:100%;height:auto;max-height:46vh}\
+.sn-hull{fill:#fffdf9;stroke:#9aa7b4;stroke-width:1.4}\
+.sn-deck line{stroke:#e4dccd;stroke-width:1}\
+.sn-band{fill:transparent}\
+.sn-deck.cur .sn-band{fill:rgba(217,84,43,.10)}\
+.sn-deck.end .sn-band{fill:rgba(19,38,61,.06)}\
+.sn-dn{font-size:13px;fill:#6f6a5f;text-anchor:end;font-weight:600}\
+.sn-deck.cur .sn-dn{fill:#d9542b;font-weight:800}\
+.sn-bank rect{fill:#3f9a4f;opacity:.85}\
+.sn-bank text{font-size:12px;fill:#2f7d4f;text-anchor:middle;font-weight:700}\
+.sn-dir{font-size:13px;fill:#6f6a5f;font-weight:700}\
+.sn-r{fill:none;stroke-linecap:round;stroke-linejoin:round}\
+.sn-r.todo{stroke:#13263d;stroke-width:3;stroke-dasharray:2 7}\
+.sn-r.next{stroke:#d9542b;stroke-width:5}\
+.sn-r.done{stroke:#a9a397;stroke-width:5}\
+.sn-node{fill:#fffdf9;stroke:#13263d;stroke-width:2}\
+.sn-node.done{stroke:#a9a397;fill:#a9a397}\
+.sn-flag{font-size:20px}\
+.sn-me{transition:transform .45s cubic-bezier(.3,.7,.3,1)}\
+.sn-me circle.d{fill:#d9542b;stroke:#fff;stroke-width:3}\
+.sn-me circle.p{fill:#d9542b;opacity:.35;transform-box:fill-box;transform-origin:center;animation:snp 1.6s ease-out infinite}\
+.sn-me text{font-size:14px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#d9542b;stroke-width:5px;stroke-linejoin:round}\
+@keyframes snp{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2.4);opacity:0}}\
+.sn-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:4px 6px 2px}\
+.sn-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}\
+.sn-now{margin:12px 12px 0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:14px 16px;touch-action:pan-y}\
+.sn-now .sn-k{font-size:12.5px;color:var(--accent);font-weight:800;letter-spacing:.04em}\
+.sn-now h2{font-size:21px;line-height:1.35;margin:4px 0 0;font-weight:800}\
+.sn-now p{font-size:14px;color:var(--muted);margin:6px 0 0;line-height:1.5}\
+.sn-now .sn-again{margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:700}\
+.sn-list{list-style:none;margin:12px 12px 0;padding:0}\
+.sn-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}\
+.sn-list .n{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;margin-top:1px}\
+.sn-list .tx{flex:1;min-width:0;font-size:15px;line-height:1.45}\
+.sn-list .tx small{display:block;color:var(--muted);font-size:12.5px}\
+.sn-list li.done{color:var(--done)}\
+.sn-list li.done .n{border-color:var(--done);background:var(--done);color:#fff}\
+.sn-list li.done small{color:var(--done)}\
+.sn-list li.cur .n{border-color:var(--accent);background:var(--accent);color:#fff}\
+.sn-list li.cur .tx{font-weight:800}\
+.sn-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(244,240,232,.96);border-top:1px solid var(--line);max-width:760px;margin:0 auto}\
+.sn-bar button{flex:1;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:800}\
+.sn-bar button.go{background:var(--accent);border-color:var(--accent);color:#fff}\
+.sn-bar button:disabled{opacity:.35}\
+.sn-bar .c{flex:none;min-width:54px;text-align:center;font-size:14px;font-weight:800;color:var(--muted)}\
+.sn-empty{margin:18px 14px;padding:18px 16px;border:1px dashed #cfc4b0;border-radius:14px;color:var(--muted);font-size:14.5px;line-height:1.6;text-align:center}\
+.sn-foot{font-size:12px;color:var(--muted);margin:18px 14px 0;line-height:1.6}\
+.sn-foot button{border:0;background:none;color:var(--ink);text-decoration:underline;padding:0;font-size:12px}\
+.sn-pref{display:flex;gap:6px;margin:10px 12px 0}\
+.sn-pref button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 6px;font-size:13.5px;font-weight:700}\
+.sn-pref button.on{background:var(--ink);color:#fff;border-color:var(--ink)}\
+.sn-sheet{position:fixed;inset:0;z-index:40;background:rgba(12,26,42,.45);display:flex;align-items:flex-end;justify-content:center}\
+.sn-sheet[hidden]{display:none}\
+.sn-panel{background:var(--bg);width:100%;max-width:760px;height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:snup .22s ease-out}\
+@keyframes snup{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}\
+.sn-ph{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}\
+.sn-ph h3{flex:1;font-size:17px;margin:0}\
+.sn-ph button{border:0;background:none;font-size:15px;font-weight:700;padding:8px;color:var(--accent)}\
+.sn-search{margin:0 12px 6px;display:block;width:calc(100% - 24px);font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}\
+.sn-search:focus{outline:2px solid var(--accent);outline-offset:1px}\
+.sn-res{flex:1;overflow-y:auto;padding:0 12px 24px;-webkit-overflow-scrolling:touch}\
+.sn-gh{font-size:12.5px;font-weight:800;color:var(--muted);margin:14px 2px 4px;display:flex;gap:6px}\
+.sn-gh span{font-weight:500}\
+.sn-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:52px}\
+.sn-it .e{flex:none;width:30px;text-align:center;font-size:18px}\
+.sn-it b{display:block;font-size:15.5px;font-weight:700}\
+.sn-it small{display:block;font-size:12px;color:var(--muted)}\
+.sn-it .w{flex:none;margin-left:auto;font-size:12px;color:var(--muted);text-align:right}\
+.sn-it.ours{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:4px}\
+.sn-roomset{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px}\
+.sn-roomset input{width:110px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}\
+.sn-roomset button{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}\
+.sn button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\
+';
+
+function mount(el,opt){
+ opt=opt||{};
+ if(!document.getElementById('sn-css')){var st=document.createElement('style');st.id='sn-css';st.textContent=CSS;document.head.appendChild(st);}
+ var S={from:store('from')||'room',to:store('to')||'',pref:store('pref')||'lift',cur:0,steps:[],pick:null};
+ el.classList.add('sn');
+ el.innerHTML=
+  '<div class="sn-pick">'
+  +'<button class="sn-sel" data-w="from"><span class="sn-lab">我在</span><span class="sn-i"></span><span class="sn-v"><b></b><small></small></span></button>'
+  +'<button class="sn-sel" data-w="to"><span class="sn-lab">要去</span><span class="sn-i"></span><span class="sn-v"><b></b><small></small></span></button>'
+  +'<button class="sn-swap" title="起點終點對調" aria-label="起點終點對調">⇅</button></div>'
+  +'<div class="sn-qlab">常去的地方（點一下當目的地）</div><div class="sn-quick"></div>'
+  +'<div class="sn-pref" role="group" aria-label="上下樓方式"><button data-p="lift">🛗 搭電梯</button><button data-p="stairs">🚶 走樓梯</button></div>'
+  +'<div class="sn-map"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="榮耀號側面圖"><g class="sn-base">'+svgBase()+'</g><g class="sn-route"></g></svg>'
+  +'<div class="sn-legend"><span><i style="background:#a9a397"></i>走過</span><span><i style="background:#d9542b"></i>下一段</span><span><i style="background:repeating-linear-gradient(90deg,#13263d 0 3px,transparent 3px 7px)"></i>還沒走</span><span><i style="background:#3f9a4f;height:10px;width:6px"></i>電梯／樓梯</span></div></div>'
+  +'<div class="sn-body"></div>'
+  +'<div class="sn-foot">位置依 MSC 官方甲板圖估算，只分船頭、船中、船尾；房號以外的設施名稱照船上英文指標。船上實際開放與動線以現場公告為準。<br>我們房間：<b class="sn-rn"></b>　<button class="sn-chg">改房號</button></div>'
+  +'<div class="sn-bar"><button class="pv">‹ 上一步</button><span class="c"></span><button class="nx go">下一步 ›</button></div>'
+  +'<div class="sn-sheet" hidden><div class="sn-panel" role="dialog" aria-modal="true"><div class="sn-ph"><h3></h3><button class="sn-x">關閉</button></div>'
+  +'<input class="sn-search" type="search" placeholder="搜尋地點，或輸入房號（例如 11206）" enterkeyhint="search"><div class="sn-res"></div></div></div>';
+ var $=function(s){return el.querySelector(s);},$$=function(s){return [].slice.call(el.querySelectorAll(s));};
+
+ function setSel(w){
+  var b=$('.sn-sel[data-w="'+w+'"]'),p=placeOf(S[w]);
+  b.classList.toggle('empty',!p);
+  b.querySelector('.sn-i').textContent=p?p.ic:(w==='to'?'？':'●');
+  b.querySelector('b').textContent=p?p.zh:(w==='to'?'點這裡選目的地':'點這裡選目前位置');
+  b.querySelector('small').textContent=p?where(p)+(p.room?'':'・'+p.en):'也可以直接點下面常去的地方';
+ }
+ function quick(){
+  $('.sn-quick').innerHTML=QUICK.map(function(k){var p=placeOf(k);return p?'<button class="sn-chip'+(S.to===k?' on':'')+'" data-k="'+k+'">'+(k==='room'?'🛏':p.ic)+' '+QLAB[k]+'</button>':'';}).join('');
+ }
+ function save(){store('from',S.from);store('to',S.to||null);store('pref',S.pref);}
+ function build(){
+  setSel('from');setSel('to');quick();save();
+  $$('.sn-pref button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===S.pref);});
+  $('.sn-rn').textContent=store('room')||'11206';
+  var a=placeOf(S.from),b=placeOf(S.to);
+  if(!a||!b||(a.id===b.id)){
+   S.steps=a?[{d:a.d,f:a.f,t:'',s:'',kind:'start'}]:[];S.cur=0;
+   $('.sn-body').innerHTML='<div class="sn-empty">'+(a&&b?'起點和終點一樣，換一個目的地吧。':'選好「要去」哪裡，下面就會一步步教你怎麼走、搭哪部電梯。<br>側面圖會標出你現在在哪，走過的路變灰色。')+'</div>';
+   draw();bar();return;
+  }
+  S.steps=plan(a,b,S.pref);S.cur=0;render();
+ }
+ function render(){
+  var st=S.steps,c=S.cur,s=st[c];
+  var mins=minutes(st.reduce(function(m,x,i){return i?m+meters(x.f-st[i-1].f)+Math.abs(x.d-st[i-1].d)*6:m;},0));
+  $('.sn-body').innerHTML='<div class="sn-now" aria-live="polite"><div class="sn-k">'+(s.kind==='end'?'到了':'第 '+(c+1)+' 步，共 '+st.length+' 步')+(c===0?'・全程約 '+mins+' 分鐘':'')+'</div><h2>'+esc(s.t)+'</h2>'+(s.s?'<p>'+esc(s.s)+'</p>':'')
+   +(s.kind==='end'?'<button class="sn-again">📍 我到了，從這裡出發去別的地方</button>':'')+'</div>'
+   +'<ol class="sn-list">'+st.map(function(x,i){return '<li class="'+(i<c?'done':i===c?'cur':'')+'" data-i="'+i+'"><span class="n">'+(i<c?'✓':i+1)+'</span><span class="tx">'+esc(x.t)+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></li>';}).join('')+'</ol>';
+  draw();bar();
+ }
+ function bar(){
+  var n=S.steps.length,c=S.cur,on=n>1;
+  $('.sn-bar').style.display=on?'':'none';
+  $('.sn-bar .pv').disabled=c<=0;$('.sn-bar .nx').disabled=c>=n-1;
+  $('.sn-bar .nx').textContent=c>=n-2?'抵達 ›':'下一步 ›';
+  $('.sn-bar .c').textContent=on?(c+1)+' / '+n:'';
+ }
+ function draw(){
+  var st=S.steps,c=S.cur,g=$('.sn-route'),h='';
+  $$('.sn-deck').forEach(function(d){var dn=+d.getAttribute('data-d');d.classList.toggle('cur',!!st[c]&&st[c].d===dn);d.classList.toggle('end',st.length>1&&st[st.length-1].d===dn&&st[c].d!==dn);});
+  if(!st.length){g.innerHTML='';return;}
+  var pts=pathOf(st);
+  for(var i=1;i<pts.length;i++){
+   var cls=i<=c?'done':(i===c+1?'next':'todo');
+   var a=pts[i-1],b=pts[i],d='M'+a[0]+' '+a[1]+' L'+b[0]+' '+b[1];
+   h+='<path class="sn-r '+cls+'" d="'+d+'"/>';
+  }
+  if(pts.length>1){
+   h+='<circle class="sn-node done" cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="5"/>';
+   var e=pts[pts.length-1];h+='<text class="sn-flag" x="'+(e[0]-4)+'" y="'+(e[1]-4)+'">🏁</text>';
+  }
+  var m=pts[c];
+  h+='<g class="sn-me" style="transform:translate('+m[0]+'px,'+m[1]+'px)"><circle class="p" r="9"/><circle class="d" r="8"/><text x="'+(m[0]>W-90?-14:14)+'" y="-12" text-anchor="'+(m[0]>W-90?'end':'start')+'">'+st[c].d+'F</text></g>';
+  var old=g.querySelector('.sn-me'),prev=old&&old.style.transform;
+  g.innerHTML=h;
+  if(prev){var me=g.querySelector('.sn-me'),to=me.style.transform;me.style.transition='none';me.style.transform=prev;me.getBoundingClientRect();me.style.transition='';me.style.transform=to;}
+ }
+ function go(i){i=Math.max(0,Math.min(S.steps.length-1,i));if(i===S.cur)return;S.cur=i;render();}
+
+ /* 選地點 */
+ function openPick(w){
+  S.pick=w;var sh=$('.sn-sheet');sh.hidden=false;
+  sh.querySelector('h3').textContent=w==='from'?'我現在在哪？':'要去哪裡？';
+  var q=sh.querySelector('.sn-search');q.value='';list('');
+  setTimeout(function(){if(matchMedia('(min-width:700px)').matches)q.focus();},50);
+  document.documentElement.style.overflow='hidden';
+ }
+ function closePick(){$('.sn-sheet').hidden=true;S.pick=null;document.documentElement.style.overflow='';}
+ function item(p,key,ours){return '<button class="sn-it'+(ours?' ours':'')+'" data-k="'+esc(key)+'"><span class="e">'+p.ic+'</span><span><b>'+esc(p.zh)+'</b><small>'+esc(p.room?(p.note||''):p.en)+'</small></span><span class="w">'+p.d+' 樓<br>'+(p.room?'':zone(p.f))+'</span></button>';}
+ function list(q){
+  q=q.trim().toLowerCase();var h='',r=placeOf('room');
+  var digits=q.replace(/\D/g,'');
+  if(digits.length>=4){var c=cabin(digits);
+   h+=c?item(roomPlace(c,'房間 '+c.n,false),'c'+c.n,true)+(c.guess?'':'<div class="sn-roomset"><span>把 '+c.n+' 設成我們房間？</span><button data-room="'+c.n+'">設定</button></div>')
+       :'<div class="sn-empty">找不到 '+esc(digits)+' 這個房號，請確認是 4–5 位數。</div>';
+  }
+  if(!q&&r)h+=item(r,'room',true);
+  var hit=P.filter(function(p){return !q||digits.length>=4?!q:((p.zh+' '+p.en+' '+p.kw).toLowerCase().indexOf(q)>=0||String(p.d)===q||q===p.d+'樓');});
+  if(q&&!digits&&!hit.length)h+='<div class="sn-empty">找不到「'+esc(q)+'」。可以試試：自助餐、泳池、劇院、SPA、服務台。</div>';
+  DECKS.forEach(function(d){var ps=hit.filter(function(p){return p.d===d;}).sort(function(a,b){return a.f-b.f;});
+   if(ps.length)h+='<div class="sn-gh">'+d+' 樓<span>'+DECK_INFO[d]+'</span></div>'+ps.map(function(p){return item(p,p.id);}).join('');});
+  $('.sn-res').innerHTML=h;
+ }
+ el.addEventListener('click',function(e){
+  var t=e.target.closest('button,li[data-i]');if(!t||!el.contains(t))return;
+  if(t.classList.contains('sn-sel'))return openPick(t.getAttribute('data-w'));
+  if(t.classList.contains('sn-swap')){var x=S.from;S.from=S.to||S.from;S.to=x;return build();}
+  if(t.classList.contains('sn-chip')){S.to=t.getAttribute('data-k');if(S.to===S.from)S.from='room'===S.to?'':'room';build();return scrollToMap();}
+  if(t.hasAttribute('data-p')){S.pref=t.getAttribute('data-p');return build();}
+  if(t.classList.contains('pv'))return go(S.cur-1);
+  if(t.classList.contains('nx'))return go(S.cur+1);
+  if(t.matches('li[data-i]'))return go(+t.getAttribute('data-i'));
+  if(t.classList.contains('sn-again')){S.from=S.to;S.to='';build();return openPick('to');}
+  if(t.classList.contains('sn-x'))return closePick();
+  if(t.hasAttribute('data-room')){store('room',t.getAttribute('data-room'));if(S.pick)S[S.pick]='room';closePick();return build();}
+  if(t.classList.contains('sn-chg')){var v=prompt('我們房間的房號（例如 11206）',store('room')||'11206');if(v&&cabin(v)){store('room',String(cabin(v).n));build();}else if(v)alert('找不到這個房號');return;}
+  if(t.classList.contains('sn-it')){var k=t.getAttribute('data-k');S[S.pick]=k;var other=S.pick==='from'?'to':'from';if(S[other]===k)S[other]='';closePick();build();if(S.from&&S.to)scrollToMap();return;}
+ });
+ $('.sn-sheet').addEventListener('click',function(e){if(e.target===this)closePick();});
+ $('.sn-search').addEventListener('input',function(){list(this.value);});
+ document.addEventListener('keydown',function(e){if(!el.offsetParent)return;if(e.key==='Escape'&&S.pick)closePick();else if(!S.pick&&e.target.tagName!=='INPUT'){if(e.key==='ArrowRight')go(S.cur+1);if(e.key==='ArrowLeft')go(S.cur-1);}});
+ /* 左右滑換步驟 */
+ var sx=null,sy=0;
+ $('.sn-body').addEventListener('touchstart',function(e){if(!e.target.closest('.sn-now'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+ $('.sn-body').addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(S.cur+(dx<0?1:-1));},{passive:true});
+ function scrollToMap(){var m=$('.sn-map');if(m.getBoundingClientRect().top<0||m.getBoundingClientRect().top>innerHeight*.5)m.scrollIntoView({behavior:'smooth',block:'start'});}
+ build();
+ return {go:go,state:S,plan:plan,cabin:cabin};
+}
+var API={mount:mount,plan:plan,cabin:cabin,places:P,banks:BANKS,placeOf:placeOf};
+root.ShipNav=API;
+API.source='('+factory.toString()+')(window);';
+})(typeof window!=='undefined'?window:globalThis);
