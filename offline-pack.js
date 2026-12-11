@@ -115,6 +115,7 @@ const OfflinePack = (() => {
     await Promise.all(urls.map(async u => {
       try {
         const res = await fetch(u + "?t=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(10000) });
+        if (res.status === 404) { ok++; return; } // 主揪還沒建這份資料（例如 images.json），沒東西要存
         if (!res.ok || res.headers.get("x-okc-cached")) return; // 斷線時 sw.js 給的舊資料不算
         const body = await res.arrayBuffer();
         JSON.parse(new TextDecoder().decode(body));
