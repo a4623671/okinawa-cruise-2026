@@ -170,6 +170,67 @@ document.addEventListener("DOMContentLoaded", () => {
   let pending = readStorage(changesKey, []);
   const legacyBought = readStorage(boughtKey, {});
   const shoppingProfiles = new Map();
+  // 雲端採買：shopping.json = { lists: { 名字: 個人清單 } }。名單大家共用；清單只載回同名字的手機。
+  const shopApi = "https://api.github.com/repos/a4623671/cruise-votes/contents/shopping.json";
+  let cloudNames = readStorage("okinawa-shopping-names-v1", []);
+  let shopPushTimer = 0;
+  const fromB64 = text => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, "")), c => c.charCodeAt(0))));
+  function toB64(value) {
+    const bytes = new TextEncoder().encode(JSON.stringify(value));
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(bin);
+  }
+  async function readCloudShop() {
+    const r = await TripData.read(shopApi, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (r.status === 404) return { data: { lists: {} } };
+    if (!r.ok) throw new Error("cloud shopping read failed");
+    const v = await r.json();
+    const data = fromB64(v.content);
+    if (!data.lists || typeof data.lists !== "object" || Array.isArray(data.lists)) data.lists = {};
+    return { data, sha: v.sha };
+  }
+  function mergeProfiles(a, b) {
+    const out = { ...b, ...a };
+    for (const k of Object.keys(out)) {
+      if (a?.[k] && b?.[k] && typeof a[k] === "object" && typeof b[k] === "object" && !Array.isArray(a[k])) out[k] = { ...b[k], ...a[k] };
+    }
+    out.importedVotes = Boolean(a?.importedVotes || b?.importedVotes);
+    return out;
+  }
+  function rememberCloudNames(data) {
+    cloudNames = Object.keys(data.lists).filter(validName);
+    writeStorage("okinawa-shopping-names-v1", cloudNames);
+  }
+  function adoptCloudProfile(who, remote) {
+    writeStorage(shoppingKey(who), remote);
+    shoppingProfiles.set(who, remote);
+    if (who === name) { renderShopping(); paintShoppingButtons(); }
+  }
+  // 比對雲端與本機：較新的那份為準；舊版（沒有 updated）第一次上傳時兩邊合併，不丟資料。
+  async function syncCloudShop(who = name) {
+    if (!who) return;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, sha } = await readCloudShop();
+      rememberCloudNames(data);
+      const local = readStorage(shoppingKey(who), null);
+      const remote = data.lists[who];
+      let next;
+      if (remote && local?.updated && remote.updated >= local.updated) { if (remote.updated > local.updated) adoptCloudProfile(who, remote); return; }
+      if (remote && !local) { adoptCloudProfile(who, remote); return; }
+      if (remote && !local.updated) next = { ...mergeProfiles(local, remote), updated: Date.now() };
+      else next = { ...(local || { items: {}, importedVotes: false }), updated: local?.updated || Date.now() };
+      data.lists[who] = next;
+      const r = await TripData.write(shopApi, { body: JSON.stringify({ sha, message: "shopping update", content: toB64(data) }), signal: AbortSignal.timeout(10000) });
+      if (r.ok) { rememberCloudNames(data); if (next !== local) adoptCloudProfile(who, next); return; }
+      if (r.status !== 409 && r.status !== 422) throw new Error("cloud shopping write failed");
+    }
+  }
+  function queueCloudShop() {
+    clearTimeout(shopPushTimer);
+    const who = name;
+    shopPushTimer = setTimeout(() => void syncCloudShop(who).catch(() => {}), 1500);
+  }
   let displayStatus = "正在讀取共用資料";
   let syncError = "";
   let loading = false;
@@ -737,9 +798,12 @@ document.addEventListener("DOMContentLoaded", () => {
       </section>`).join("");
   }
 
-  function saveShoppingProfile(profile) {
+  function saveShoppingProfile(profile, touch = true) {
+    if (touch) profile = { ...profile, updated: Date.now() };
     shoppingProfiles.set(name, profile);
-    return writeStorage(shoppingKey(name), profile);
+    const ok = writeStorage(shoppingKey(name), profile);
+    if (touch) queueCloudShop();
+    return ok;
   }
 
   function shoppingProfile() {
@@ -766,7 +830,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // A removal made before votes loaded must also survive the one-time import.
     for (const id of Object.keys(items)) if (items[id] === null) delete items[id];
     profile = { ...profile, items, importedVotes: true };
-    saveShoppingProfile(profile);
+    saveShoppingProfile(profile, false);
     return profile;
   }
 
@@ -1065,6 +1129,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loading = false;
     render();
     void syncPending();
+    void syncCloudShop().catch(() => {});
   }
 
   function discussionClient() {
@@ -1149,8 +1214,8 @@ document.addEventListener("DOMContentLoaded", () => {
     input.value = name;
     const recent = $("recent-names");
     const storedNames = readStorage(recentNamesKey, []);
-    const names = [...new Set([name, ...(Array.isArray(storedNames) ? storedNames : [])])].filter(value =>
-      typeof value === "string" && validName(value)).slice(0, 12);
+    const names = [...new Set([name, ...(Array.isArray(storedNames) ? storedNames : []), ...(Array.isArray(cloudNames) ? cloudNames : [])])].filter(value =>
+      typeof value === "string" && validName(value)).slice(0, 30);
     recent.hidden = !names.length;
     recent.replaceChildren(...names.map(identity => {
       const button = document.createElement("button");
@@ -1261,6 +1326,8 @@ document.addEventListener("DOMContentLoaded", () => {
     try { localStorage.setItem(nameKey, name); } catch {}
     const previousNames = readStorage(recentNamesKey, []);
     writeStorage(recentNamesKey, [...new Set([name, ...(Array.isArray(previousNames) ? previousNames : [])])]);
+    shoppingProfiles.delete(name);
+    void syncCloudShop(name).catch(() => {});
     const action = nameAction;
     nameAction = null;
     $("name-dialog").close();

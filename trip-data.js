@@ -1,6 +1,6 @@
 (() => {
   // Set to the HTTPS origin of the deployed travel-data Worker.
-  const service = "https://travel-data.a4623671-97c.workers.dev";
+  const service = "https://travel-data.coolfan.workers.dev";
   const keyName = "okinawa_sync_key_v1";
   const routes = new Map([
     ["/repos/a4623671/cruise-votes/contents/plan.json", "plan"],
@@ -10,6 +10,7 @@
     ["/repos/a4623671/cruise-votes/contents/comments.json", "comments"],
     ["/repos/a4623671/cruise-votes/contents/images.json", "images"],
     ["/repos/a4623671/cruise-votes/contents/proposals.json", "proposals"],
+    ["/repos/a4623671/cruise-votes/contents/shopping.json", "shopping"],
     ["/repos/a4623671/cruise-votes/contents/admin-cfg.json", "admin-config"],
     ["/repos/a4623671/okinawa-cruise-2026/contents/guide.html", "publish-guide"],
   ]);

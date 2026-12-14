@@ -12,7 +12,7 @@
     addEventListener("error", e => show("錯誤：" + e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno + (e.target && e.target.src && !e.message ? " 載不到 " + e.target.src : "")), true);
     addEventListener("unhandledrejection", e => show("未處理：" + (e.reason && (e.reason.stack || e.reason.message) || e.reason))); }
   </script>
-  <script src="trip-data.js" defer></script>
+  <script src="trip-data.js?v=20261215-cloud" defer></script>
   <script src="trip-timing.js" defer></script>
   <script src="naha-plan.js?v=20261117-ports-r10" defer></script>
   <script src="naha-content.js?v=20261211-r5" defer></script>
@@ -25,7 +25,7 @@
   <script src="shopping-ranks.js?v=20261208-zone" defer></script>
   <script src="shopping-price-list.js?v=20261211-r3" defer></script>
   <script src="shopping-prices.js?v=20261208-zone" defer></script>
-  <script src="naha.js?v=20261211-id1" defer></script>
+  <script src="naha.js?v=20261215-cloud" defer></script>
 </head>
 <body>
   <header class="top">
