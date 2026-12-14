@@ -34,6 +34,20 @@ h1{font-size:28px;line-height:1.2;margin:6px 0 10px;letter-spacing:.02em}
 .tips{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:0 0 12px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.85)}
 .tips p+p{margin-top:4px}
 .tips a{color:var(--gold);font-weight:700}
+.howto{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 11px;margin:0 0 12px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.85)}
+.howto .hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.howto h2{font-size:13.5px;line-height:1.3;color:#fff}
+.howto .seg{display:inline-flex;border:1px solid rgba(214,168,90,.6);border-radius:999px;padding:2px}
+.howto .seg button{border:0;background:none;color:rgba(255,255,255,.72);font:inherit;font-size:12px;font-weight:700;line-height:1;padding:6px 12px;border-radius:999px;cursor:pointer}
+.howto .seg button[aria-selected="true"]{background:var(--gold);color:var(--navy)}
+.howto .seg button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.howto ol{padding-left:19px}
+.howto li+li{margin-top:4px}
+.howto li::marker{color:var(--gold);font-weight:700}
+.howto b{color:#fff}
+.howto b.k{display:inline-block;padding:0 5px;border:1px solid rgba(255,255,255,.35);border-radius:5px;font-size:11.5px;line-height:1.45;font-weight:700;white-space:nowrap}
+.howto .sub{display:block;font-size:11.5px;color:rgba(255,255,255,.6)}
+.howto .ft{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px;color:rgba(255,255,255,.62)}
 a.card{display:flex;gap:12px;color:var(--ink);text-decoration:none;background:var(--paper);border-radius:var(--r);padding:14px;transition:transform .12s,box-shadow .12s;outline:none}
 a.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.28)}
 a.card:active{transform:scale(.98)}
@@ -105,7 +119,20 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <li class="port" data-d="2026-12-19"><a href="final.html?day=2026-12-19" aria-label="看 12/19 石垣島 的行程"><i></i><b>石垣島</b><small>12/19</small></a></li>
 <li data-d="2026-12-20"><a href="final.html?day=2026-12-20" aria-label="看 12/20 基隆 的行程"><i></i><b>基隆</b><small>12/20</small></a></li>
 </ol>
-<div class="tips"><p>⏰ 日本比台灣快 1 小時。行程上的時間都是日本時間；船上時間以每天的船上日報和廣播為準。</p><p>📅 <a href="final.html?memo=1">把回船鬧鐘加到手機行事曆</a>：每個港口提醒兩次，網頁關掉、沒網路也會響。</p><p id="a2hs">📱 先把這頁加到手機主畫面，再從主畫面打開按「整站離線」，在海上沒網路也能開。</p></div>
+<div class="tips"><p>⏰ 日本比台灣快 1 小時。行程上的時間都是日本時間；船上時間以每天的船上日報和廣播為準。</p><p>📅 <a href="final.html?memo=1">把回船鬧鐘加到手機行事曆</a>：每個港口提醒兩次，網頁關掉、沒網路也會響。</p></div>
+<section class="howto" id="a2hs" aria-labelledby="a2hs-h"><div class="hh"><h2 id="a2hs-h">📱 海上沒網路也能開</h2><div class="seg" role="tablist" aria-label="選手機"><button type="button" role="tab" id="tab-ios" aria-controls="howto-ios" aria-selected="true">iPhone</button><button type="button" role="tab" id="tab-and" aria-controls="howto-and" aria-selected="false">Android</button></div></div>
+<ol id="howto-ios" role="tabpanel" aria-labelledby="tab-ios"><li>用 <b>Safari</b> 開這頁（從 LINE 點開的要先改用 Safari）</li><li>點下方分享鈕 <b class="k">⬆︎</b>，往下找「加入主畫面」<span class="sub">iOS 26 先點右下 <b class="k">⋯</b> 再點「分享」</span></li><li>按右上「新增」（有「打開為網頁 App」就保持開著）</li><li>從主畫面的「沖繩郵輪」圖示打開，按右上 <b class="k">⬇ 離線版</b>，等它變成綠勾<span class="sub">要在圖示裡按，在 Safari 裡存的主畫面用不到</span></li></ol>
+<ol id="howto-and" role="tabpanel" aria-labelledby="tab-and" hidden><li>用 <b>Chrome</b> 開這頁（從 LINE 點開的要先改用 Chrome）</li><li>點右上 <b class="k">⋮</b>，選「加到主畫面」或「安裝應用程式」，再按「安裝」<span class="sub">也可以直接按本頁右上的手機圖示</span></li><li>從主畫面的「沖繩郵輪」圖示打開，按右上 <b class="k">⬇ 離線版</b>，等它變成綠勾</li></ol>
+<p class="ft">建議連 Wi-Fi 下載。出發前開飛航模式點圖示試一次，看得到行程就好了。</p></section>
+<script>
+/* 離線說明：iPhone／Android 分頁，依手機預選 */
+(function(){var ua=navigator.userAgent||'',and=/Android/i.test(ua);
+var T={ios:document.getElementById('tab-ios'),and:document.getElementById('tab-and')},P={ios:document.getElementById('howto-ios'),and:document.getElementById('howto-and')};
+function pick(k){for(var x in T){var on=x===k;T[x].setAttribute('aria-selected',on?'true':'false');T[x].tabIndex=on?0:-1;P[x].hidden=!on;}}
+T.ios.onclick=function(){pick('ios');};T.and.onclick=function(){pick('and');};
+[T.ios,T.and].forEach(function(b){b.onkeydown=function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){var k=b===T.ios?'and':'ios';pick(k);T[k].focus();e.preventDefault();}};});
+pick(and?'and':'ios');})();
+</script>
 <a class="card feat" href="final.html"><span class="ic">📋</span><span><span class="tag">每天必看</span><h2>岸上觀光定稿</h2><p>每天行程、目前位置、天氣與延誤扣打</p></span><span class="go" aria-hidden="true">→</span></a>
 <div class="sec">船上與行前</div>
 <div class="grid">
@@ -151,7 +178,7 @@ addEventListener('appinstalled',function(){ev=null;hide();});
 if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length)hide();}).catch(function(){});
 function steps(){
  if(inApp)return ios?['點右下或右上的 <b class="k">⋯</b>，選「用 Safari 開啟」','在 Safari 再按一次「安裝到手機」']:['點右上角 <b class="k">⋮</b>，選「用 Chrome 開啟」','在 Chrome 再按一次「安裝到手機」'];
- if(ios)return['點下方或網址列旁的分享鈕 <b class="k">⬆︎</b>','往下滑，選「加入主畫面」','右上角按「新增」'];
+ if(ios)return['點下方分享鈕 <b class="k">⬆︎</b>（iOS 26 先點右下 <b class="k">⋯</b> 再點「分享」）','往下找「加入主畫面」','右上角按「新增」'];
  if(sam)return['點下方選單 <b class="k">≡</b>','選「加入頁面至」→「主螢幕」'];
  return['點右上角 <b class="k">⋮</b>','選「安裝應用程式」或「加到主畫面」','按「安裝」'];
 }
@@ -165,7 +192,7 @@ d.addEventListener('click',function(e){if(e.target===d&&d.close)d.close();});
 })();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script src="site-info.js?v=20261211-offline" data-ver="20261211-offline" defer></script>
+<script src="site-info.js?v=20261214-a2hs" data-ver="20261214-a2hs" defer></script>
 <script src="offline-pack.js?v=20261211-offline"></script>
 <script>
 (function(){
