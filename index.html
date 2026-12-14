@@ -84,6 +84,8 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 .dl .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .dl button.inst{padding:0;width:30px}
 .dl button.ico{padding:0;width:30px}
+.dl button[hidden]{display:none}
+.dl button.del{border-color:rgba(240,140,130,.6);background:rgba(240,140,130,.07);color:#f0a59b;margin-left:6px}
 #dl-t:empty{display:none}
 .dl button i{border-radius:999px;overflow:hidden}
 .dl button.new::before{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#ff8a65;box-shadow:0 0 0 2px var(--navy);z-index:2}
@@ -110,7 +112,7 @@ a.feat .go{margin-left:auto;font-size:22px;color:#a17a3a;flex:none}
 <div class="eyebrow">MSC 榮耀號 BELLISSIMA</div>
 <h1>沖繩五日郵輪</h1>
 <div class="top"><span class="cd" id="cd"></span>
-<div class="dl" id="dl"><div class="btns"><button type="button" class="inst" id="inst-b" aria-label="安裝到手機" title="安裝到手機" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></button><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button></div><small id="dl-s" aria-live="polite"></small></div>
+<div class="dl" id="dl"><div class="btns"><button type="button" class="inst" id="inst-b" aria-label="安裝到手機" title="安裝到手機" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></button><button type="button" id="dl-b" aria-describedby="dl-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="dl-ic" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dl-t">整站離線</span><i id="dl-fill" aria-hidden="true"></i></button><button type="button" class="ico del" id="dl-x" aria-label="刪除離線資料" title="刪除離線資料" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div><small id="dl-s" aria-live="polite"></small></div>
 </div>
 <ol class="route" id="route" aria-label="航程">
 <li data-d="2026-12-16"><a href="final.html?day=2026-12-16" aria-label="看 12/16 基隆 的行程"><i></i><b>基隆</b><small>12/16</small></a></li>
@@ -193,7 +195,7 @@ d.addEventListener('click',function(e){if(e.target===d&&d.close)d.close();});
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
 <script src="site-info.js?v=20261214-a2hs" data-ver="20261214-a2hs" defer></script>
-<script src="offline-pack.js?v=20261211-offline"></script>
+<script src="offline-pack.js?v=20261215-del"></script>
 <script>
 (function(){
 var b=document.getElementById('dl-b'),t=document.getElementById('dl-t'),s=document.getElementById('dl-s'),ic=document.getElementById('dl-ic'),fill=document.getElementById('dl-fill'),busy=false;
@@ -221,11 +223,16 @@ function show(st){
   return paint(gap?'補齊離線檔':'更新離線版',(gap?'還有 '+st.missing.length+' 個檔案沒存到':at+'・有新版')+'，'+mb(st.updateBytes),gap?'warn':'',gap?'retry':'dl');}
  if(st.state==='partial')return paint('補齊離線檔','已存 '+st.have+'/'+st.total+' 個'+(st.online?'':'，連網後再補'),'warn','retry',!st.online);
 }
-function refresh(){OfflinePack.status().then(show).catch(function(){paint('整站離線','');});}
+var x=document.getElementById('dl-x');
+function refresh(){OfflinePack.status().then(function(st){x.hidden=busy||!st||st.state==='none'||st.state==='unsupported';show(st);}).catch(function(){x.hidden=true;paint('整站離線','');});}
+x.addEventListener('click',function(){
+ if(busy||!confirm('刪除手機裡的離線資料？\n刪掉後沒網路就打不開網站，有網路時照常使用，要離線可以再下載。'))return;
+ OfflinePack.clear().then(function(){s.className='';s.textContent='已刪除離線資料';refresh();}).catch(function(){s.className='';s.textContent='刪除失敗，請再試一次';});
+});
 b.addEventListener('click',function(){
  if(busy)return;
  if(b.classList.contains('ok')){s.className='';s.textContent='正在逐一確認…';refresh();return;}
- busy=true;paint('準備中','正在讀取檔案清單','run','dl',true);fill.style.width='3%';
+ busy=true;x.hidden=true;paint('準備中','正在讀取檔案清單','run','dl',true);fill.style.width='3%';
  OfflinePack.download(function(p){
   var pct=p.totalBytes?Math.min(100,Math.round(p.bytes/p.totalBytes*100)):100;
   fill.style.width=Math.max(3,pct)+'%';t.textContent='下載中 '+pct+'%';
@@ -234,7 +241,7 @@ b.addEventListener('click',function(){
   fill.style.width='100%';
   return new Promise(function(ok){setTimeout(function(){ok(r);},450);});
  }).then(function(r){
-  busy=false;
+  busy=false;x.hidden=false;
   var note=(r.dataOk<r.dataTotal?'，排程資料 '+r.dataOk+'/'+r.dataTotal+' 份':'')+extra(r);
   if(r.missing.length)return paint('補齊離線檔','已存 '+r.have+'/'+r.total+' 個，再按一次補齊'+note,'warn','retry');
   if(r.stale)return paint('更新離線版','已可離線；'+r.stale+' 個檔案伺服器還沒換新，幾分鐘後再按'+note,'ok','dl');

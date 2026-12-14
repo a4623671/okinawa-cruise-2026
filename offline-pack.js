@@ -247,5 +247,12 @@ const OfflinePack = (() => {
   }
 
   const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
-  return { supported, status, download, mb };
+  /* 刪除手機裡的離線檔（整站檔案與共用資料快取）；之後有網路時照常線上讀取 */
+  async function clear() {
+    if (!supported()) return false;
+    await Promise.all([caches.delete(PACK), caches.delete(DATA)]);
+    return true;
+  }
+
+  return { supported, status, download, clear, mb };
 })();

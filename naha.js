@@ -1216,7 +1216,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const storedNames = readStorage(recentNamesKey, []);
     const names = [...new Set([name, ...(Array.isArray(storedNames) ? storedNames : []), ...(Array.isArray(cloudNames) ? cloudNames : [])])].filter(value =>
       typeof value === "string" && validName(value)).slice(0, 30);
-    recent.hidden = !names.length;
+    // 這支手機已綁定名字：不列出其他名字，避免點錯變成別人
+    recent.hidden = !names.length || Boolean(name);
     recent.replaceChildren(...names.map(identity => {
       const button = document.createElement("button");
       button.type = "button";
@@ -1225,6 +1226,8 @@ document.addEventListener("DOMContentLoaded", () => {
       button.setAttribute("aria-pressed", String(name === identity));
       return button;
     }));
+    $("name-rename").hidden = !name;
+    $("name-rename").textContent = name ? "把「" + name + "」改成這個名字" : "改名";
     $("name-dialog").showModal();
     (recent.firstElementChild || input).focus();
   }
@@ -1322,6 +1325,7 @@ document.addEventListener("DOMContentLoaded", () => {
       input.reportValidity();
       return;
     }
+    if (name && value !== name && !confirm(`這支手機綁定的是「${name}」。\n要改自己的名字請按「改名」。\n確定要換成「${value}」的身分嗎？`)) return;
     name = value;
     try { localStorage.setItem(nameKey, name); } catch {}
     const previousNames = readStorage(recentNamesKey, []);
@@ -1333,6 +1337,36 @@ document.addEventListener("DOMContentLoaded", () => {
     $("name-dialog").close();
     if (action) action();
     else render();
+  });
+  $("name-rename").addEventListener("click", async () => {
+    const input = $("member-name"), button = $("name-rename");
+    const next = input.value.trim();
+    if (!name || next === name) { input.focus(); return; }
+    if (!validName(next)) {
+      input.setCustomValidity("請填 1–12 個字，尖括號請省略");
+      input.reportValidity();
+      return;
+    }
+    const taken = [...cloudNames, ...readStorage(recentNamesKey, [])].includes(next);
+    const message = taken
+      ? `「${next}」已經有人用了。改名後「${name}」的投票、留言、分帳、採買清單會併進「${next}」，確定嗎？`
+      : `把「${name}」改成「${next}」？投票、留言、分帳、採買清單都會一起改。`;
+    if (!confirm(message)) return;
+    button.disabled = true;
+    button.textContent = "改名中…";
+    try {
+      await RenameUser.run(name, next);
+      name = next;
+      shoppingProfiles.clear();
+      cloudNames = cloudNames.filter(value => value !== next).concat(next);
+      $("name-dialog").close();
+      announce(`已改名為「${next}」`);
+      void loadShared();
+    } catch (error) {
+      alert("改名沒有完成：" + (error.message || "連線失敗") + "。可以再按一次重試。");
+    } finally {
+      button.disabled = false;
+    }
   });
   $("recent-names").addEventListener("click", event => {
     const identity = event.target.closest("[data-identity]")?.dataset.identity;

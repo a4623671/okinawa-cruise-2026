@@ -25,7 +25,8 @@
   <script src="shopping-ranks.js?v=20261208-zone" defer></script>
   <script src="shopping-price-list.js?v=20261211-r3" defer></script>
   <script src="shopping-prices.js?v=20261208-zone" defer></script>
-  <script src="naha.js?v=20261215-cloud" defer></script>
+  <script src="rename-user.js?v=20261215-rename" defer></script>
+  <script src="naha.js?v=20261215-rename" defer></script>
 </head>
 <body>
   <header class="top">
@@ -224,12 +225,13 @@
   <dialog id="name-dialog" aria-labelledby="name-title">
     <form id="name-form">
       <h2 id="name-title">選擇身分</h2>
-      <p class="muted">選用之前的名字，就能接著用這個瀏覽器裡的採買清單。</p>
+      <p class="muted">名字會綁定這支手機。要改自己的名字，改好後按「改名」。</p>
       <div id="recent-names" class="filters recent-names" role="group" aria-label="這台裝置用過的名字" hidden></div>
       <label for="member-name">名字</label>
       <input id="member-name" name="member" placeholder="例如：小林" maxlength="12" autocomplete="nickname" required>
       <div class="dialog-actions">
         <button class="button secondary" type="button" data-close>取消</button>
+        <button id="name-rename" class="button secondary" type="button" hidden>改名</button>
         <button id="name-submit" class="button" type="submit">儲存名字</button>
       </div>
     </form>
