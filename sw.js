@@ -10,7 +10,7 @@
  * PACK 不跟版本號一起清掉；上網拿到新版時，PACK 裡有的檔案也一起換新。
  * 改了核心檔案清單或策略時，把 CACHE 版本號加一。
  */
-const CACHE = "okc-v18";
+const CACHE = "okc-v19"; // v19：頁面和程式上網時一律跟伺服器確認新舊，不吃瀏覽器 10 分鐘快取
 const IMG_CACHE = "okc-img-v2"; // v2：不再存看不出成敗的不透明圖片
 const PACK = "okc-pack-v1"; // 和 offline-pack.js 同名
 const DATA = "okc-data-v1"; // 和 offline-pack.js 同名
@@ -117,9 +117,18 @@ self.addEventListener("fetch", event => {
   // 其他（排程、天氣、路線、地圖圖磚）不攔
 });
 
+// 上網拿頁面和程式時跳過瀏覽器自己的 HTTP 快取（GitHub Pages 給 10 分鐘），每次跟伺服器確認；沒變只回 304，很省流量
+function fetchFresh(request) {
+  const opts = { cache: "no-cache", credentials: "same-origin" };
+  if (request.mode === "navigate") {
+    return fetch(request.url, opts).then(res => (res.redirected ? fetch(request) : res));
+  }
+  return fetch(new Request(request, opts));
+}
+
 async function networkFirst(request, key) {
   const cache = await caches.open(CACHE);
-  const network = fetch(request).then(async res => {
+  const network = fetchFresh(request).then(async res => {
     if (res.ok && res.type === "basic") await saveBoth(cache, key, res);
     return res;
   });
