@@ -28,7 +28,7 @@ const NahaPlan = (() => {
   }
 
   function clock(day) {
-    return { off: day.off || day.arr || "07:00", board: day.board || day.by || "18:00" };
+    return { off: day.off || day.arr || "07:00", board: day.board || day.by || "18:15" };
   }
 
   function coordinate(stop) {

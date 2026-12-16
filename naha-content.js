@@ -178,7 +178,7 @@ const NAHA_CARDS = [
 const OKINAWA_PORTS = [
   {
     id: "miyako", name: "宮古島", date: "2026-12-17", dateLabel: "12/17 星期四",
-    pier: "平良港國際郵輪碼頭", coordinates: "24.81409,125.28174", arrive: "08:00", boardBy: "17:00", depart: "18:00",
+    pier: "平良港國際郵輪碼頭", coordinates: "24.81409,125.28174", arrive: "08:00", boardBy: "17:15", depart: "18:00",
     cards: [
       {
         id: "s-miyako#11", category: "景點",
@@ -238,7 +238,7 @@ const OKINAWA_PORTS = [
         title: "日落海灘，白天也能拍伊良部大橋",
         venue: "トゥリバーサンセットビーチ", mapQuery: "トゥリバーサンセットビーチ 宮古島",
         description: "從人工海灘沿著水邊看伊良部大橋。宮古島動画日記的現場影片能先看海岸和橋的相對位置。",
-        tip: "回船前想去這裡，白天看海就好。12/17 最晚回船 17:00，別等到日落才離開。",
+        tip: "回船前想去這裡，白天看海就好。12/17 最晚 17:15 上船，別等到日落才離開。",
         videos: [{ id: "o_rcJZ95MgU", author: "宮古島動画日記", label: "看海灘和伊良部大橋" }],
         price: "免費",
         sources: [{ label: "費用來源：Surf Life 海灘資訊（2026-12-11 查，價格可能變動）", url: "https://www.surf-life.blue/beach/okinawa/724/" }, { label: "沖繩觀光局海灘資訊", url: "https://www.okinawastory.jp/spot/1099" }],
@@ -275,7 +275,7 @@ const OKINAWA_PORTS = [
   },
   {
     id: "ishigaki", name: "石垣島", date: "2026-12-19", dateLabel: "12/19 星期六",
-    pier: "石垣港新港國際旅客船碼頭", coordinates: "24.3276299,124.1415995", arrive: "09:00", boardBy: "18:00", depart: "19:00",
+    pier: "石垣港新港國際旅客船碼頭", coordinates: "24.3276299,124.1415995", arrive: "09:00", boardBy: "18:15", depart: "19:00",
     cards: [
       {
         id: "s-ishigaki#9", category: "景點",
