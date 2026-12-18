@@ -248,10 +248,23 @@
   function colorOf(n) { return colors[n] || "#6b7785"; }
   function av(n, cls) { return '<span class="av' + (cls ? " " + cls : "") + '" style="--c:' + colorOf(n) + '" aria-hidden="true">' + esc(Array.from(String(n || "?"))[0]) + "</span>"; }
 
+  function sumBy(list, fn) { var o = {}; list.forEach(function (e) { o[e.cur] = (o[e.cur] || 0) + (+fn(e) || 0); }); return o; }
+  function fmtSum(o) { var k = Object.keys(o); return k.length ? k.map(function (c) { return fmt(o[c], c); }).join("＋") : "¥0"; }
+  var LS_FILT = "ok_split_filter_v1", filt = load(LS_FILT, {});
+  if (!filt || typeof filt !== "object") filt = {};
+  $("filters").onclick = function (ev) {
+    var b = ev.target.closest("[data-fwho],[data-fday]"); if (!b) return;
+    if (b.hasAttribute("data-fwho")) filt.who = b.dataset.fwho; else filt.day = b.dataset.fday;
+    save(LS_FILT, filt); render();
+  };
+  $("who").onclick = function (ev) {
+    var b = ev.target.closest("[data-fmode]"); if (!b) return;
+    filt.mode = b.dataset.fmode; save(LS_FILT, filt); render();
+  };
+
   function render() {
     var doc = view(), cur = doc.settle.cur || "JPY", members = liveMembers(doc), ents = liveEntries(doc);
     setColors(members, ents);
-    var leg = $("legend"); if (leg) leg.innerHTML = members.map(function (n) { return '<span class="pn">' + av(n) + esc(n) + "</span>"; }).join("");
     paintSync();
     document.querySelectorAll("[data-settle]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.settle === cur)); });
     /* 結算 */
@@ -271,26 +284,61 @@
     ents.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created || b.ts).localeCompare(String(a.created || a.ts)); });
     var tot = {}; ents.forEach(function (e) { tot[e.cur] = (tot[e.cur] || 0) + e.amt; });
     $("cnt").textContent = ents.length ? ents.length + " 筆，共 " + Object.keys(tot).map(function (c) { return fmt(tot[c], c); }).join("＋") : "";
-    var lastDay = "", html = "";
-    ents.forEach(function (e) {
-      if (e.date !== lastDay) { lastDay = e.date; html += '<div class="day">' + esc(dayLabel(e.date)) + "</div>"; }
-      var s = shares(e), who = Object.keys(s), self = who.indexOf(e.payer) >= 0;
-      var how = who.length === 1 ? "全部算 " + who[0] + " 的"
-        : e.mode === "eq" ? (who.length === members.length && members.length > 1 ? "全員平分" : who.length + " 人平分")
-        : e.mode === "shr" ? "按份數 " + who.map(function (n) { return n + " " + (+e.parts[n]); }).join("：")
-        : "各自金額";
-      var tks = who.map(function (n) {
-        return '<span class="tk" style="--c:' + colorOf(n) + '" title="' + esc(n) + " 分 " + fmt(s[n], e.cur) + '">' + av(n) + '<span class="sr">' + esc(n) + " 分</span>" + fmt(s[n], e.cur) + "</span>";
-      }).join("");
-      var bar = who.map(function (n) { return '<i style="flex-grow:' + (+s[n] || 0) + ";--c:" + colorOf(n) + '"></i>'; }).join("");
-      html += '<div class="ent' + (pending.entries[e.id] ? " wait" : "") + '"><div class="t"><span class="ti">' + esc(e.title || "（沒寫名稱）") + '</span><span class="am">' + fmt(e.amt, e.cur) + '</span></div>'
-        + '<div class="flow"><span class="lb">付</span><div class="pr">' + av(e.payer, "lg") + "<b>" + esc(e.payer) + '</b><span class="note">' + (self ? "先付全額" : "代墊，自己沒分") + "</span></div>"
-        + '<span class="lb">分</span><div class="tks">' + (tks || '<span class="note">沒選分攤的人</span>') + "</div>"
-        + (who.length > 1 ? '<span></span><div class="bar" aria-hidden="true">' + bar + "</div>" : "") + "</div>"
-        + itemsHtml(e.items, e.cur, true)
-        + '<div class="ft"><span class="m">' + esc(how) + (e.by ? "・" + esc(e.by) + " 記" : "") + '</span><button class="btn sm" type="button" data-edit="' + esc(e.id) + '">修改</button></div></div>';
+    /* 篩選：看哪一天、看誰（只記在這支手機） */
+    var days = [];
+    ents.forEach(function (e) { if (days.indexOf(e.date) < 0) days.push(e.date); });
+    if (filt.day && days.indexOf(filt.day) < 0) filt.day = "";
+    if (filt.who && !colors[filt.who]) filt.who = "";
+    var fWho = filt.who, fDay = filt.day, fMode = filt.mode === "in" ? "in" : "paid";
+    $("fWho").innerHTML = members.length > 1 ? '<button type="button" class="fc t" data-fwho="" aria-pressed="' + !fWho + '">所有人</button>' + members.map(function (n) {
+      return '<button type="button" class="fc" data-fwho="' + esc(n) + '" aria-pressed="' + (fWho === n) + '">' + av(n) + esc(n) + "</button>";
+    }).join("") : "";
+    $("fDay").innerHTML = days.length > 1 ? '<button type="button" class="fc t" data-fday="" aria-pressed="' + !fDay + '">全部日期</button>' + days.map(function (d) {
+      return '<button type="button" class="fc t" data-fday="' + esc(d) + '" aria-pressed="' + (fDay === d) + '">' + esc(dayLabel(d)) + "</button>";
+    }).join("") : "";
+    var inDay = ents.filter(function (e) { return !fDay || e.date === fDay; });
+    var paidL = inDay.filter(function (e) { return e.payer === fWho; });
+    var inL = inDay.filter(function (e) { return +shares(e)[fWho] > 0; });
+    var shown = !fWho ? inDay : fMode === "in" ? inL : paidL;
+    var whoBox = $("who");
+    whoBox.hidden = !fWho;
+    if (fWho) {
+      var paid = sumBy(paidL, function (e) { return e.amt; }), owe = sumBy(inL, function (e) { return shares(e)[fWho]; }), diff = {};
+      Object.keys(paid).concat(Object.keys(owe)).forEach(function (c) { diff[c] = (paid[c] || 0) - (owe[c] || 0); });
+      var dv = Object.keys(diff).filter(function (c) { return Math.abs(diff[c]) >= 0.5; });
+      var dTxt = !dv.length ? "剛好" : dv.map(function (c) { return (diff[c] > 0 ? "多付 " : "少付 ") + fmt(diff[c], c); }).join("、");
+      whoBox.style.setProperty("--c", colorOf(fWho));
+      whoBox.innerHTML = '<div class="wh">' + av(fWho, "lg") + "<b>" + esc(fWho) + "</b><span class=\"note\">" + (fDay ? esc(dayLabel(fDay)) : "整趟") + "</span></div>"
+        + '<div class="nums"><div>自己掏錢<b>' + fmtSum(paid) + "</b>" + paidL.length + ' 筆</div><div>自己該分<b>' + fmtSum(owe) + "</b>" + inL.length + ' 筆有份</div><div>差額<b>' + esc(dTxt) + "</b>" + (dv.length ? (diff[dv[0]] > 0 ? "別人該補" : "該補給別人") : "不用補") + "</div></div>"
+        + '<div class="seg" role="group" aria-label="列出哪些"><button type="button" data-fmode="paid" aria-pressed="' + (fMode === "paid") + '">' + esc(fWho) + " 付的 " + paidL.length + '</button><button type="button" data-fmode="in" aria-pressed="' + (fMode === "in") + '">有' + esc(fWho) + "的份 " + inL.length + "</button></div>";
+    }
+    $("list").classList.toggle("focus", !!fWho);
+    var html = "", groups = {};
+    shown.forEach(function (e) { (groups[e.date] = groups[e.date] || []).push(e); });
+    days.forEach(function (d) {
+      var g = groups[d]; if (!g) return;
+      var sub = !fWho ? sumBy(g, function (e) { return e.amt; }) : fMode === "in" ? sumBy(g, function (e) { return shares(e)[fWho]; }) : sumBy(g, function (e) { return e.amt; });
+      html += '<div class="day"><span>' + esc(dayLabel(d)) + "</span><small>" + g.length + " 筆・" + (fWho ? esc(fWho) + (fMode === "in" ? " 分 " : " 付 ") : "") + fmtSum(sub) + "</small></div>";
+      g.forEach(function (e) {
+        var s = shares(e), who = Object.keys(s), self = who.indexOf(e.payer) >= 0;
+        var how = who.length === 1 ? "全部算 " + who[0] + " 的"
+          : e.mode === "eq" ? (who.length === members.length && members.length > 1 ? "全員平分" : who.length + " 人平分")
+          : e.mode === "shr" ? "按份數 " + who.map(function (n) { return n + " " + (+e.parts[n]); }).join("：")
+          : "各自金額";
+        var tks = who.map(function (n) {
+          return '<span class="tk' + (n === fWho ? " hl" : "") + '" style="--c:' + colorOf(n) + '" title="' + esc(n) + " 分 " + fmt(s[n], e.cur) + '">' + av(n) + '<span class="sr">' + esc(n) + " 分</span>" + fmt(s[n], e.cur) + "</span>";
+        }).join("");
+        var bar = who.map(function (n) { return '<i style="flex-grow:' + (+s[n] || 0) + ";--c:" + colorOf(n) + '"></i>'; }).join("");
+        html += '<div class="ent' + (pending.entries[e.id] ? " wait" : "") + '"><div class="t"><span class="ti">' + esc(e.title || "（沒寫名稱）") + '</span><span class="am">' + fmt(e.amt, e.cur) + '</span></div>'
+          + '<div class="flow"><span class="lb">付</span><div class="pr' + (e.payer === fWho ? " hl" : "") + '">' + av(e.payer, "lg") + "<b>" + esc(e.payer) + '</b><span class="note">' + (self ? "先付全額" : "代墊，自己沒分") + "</span></div>"
+          + '<span class="lb">分</span><div class="tks">' + (tks || '<span class="note">沒選分攤的人</span>') + "</div>"
+          + (who.length > 1 ? '<span></span><div class="bar" aria-hidden="true">' + bar + "</div>" : "") + "</div>"
+          + itemsHtml(e.items, e.cur, true)
+          + '<div class="ft"><span class="m">' + esc(how) + (e.by ? "・" + esc(e.by) + " 記" : "") + '</span><button class="btn sm" type="button" data-edit="' + esc(e.id) + '">修改</button></div></div>';
+
+      });
     });
-    $("list").innerHTML = html || '<p class="empty">還沒有帳目。</p>';
+    $("list").innerHTML = html || (ents.length ? '<p class="empty">' + (fWho ? esc(fWho) + (fMode === "in" ? " 沒有分到" : " 沒有付過") : "沒有") + (fDay ? "這天的" : "") + "帳目。</p>" : '<p class="empty">還沒有帳目。</p>');
     /* 成員 */
     var used = {}; ents.forEach(function (e) { used[e.payer] = 1; Object.keys(e.parts || {}).forEach(function (n) { used[n] = 1; }); });
     $("members").innerHTML = members.map(function (n) {

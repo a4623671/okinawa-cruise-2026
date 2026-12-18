@@ -57,12 +57,27 @@ input[type=text],input[type=number],input[type=date],select{width:100%;font-size
 .ent .a{display:flex;gap:6px;margin-top:5px}
 .ent.wait .m::after{content:"・還沒送出";color:#b45309}
 /* 誰付誰分：每人一色的圓形頭像，付一列、分一列，下面一條比例色條 */
-:root{--mut:#5b6b7c;--line:#d9e2ea}
+:root{--mut:#5b6b7c;--line:#d9e2ea;--ink:#10293f;--inv:#fff;--fg:#1f2d3a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c,#6b7785);color:#fff;font-size:12px;font-weight:800;line-height:1;flex:0 0 auto}
 .av.lg{width:26px;height:26px;font-size:13.5px}
 .pn{display:inline-flex;align-items:center;gap:6px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:-2px 0 4px;color:var(--mut)}
+/* 篩選列：看誰、看哪天；選了人就出現他的小計 */
+.filters{display:grid;gap:6px;margin:0 0 6px}
+.frow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px}
+.frow:empty{display:none}
+.frow::-webkit-scrollbar{display:none}
+.fc{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:3px 11px 3px 3px;font-size:13.5px;white-space:nowrap}
+.fc.t{padding:4px 11px}
+.fc[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--inv);font-weight:700}
+.whobox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:2px 0 10px;background:rgba(127,127,127,.06);background:color-mix(in srgb,var(--c) 7%,transparent)}
+.whobox .wh{display:flex;align-items:center;gap:8px;font-size:16px}
+.whobox .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px;font-size:12px;color:var(--mut)}
+.whobox .nums b{display:block;font-size:15.5px;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.whobox .seg{display:flex}.whobox .seg button{flex:1}
+#list.focus .tk:not(.hl){opacity:.5}
+.tk.hl{box-shadow:0 0 0 2px var(--c)}
+.pr.hl b{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:3px}
 .flow{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:7px}
 .lb{font-size:11.5px;font-weight:800;color:var(--mut);text-align:center;border:1px solid var(--line);border-radius:5px;line-height:20px}
 .pr{display:flex;align-items:center;gap:7px;font-size:15px;min-width:0}
@@ -75,7 +90,8 @@ input[type=text],input[type=number],input[type=date],select{width:100%;font-size
 .ent .ft .m{flex:1;min-width:0}
 .pay .arw{color:var(--mut);margin:0 2px}
 .bal .pn{gap:7px}
-.day{font-size:13px;font-weight:800;color:#0e6e5a;margin:12px 0 2px}
+.day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:#0e6e5a;margin:14px 0 2px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.day small{font-size:12px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 .rates{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}
 .fab{position:fixed;right:16px;bottom:18px;z-index:20;border-radius:999px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:16px}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh}
@@ -104,7 +120,7 @@ body{background:#0c1a2a;color:#eaf1f8}
 .pay{background:#0f2b25}.ent{border-color:rgba(255,255,255,.08)}
 .muted,.ent .m,.topbar .sync{color:#a9bccd}
 label.f{color:#c9d6e2}
-:root{--mut:#a9bccd;--line:rgba(255,255,255,.18)}
+:root{--mut:#a9bccd;--line:rgba(255,255,255,.18);--ink:#eaf1f8;--inv:#0c1a2a;--fg:#eaf1f8}
 }
 </style>
 </head>
@@ -123,7 +139,8 @@ label.f{color:#c9d6e2}
 
 <div class="box">
 <h2>帳目 <small id="cnt"></small></h2>
-<div class="legend" id="legend"></div>
+<div class="filters" id="filters"><div class="frow" id="fWho" aria-label="看誰"></div><div class="frow" id="fDay" aria-label="看哪天"></div></div>
+<div class="whobox" id="who" hidden></div>
 <div id="list"></div>
 </div>
 
@@ -171,8 +188,8 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js?v=20261215-cloud"></script>
-<script src="split.js?v=20261218-who2"></script>
-<script src="site-info.js?v=20261211-split" data-ver="20261218-who2" data-anchor=".topbar" defer></script>
+<script src="split.js?v=20261218-who3"></script>
+<script src="site-info.js?v=20261211-split" data-ver="20261218-who3" data-anchor=".topbar" defer></script>
 <script src="img-zoom.js?v=20261211-1" defer></script>
 </body>
 </html>
