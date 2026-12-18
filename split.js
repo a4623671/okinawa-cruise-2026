@@ -275,7 +275,8 @@
     ents.forEach(function (e) {
       if (e.date !== lastDay) { lastDay = e.date; html += '<div class="day">' + esc(dayLabel(e.date)) + "</div>"; }
       var s = shares(e), who = Object.keys(s), self = who.indexOf(e.payer) >= 0;
-      var how = e.mode === "eq" ? (who.length === members.length && members.length > 1 ? "全員平分" : who.length + " 人平分")
+      var how = who.length === 1 ? "全部算 " + who[0] + " 的"
+        : e.mode === "eq" ? (who.length === members.length && members.length > 1 ? "全員平分" : who.length + " 人平分")
         : e.mode === "shr" ? "按份數 " + who.map(function (n) { return n + " " + (+e.parts[n]); }).join("：")
         : "各自金額";
       var tks = who.map(function (n) {
