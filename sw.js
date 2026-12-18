@@ -10,7 +10,7 @@
  * PACK 不跟版本號一起清掉；上網拿到新版時，PACK 裡有的檔案也一起換新。
  * 改了核心檔案清單或策略時，把 CACHE 版本號加一。
  */
-const CACHE = "okc-v23"; // v23：接駁車卡片＋上車處照片
+const CACHE = "okc-v24"; // v24：接駁車卡片加步行段
 // 舊註記 // v19：頁面和程式上網時一律跟伺服器確認新舊，不吃瀏覽器 10 分鐘快取
 const IMG_CACHE = "okc-img-v2"; // v2：不再存看不出成敗的不透明圖片
 const PACK = "okc-pack-v1"; // 和 offline-pack.js 同名
