@@ -90,6 +90,19 @@ input[type=text],input[type=number],input[type=date],select{width:100%;font-size
 .ent .ft .m{flex:1;min-width:0}
 .pay .arw{color:var(--mut);margin:0 2px}
 .bal .pn{gap:7px}
+.cats{margin:10px 0 4px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.cats .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.cbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-bottom:4px}
+.cbar i{display:block;min-width:3px}
+.s0{background:#0e6e5a}.s1{background:rgba(14,110,90,.72)}.s2{background:rgba(14,110,90,.5)}.s3{background:rgba(14,110,90,.32)}.s4{background:rgba(14,110,90,.18)}
+.crow{display:grid;grid-template-columns:10px 22px 1fr auto 38px;align-items:center;gap:6px;width:100%;padding:7px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.crow:last-of-type{border-bottom:0}
+.crow>i{width:10px;height:10px;border-radius:2px}
+.crow .ce{font-size:16px;line-height:1}
+.crow .cn{min-width:0;font-weight:700}.crow .cn small{margin-left:6px;font-weight:400;color:var(--mut)}
+.crow .cp{text-align:right;color:var(--mut);font-size:12px}
+.crow[aria-pressed="true"]{background:color-mix(in srgb,#0e6e5a 12%,transparent);box-shadow:inset 3px 0 0 #0e6e5a}
+.cats .note{margin:6px 0 0;font-size:12px}
 .day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:#0e6e5a;margin:14px 0 2px;padding-bottom:3px;border-bottom:1px solid var(--line)}
 .day small{font-size:12px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 .rates{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}
@@ -141,6 +154,7 @@ label.f{color:#c9d6e2}
 <h2>帳目 <small id="cnt"></small></h2>
 <div class="filters" id="filters"><div class="frow" id="fWho" aria-label="看誰"></div><div class="frow" id="fDay" aria-label="看哪天"></div></div>
 <div class="whobox" id="who" hidden></div>
+<div class="cats" id="cats" hidden></div>
 <div id="list"></div>
 </div>
 
@@ -178,6 +192,8 @@ label.f{color:#c9d6e2}
 <div><label class="f" for="fDate">日期</label><input type="date" id="fDate"></div>
 <div><label class="f" for="fPayer">誰付的</label><select id="fPayer"></select></div>
 </div>
+<label class="f" for="fCat">類別</label>
+<select id="fCat"><option value="">自動判斷（看名稱）</option><option value="food">🍣 餐飲</option><option value="move">🚕 交通</option><option value="shop">🛍️ 購物</option><option value="fun">🎟️ 玩樂</option><option value="other">📦 其他</option></select>
 <label class="f">怎麼分</label>
 <div class="seg" role="group" aria-label="分法"><button type="button" data-mode="eq">平分</button><button type="button" data-mode="shr">按份數</button><button type="button" data-mode="amt">各自金額</button></div>
 <div id="parts" style="margin-top:6px"></div>
@@ -188,8 +204,8 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js?v=20261215-cloud"></script>
-<script src="split.js?v=20261218-who3"></script>
-<script src="site-info.js?v=20261211-split" data-ver="20261218-who3" data-anchor=".topbar" defer></script>
+<script src="split.js?v=20261218-who4"></script>
+<script src="site-info.js?v=20261211-split" data-ver="20261218-who4" data-anchor=".topbar" defer></script>
 <script src="img-zoom.js?v=20261211-1" defer></script>
 </body>
 </html>

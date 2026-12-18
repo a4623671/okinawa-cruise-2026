@@ -104,7 +104,24 @@
     if (!(jp > 0 && us > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(j.date || "")) return null;
     return { d: j.date, JPY: Math.round(1e6 / jp) / 1e6, USD: Math.round(1e4 / us) / 1e4 };
   }
-  var core = { fxPick: fxPick, fxFromTwd: fxFromTwd, empty: empty, merge: merge, shares: shares, convert: convert, balances: balances, settle: settle, liveMembers: liveMembers, liveEntries: liveEntries };
+  /* 類別：沒自己選時依名稱猜（交通先猜，免得「去唐吉軻德的計程車」被當購物） */
+  var CATS = [["food", "餐飲", "🍣"], ["move", "交通", "🚕"], ["shop", "購物", "🛍️"], ["fun", "玩樂", "🎟️"], ["other", "其他", "📦"]];
+  var CAT_RE = [
+    ["move", /計程車|的士|taxi|uber|タクシー|巴士|公車|バス|電車|單軌|モノレール|ゆいレール|接駁|租車|加油|停車|渡輪|船票|機票|車資|交通/i],
+    ["fun", /門票|入場|水族館|體驗|浮潛|潛水|樂園|博物館|美術館|ticket|觀光|遊覽/i],
+    ["shop", /唐吉|ドン|藥妝|伴手禮|紀念品|超市|超商|便利|7-?11|全家|lawson|購物|免稅|衣服|鞋|化妝|零食/i],
+    ["food", /餐|飯|麵|燒|串|蝦|魚|肉|壽司|咖啡|飲料|茶|酒|冰|甜點|蛋糕|吃|喝|食|居酒屋|章魚|牛|豬|雞|披薩|漢堡|便當|早午|午茶/i]
+  ];
+  function guessCat(title) {
+    var t = String(title || "");
+    for (var i = 0; i < CAT_RE.length; i++) if (CAT_RE[i][1].test(t)) return CAT_RE[i][0];
+    return "other";
+  }
+  function catOf(e) {
+    var c = e && e.cat;
+    return CATS.some(function (x) { return x[0] === c; }) ? c : guessCat(e && e.title);
+  }
+  var core = { CATS: CATS, guessCat: guessCat, catOf: catOf, fxPick: fxPick, fxFromTwd: fxFromTwd, empty: empty, merge: merge, shares: shares, convert: convert, balances: balances, settle: settle, liveMembers: liveMembers, liveEntries: liveEntries };
   if (typeof module !== "undefined") { module.exports = core; return; }
   window.SplitCore = core;
 
@@ -261,6 +278,11 @@
     var b = ev.target.closest("[data-fmode]"); if (!b) return;
     filt.mode = b.dataset.fmode; save(LS_FILT, filt); render();
   };
+  $("cats").onclick = function (ev) {
+    var b = ev.target.closest("[data-fcat]"); if (!b) return;
+    filt.cat = filt.cat === b.dataset.fcat ? "" : b.dataset.fcat; save(LS_FILT, filt); render();
+  };
+  function catInfo(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i]; return CATS[CATS.length - 1]; }
 
   function render() {
     var doc = view(), cur = doc.settle.cur || "JPY", members = liveMembers(doc), ents = liveEntries(doc);
@@ -312,6 +334,28 @@
         + '<div class="nums"><div>自己掏錢<b>' + fmtSum(paid) + "</b>" + paidL.length + ' 筆</div><div>自己該分<b>' + fmtSum(owe) + "</b>" + inL.length + ' 筆有份</div><div>差額<b>' + esc(dTxt) + "</b>" + (dv.length ? (diff[dv[0]] > 0 ? "別人該補" : "該補給別人") : "不用補") + "</div></div>"
         + '<div class="seg" role="group" aria-label="列出哪些"><button type="button" data-fmode="paid" aria-pressed="' + (fMode === "paid") + '">' + esc(fWho) + " 付的 " + paidL.length + '</button><button type="button" data-fmode="in" aria-pressed="' + (fMode === "in") + '">有' + esc(fWho) + "的份 " + inL.length + "</button></div>";
     }
+    /* 分類小計：跟著上面選的哪天、誰走；看「有X的份」時算他分到的錢 */
+    var catBase = shown, catAmt = fWho && fMode === "in" ? function (e) { return +shares(e)[fWho] || 0; } : function (e) { return e.amt; };
+    var cSum = {}, cCnt = {}, cTot = 0, cMiss = 0;
+    catBase.forEach(function (e) {
+      var k = convert(1, e.cur, cur, rateFor(e) || doc.rates);
+      if (isNaN(k)) { cMiss++; return; }
+      var c = catOf(e), v = catAmt(e) * k;
+      cSum[c] = (cSum[c] || 0) + v; cCnt[c] = (cCnt[c] || 0) + 1; cTot += v;
+    });
+    var cKeys = CATS.map(function (x) { return x[0]; }).filter(function (c) { return cCnt[c]; }).sort(function (a, b) { return cSum[b] - cSum[a]; });
+    if (filt.cat && !cCnt[filt.cat]) filt.cat = "";
+    var fCat = filt.cat;
+    $("cats").hidden = !cKeys.length;
+    $("cats").innerHTML = !cKeys.length ? "" : '<div class="ch"><b>分類小計</b><span class="note">' + (fWho ? esc(fWho) + (fMode === "in" ? " 分到的" : " 付的") : "大家") + (fDay ? "・" + esc(dayLabel(fDay)) : "・整趟") + "</span></div>"
+      + '<div class="cbar" aria-hidden="true">' + cKeys.map(function (c, i) { return '<i class="s' + i + '" style="flex-grow:' + Math.max(cSum[c], 0) + '"></i>'; }).join("") + "</div>"
+      + cKeys.map(function (c, i) {
+        var ci = catInfo(c), pct = cTot > 0 ? Math.round(cSum[c] / cTot * 100) : 0;
+        return '<button type="button" class="crow" data-fcat="' + c + '" aria-pressed="' + (fCat === c) + '"><i class="s' + i + '" aria-hidden="true"></i><span class="ce" aria-hidden="true">' + ci[2] + '</span><span class="cn">' + ci[1] + '<small>' + cCnt[c] + ' 筆</small></span><b>' + fmt(cSum[c], cur) + '</b><span class="cp">' + pct + "%</span></button>";
+      }).join("")
+      + (cMiss ? '<p class="note">有 ' + cMiss + " 筆還沒抓到匯率，先沒算進去。</p>" : "")
+      + (fCat ? '<p class="note">下面只列「' + catInfo(fCat)[1] + "」，再點一次取消。</p>" : '<p class="note">點一類就只看那一類。</p>');
+    if (fCat) shown = shown.filter(function (e) { return catOf(e) === fCat; });
     $("list").classList.toggle("focus", !!fWho);
     var html = "", groups = {};
     shown.forEach(function (e) { (groups[e.date] = groups[e.date] || []).push(e); });
@@ -334,11 +378,11 @@
           + '<span class="lb">分</span><div class="tks">' + (tks || '<span class="note">沒選分攤的人</span>') + "</div>"
           + (who.length > 1 ? '<span></span><div class="bar" aria-hidden="true">' + bar + "</div>" : "") + "</div>"
           + itemsHtml(e.items, e.cur, true)
-          + '<div class="ft"><span class="m">' + esc(how) + (e.by ? "・" + esc(e.by) + " 記" : "") + '</span><button class="btn sm" type="button" data-edit="' + esc(e.id) + '">修改</button></div></div>';
+          + '<div class="ft"><span class="m">' + catInfo(catOf(e))[2] + " " + catInfo(catOf(e))[1] + "・" + esc(how) + (e.by ? "・" + esc(e.by) + " 記" : "") + '</span><button class="btn sm" type="button" data-edit="' + esc(e.id) + '">修改</button></div></div>';
 
       });
     });
-    $("list").innerHTML = html || (ents.length ? '<p class="empty">' + (fWho ? esc(fWho) + (fMode === "in" ? " 沒有分到" : " 沒有付過") : "沒有") + (fDay ? "這天的" : "") + "帳目。</p>" : '<p class="empty">還沒有帳目。</p>');
+    $("list").innerHTML = html || (ents.length ? '<p class="empty">' + (fWho ? esc(fWho) + (fMode === "in" ? " 沒有分到" : " 沒有付過") : "沒有") + (fDay ? "這天的" : "") + (fCat ? "「" + catInfo(fCat)[1] + "」" : "") + "帳目。</p>" : '<p class="empty">還沒有帳目。</p>');
     /* 成員 */
     var used = {}; ents.forEach(function (e) { used[e.payer] = 1; Object.keys(e.parts || {}).forEach(function (n) { used[n] = 1; }); });
     $("members").innerHTML = members.map(function (n) {
@@ -437,6 +481,7 @@
     editing = e ? JSON.parse(JSON.stringify(e)) : null;
     $("dlgTitle").textContent = e ? "修改這筆" : "記一筆";
     $("fTitle").value = e ? e.title : "";
+    $("fCat").value = e && e.cat && CATS.some(function (x) { return x[0] === e.cat; }) ? e.cat : "";
     $("fAmt").value = e ? e.amt : "";
     $("fCur").value = e ? e.cur : (load("ok_split_cur_v1", "JPY") || "JPY");
     $("fDate").value = e ? e.date : localDate();
@@ -518,6 +563,7 @@
     }
     var id = editing ? editing.id : uid(), t = now();
     var e = { id: id, ts: t, created: editing ? (editing.created || editing.ts) : t, by: me() || (editing && editing.by) || "", title: $("fTitle").value.trim().slice(0, 40), amt: amt, cur: cur, date: $("fDate").value || localDate(), payer: $("fPayer").value, mode: mode, parts: on };
+    if ($("fCat").value) e.cat = $("fCat").value;
     var its = scanned || (editing && editing.items);
     if (its && its.length) e.items = its;
     save("ok_split_cur_v1", cur);

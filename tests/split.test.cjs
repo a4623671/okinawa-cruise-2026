@@ -53,3 +53,14 @@ test('auto fx: per-entry day rate and nearest earlier day',()=>{
   const b=C.balances(d,'TWD',e=>C.fxPick(cache,e.date));
   assert.equal(b.missing.length,0); assert.equal(Math.round(b.bal.a),100+125);
 });
+test('guess category from title, own pick wins',()=>{
+  assert.equal(C.guessCat('宮古去唐吉軻德-計程車'),'move');
+  assert.equal(C.guessCat('Parco city計程車'),'move');
+  assert.equal(C.guessCat('鮭魚生魚片'),'food');
+  assert.equal(C.guessCat('烤串'),'food');
+  assert.equal(C.guessCat('唐吉軻德藥妝'),'shop');
+  assert.equal(C.guessCat('美麗海水族館門票'),'fun');
+  assert.equal(C.guessCat('莉雅給芳瑜'),'other');
+  assert.equal(C.catOf({title:'計程車',cat:'shop'}),'shop');
+  assert.equal(C.catOf({title:'計程車',cat:'bogus'}),'move');
+});
