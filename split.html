@@ -56,6 +56,25 @@ input[type=text],input[type=number],input[type=date],select{width:100%;font-size
 .ent .m{font-size:12.5px;color:#5b6b7c}
 .ent .a{display:flex;gap:6px;margin-top:5px}
 .ent.wait .m::after{content:"・還沒送出";color:#b45309}
+/* 誰付誰分：每人一色的圓形頭像，付一列、分一列，下面一條比例色條 */
+:root{--mut:#5b6b7c;--line:#d9e2ea}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c,#6b7785);color:#fff;font-size:12px;font-weight:800;line-height:1;flex:0 0 auto}
+.av.lg{width:26px;height:26px;font-size:13.5px}
+.pn{display:inline-flex;align-items:center;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:-2px 0 4px;color:var(--mut)}
+.flow{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:7px}
+.lb{font-size:11.5px;font-weight:800;color:var(--mut);text-align:center;border:1px solid var(--line);border-radius:5px;line-height:20px}
+.pr{display:flex;align-items:center;gap:7px;font-size:15px;min-width:0}
+.note{font-size:12px;color:var(--mut);font-weight:400}
+.tks{display:flex;flex-wrap:wrap;gap:5px}
+.tk{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:rgba(127,127,127,.12);background:color-mix(in srgb,var(--c) 15%,transparent);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{grid-column:2;display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.bar i{display:block;min-width:4px;background:var(--c)}
+.ent .ft{display:flex;align-items:center;gap:8px;margin-top:7px}
+.ent .ft .m{flex:1;min-width:0}
+.pay .arw{color:var(--mut);margin:0 2px}
+.bal .pn{gap:7px}
 .day{font-size:13px;font-weight:800;color:#0e6e5a;margin:12px 0 2px}
 .rates{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px}
 .fab{position:fixed;right:16px;bottom:18px;z-index:20;border-radius:999px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:16px}
@@ -85,6 +104,7 @@ body{background:#0c1a2a;color:#eaf1f8}
 .pay{background:#0f2b25}.ent{border-color:rgba(255,255,255,.08)}
 .muted,.ent .m,.topbar .sync{color:#a9bccd}
 label.f{color:#c9d6e2}
+:root{--mut:#a9bccd;--line:rgba(255,255,255,.18)}
 }
 </style>
 </head>
@@ -103,6 +123,7 @@ label.f{color:#c9d6e2}
 
 <div class="box">
 <h2>帳目 <small id="cnt"></small></h2>
+<div class="legend" id="legend"></div>
 <div id="list"></div>
 </div>
 
@@ -150,8 +171,8 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js?v=20261215-cloud"></script>
-<script src="split.js?v=20261211-fx1"></script>
-<script src="site-info.js?v=20261211-split" data-ver="20261211-split" data-anchor=".topbar" defer></script>
+<script src="split.js?v=20261218-who1"></script>
+<script src="site-info.js?v=20261211-split" data-ver="20261218-who1" data-anchor=".topbar" defer></script>
 <script src="img-zoom.js?v=20261211-1" defer></script>
 </body>
 </html>
