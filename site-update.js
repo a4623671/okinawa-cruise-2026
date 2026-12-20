@@ -136,17 +136,17 @@
     if (!toast) {
       const style = document.createElement("style");
       style.textContent = `
-.okc-upd{position:fixed;left:12px;right:76px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:360px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:#13263d;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.3);font:600 14px/1.4 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-.okc-upd[hidden]{display:none}
-.okc-upd span{flex:1;min-width:0}
-.okc-upd button{flex:none;min-height:40px;border:0;border-radius:10px;font:inherit;cursor:pointer}
-.okc-upd .go{padding:0 14px;background:#d6a85a;color:#13263d;font-weight:700}
-.okc-upd .x{width:40px;background:transparent;color:#cfd8e3;font-size:18px}
-.okc-upd button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media print{.okc-upd{display:none}}`;
+.okc-newver{position:fixed;left:12px;right:76px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:360px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:#13263d;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.3);font:600 14px/1.4 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.okc-newver[hidden]{display:none}
+.okc-newver span{flex:1;min-width:0}
+.okc-newver button{flex:none;min-height:40px;border:0;border-radius:10px;font:inherit;cursor:pointer}
+.okc-newver .go{padding:0 14px;background:#d6a85a;color:#13263d;font-weight:700}
+.okc-newver .x{width:40px;background:transparent;color:#cfd8e3;font-size:18px}
+.okc-newver button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media print{.okc-newver{display:none}}`;
       document.head.append(style);
       toast = document.createElement("div");
-      toast.className = "okc-upd";
+      toast.className = "okc-newver";
       toast.setAttribute("role", "status");
       toast.innerHTML = '<span></span><button type="button" class="go">更新</button><button type="button" class="x" aria-label="先不要">×</button>';
       toast.querySelector(".go").addEventListener("click", reload);
