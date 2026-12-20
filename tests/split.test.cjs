@@ -79,3 +79,9 @@ test('settle all records repayments that zero balances, undo restores',()=>{
   assert.deepEqual(C.settle(C.balances(d,'JPY').bal,1),pays);
   assert.equal(C.stlBatches(C.liveEntries(d)).length,0);
 });
+test('guess knows shops seen on the trip',()=>{
+  for (const t of ['保養品','3coin','Chiikawa','Thank you mart毛巾','Thank you mart娃包','鞋墊','唐吉軻德差額']) assert.equal(C.guessCat(t),'shop',t);
+  for (const t of ['AW','A&W','布丁','烤肉1','石垣辣椒油']) assert.equal(C.guessCat(t),'food',t);
+  assert.equal(C.guessCat('Parco city 計程車'),'move');
+  assert.equal(C.guessCat('給嬿年'),'other');
+});
