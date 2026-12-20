@@ -20,3 +20,9 @@
 - 首頁倒數旁的「離線下載」小按鈕依 `offline-manifest.json` 把所有頁面、程式、樣式、圖片、站外圖片和共用資料存進手機（`offline-pack.js`，快取名稱和 `sw.js` 的 PACK、DATA 一致）。
 - 清單不用手寫：腳本自動收根目錄所有 .html/.js/.css（admin.html、sw.js 除外）和 `images/` 底下全部檔案，新增圖片放進 `images/` 就會被收進去。但每次新增或修改這些檔案後都要執行 `python3 tools/build-offline-manifest.py` 再發布，清單沒重建，手機就不會存到新檔；`node --test tests/offline-manifest.test.cjs` 會擋下清單沒更新的情況。
 - 版本號與管理入口收在頁面右上角的 i 按鈕（`site-info.js`），頁尾不要再放版本號或管理連結、不要留大片空白。
+
+## 手機自動換上新版
+
+- 每個頁面（admin.html、offline.html 除外）都要在 `</body>` 前載入 `site-update.js`；新增頁面時記得加，`tests/sw-update.test.cjs` 會擋。
+- 判斷新版靠 `offline-manifest.json` 的 `version`（每次重建清單都會變）和頁面的 Last-Modified，不用手動加版本號；但改完一定要重建清單再發布，否則手機不會發現有新版。
+- `sw.js` 網路超過 6 秒先給存下的舊檔時，網路那份到了若不同，會送 `okc-stale` 給該頁；剛打開或從背景切回來直接重新整理，使用中只在底部提示，正在打字不自動重開。
