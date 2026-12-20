@@ -2007,9 +2007,10 @@ function paintGobar(){
  var cur=null,nx=null;
  for(var j=0;j<L.length;j++){if(nowm>=L[j].s&&nowm<L[j].e){cur=L[j];nx=L[j+1]||null;break;}if(L[j].s>nowm){nx=L[j];break;}}
  if(cur){
-  line1='現在 '+gbName(cur.o.t)+(cur.hs>0?'（比排定多待 '+fmtMin(cur.hs)+'）':'（剩 '+fmtMin(cur.e-nowm)+'）');
   var lg=cache.legs[d.k+':'+cur.k];
-  if(nx)line1+=' → 下一站 '+gbName(nx.o.t)+' '+hm2s(nx.s)+(lg&&lg.min!=null?('・'+(MODEN[lg.mode]||'')+' '+fmtMin(lg.min)):'');
+  var _hs=cur.hs>0;
+  line1=_hs?('還在 '+gbName(cur.o.t)+'（多待 '+fmtMin(cur.hs)+'）'):('現在 '+gbName(cur.o.t)+'（剩 '+fmtMin(cur.e-nowm)+'）');
+  if(nx)line1+=(_hs?' → ':' → 下一站 ')+gbName(nx.o.t)+' '+hm2s(nx.s)+(lg&&lg.min!=null?('・'+(MODEN[lg.mode]||'')+(_hs?'':' ')+fmtMin(lg.min)):'');
   else{var lo=cache.legs[d.k+':out'];if(lo&&lo.min!=null&&dayBoard(d))line1+=' → 回碼頭・'+(MODEN[lo.mode]||'')+' '+fmtMin(lo.min);}
  }else if(nx){line1='下一站 '+gbName(nx.o.t)+' '+hm2s(nx.s)+'（'+fmtMin(nx.s-nowm)+'後）';}
  else line1='今天岸上的行程都走完了';
