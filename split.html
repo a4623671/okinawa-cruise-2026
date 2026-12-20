@@ -57,6 +57,9 @@ input[type=text],input[type=number],input[type=date],select{width:100%;font-size
 .sdone .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#0e6e5a;margin-bottom:4px}
 .sdone .sl{display:flex;align-items:center;gap:5px;padding:3px 0;color:var(--mut)}
 .sdone .sl b{margin-left:auto;color:var(--fg)}
+.tw{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1.2}
+b.amt{text-align:right}
+.bal .tw{display:inline;margin-left:4px}
 .pay{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#f4f8f6;margin:6px 0;font-size:15.5px}
 .pay b{font-variant-numeric:tabular-nums}
 .ent{padding:9px 0;border-bottom:1px solid #eef2f5}
@@ -158,6 +161,7 @@ label.f{color:#c9d6e2}
 <div class="seg" role="group" aria-label="結算幣別"><button type="button" data-settle="JPY">用日圓算</button><button type="button" data-settle="TWD">換成台幣</button></div>
 <div id="rateMissing" class="err" hidden></div>
 <div id="pays" style="margin-top:8px"></div>
+<p id="twdNote" class="muted" style="font-size:12px;margin:4px 0 0" hidden></p>
 <div id="settleAct" class="sact"></div>
 <details style="margin-top:8px"><summary class="muted">每個人的收支</summary><div id="bals" style="margin-top:6px"></div></details>
 </div>
@@ -180,6 +184,9 @@ label.f{color:#c9d6e2}
 <div class="box">
 <h2>匯率 <small>自動</small></h2>
 <p id="fxNow" aria-live="polite">抓匯率中…</p>
+<label class="f" for="myRate" style="margin-top:10px">回國換台幣用的匯率（選填）</label>
+<div class="row"><input type="number" id="myRate" inputmode="decimal" min="0" step="0.0001" placeholder="例：台銀日圓現金賣出 0.2120"><button class="btn" type="button" id="myRateClr" style="flex:0 0 auto" hidden>清除</button></div>
+<p class="muted" style="margin-top:4px;font-size:13px">填了以後，結算和每人小計旁的台幣約略值就用這個數字算。只存在這支手機、只改畫面上的台幣數字，不改帳本，也不影響每筆帳本身的換算。</p>
 <p class="muted" style="margin-top:6px">每筆帳自動用它那天的匯率（國際中間價，每天更新一次），不用手動填。沒網路時先用最近抓過的那天，連上網路會自動補成當天的。</p>
 </div>
 
@@ -216,8 +223,8 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js?v=20261215-cloud"></script>
-<script src="split.js?v=20261220-cat2"></script>
-<script src="site-info.js?v=20261211-split" data-ver="20261220-cat2" data-anchor=".topbar" defer></script>
+<script src="split.js?v=20261220-twd1"></script>
+<script src="site-info.js?v=20261211-split" data-ver="20261220-twd1" data-anchor=".topbar" defer></script>
 <script src="img-zoom.js?v=20261211-1" defer></script>
 </body>
 </html>

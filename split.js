@@ -280,6 +280,21 @@
   function av(n, cls) { return '<span class="av' + (cls ? " " + cls : "") + '" style="--c:' + colorOf(n) + '" aria-hidden="true">' + esc(Array.from(String(n || "?"))[0]) + "</span>"; }
 
   function sumBy(list, fn) { var o = {}; list.forEach(function (e) { o[e.cur] = (o[e.cur] || 0) + (+fn(e) || 0); }); return o; }
+  /* 台幣約略值：有自己填的回國匯率就用它（只存在這支手機），不然用最近一天的國際中間價 */
+  var LS_TWD = "ok_split_twdrate_v1";
+  function myRate() { var v = parseFloat(load(LS_TWD, "")); return v > 0 && v < 10 ? v : 0; }
+  function twdRate() {
+    var t = fxPick(fxCache, localDate()), m = myRate();
+    if (m) return { JPY: m, USD: t ? t.USD : 0, src: "你填的匯率" };
+    return t ? { JPY: t.JPY, USD: t.USD, src: t.d.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/") + " 國際中間價" } : null;
+  }
+  function toTwd(x, cur) { var r = twdRate(); return cur === "TWD" ? x : r && r[cur] > 0 ? x * r[cur] : NaN; }
+  function twdTag(x, cur) { if (cur === "TWD") return ""; var v = toTwd(x, cur); return isNaN(v) ? "" : '<small class="tw">≈ ' + fmt(v, "TWD") + "</small>"; }
+  function twdSum(o) {
+    var k = Object.keys(o); if (!k.length || (k.length === 1 && k[0] === "TWD")) return "";
+    var t = 0; for (var i = 0; i < k.length; i++) { var v = toTwd(o[k[i]], k[i]); if (isNaN(v)) return ""; t += v; }
+    return '<small class="tw">≈ ' + fmt(t, "TWD") + "</small>";
+  }
   function fmtSum(o) { var k = Object.keys(o); return k.length ? k.map(function (c) { return fmt(o[c], c); }).join("＋") : "¥0"; }
   var LS_FILT = "ok_split_filter_v1", filt = load(LS_FILT, {});
   if (!filt || typeof filt !== "object") filt = {};
@@ -329,13 +344,16 @@
     miss.hidden = !r.missing.length;
     if (r.missing.length) miss.textContent = "有 " + r.missing.map(function (c) { return CURS[c]; }).join("、") + "的帳目還沒抓到匯率，先沒算進去。連上網路就會自動補上。";
     var pays = settle(r.bal, cur === "USD" ? 0.01 : 1);
+    var tr = twdRate();
     $("settleNote").textContent = ents.length ? (cur === "TWD" ? "每筆用當天匯率換成台幣" : cur === "USD" ? "以美元計" : "以日圓計") : "";
+    $("twdNote").hidden = !(ents.length && cur !== "TWD" && tr);
+    if (tr) $("twdNote").textContent = "灰色小字是台幣約略值：1 日圓 ≈ " + tr.JPY.toFixed(4) + " 台幣（" + tr.src + "）";
     $("pays").innerHTML = !ents.length ? '<p class="empty">還沒有帳目。按右下「＋ 記一筆」開始。</p>' :
       !pays.length ? '<p class="empty">目前大家都扯平了。</p>' :
-      pays.map(function (p) { return '<div class="pay">' + av(p.from) + '<span class="pn">' + esc(p.from) + '</span><span class="arw" aria-label="給">→</span>' + av(p.to) + '<span class="pn">' + esc(p.to) + '</span><span style="flex:1"></span><b>' + fmt(p.amt, cur) + "</b></div>"; }).join("");
+      pays.map(function (p) { return '<div class="pay">' + av(p.from) + '<span class="pn">' + esc(p.from) + '</span><span class="arw" aria-label="給">→</span>' + av(p.to) + '<span class="pn">' + esc(p.to) + '</span><span style="flex:1"></span><b class="amt">' + fmt(p.amt, cur) + twdTag(p.amt, cur) + "</b></div>"; }).join("");
     $("bals").innerHTML = Object.keys(r.bal).map(function (n) {
       var v = r.bal[n], rv = Math.round(v);
-      return '<div class="bal"><span class="pn">' + av(n) + esc(n) + '</span><span class="' + (rv > 0 ? "pos" : rv < 0 ? "neg" : "") + '">' + (rv > 0 ? "該收 " : rv < 0 ? "該付 " : "") + fmt(v, cur) + "</span></div>";
+      return '<div class="bal"><span class="pn">' + av(n) + esc(n) + '</span><span class="' + (rv > 0 ? "pos" : rv < 0 ? "neg" : "") + '">' + (rv > 0 ? "該收 " : rv < 0 ? "該付 " : "") + fmt(v, cur) + (Math.abs(v) >= 10 ? twdTag(v, cur) : "") + "</span></div>";
     }).join("") || '<p class="empty">還沒有成員。</p>';
     /* 帳目，新的在上面，依日期分組 */
     /* 結清按鈕與還款紀錄（還款帳不列在下面的帳目、篩選和小計裡） */
@@ -350,7 +368,7 @@
         var t = new Date(bt.id), when = isNaN(t) ? "" : (t.getMonth() + 1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
         var who = bt.list[0].by;
         return '<div class="sdone"><div class="sh"><span>✓ ' + esc(when) + " 已結清" + (who ? "・" + esc(who) + " 按的" : "") + '</span><button type="button" class="btn sm" data-sa="undo" data-batch="' + esc(bt.id) + '">復原</button></div>'
-          + bt.list.map(function (e) { var to = Object.keys(e.parts || {})[0]; return '<div class="sl">' + av(e.payer) + esc(e.payer) + ' <span class="arw">→</span> ' + av(to) + esc(to) + '<b>' + fmt(e.amt, e.cur) + "</b></div>"; }).join("") + "</div>";
+          + bt.list.map(function (e) { var to = Object.keys(e.parts || {})[0]; return '<div class="sl">' + av(e.payer) + esc(e.payer) + ' <span class="arw">→</span> ' + av(to) + esc(to) + '<b class="amt">' + fmt(e.amt, e.cur) + twdTag(e.amt, e.cur) + "</b></div>"; }).join("") + "</div>";
       }).join("");
     ents.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created || b.ts).localeCompare(String(a.created || a.ts)); });
     var tot = {}; ents.forEach(function (e) { tot[e.cur] = (tot[e.cur] || 0) + e.amt; });
@@ -385,9 +403,10 @@
       }); });
       var dv = Object.keys(diff).filter(function (c) { return Math.abs(diff[c]) >= 0.5; });
       var dTxt = !dv.length ? "剛好" : dv.map(function (c) { return (diff[c] > 0 ? "多付 " : "少付 ") + fmt(diff[c], c); }).join("、");
+      var dTw = {}; dv.forEach(function (c) { dTw[c] = Math.abs(diff[c]); });
       whoBox.style.setProperty("--c", colorOf(fWho));
       whoBox.innerHTML = '<div class="wh">' + av(fWho, "lg") + "<b>" + esc(fWho) + "</b><span class=\"note\">" + (fDay ? esc(dayLabel(fDay)) : "整趟") + "</span></div>"
-        + '<div class="nums"><div>自己掏錢<b>' + fmtSum(paid) + "</b>" + paidL.length + ' 筆</div><div>自己該分<b>' + fmtSum(owe) + "</b>" + inL.length + ' 筆有份</div><div>差額<b>' + esc(dTxt) + "</b>" + (dv.length ? (diff[dv[0]] > 0 ? "別人該補" : "該補給別人") : stlDone ? "已結清" : "不用補") + "</div></div>"
+        + '<div class="nums"><div>自己掏錢<b>' + fmtSum(paid) + twdSum(paid) + "</b>" + paidL.length + ' 筆</div><div>自己該分<b>' + fmtSum(owe) + twdSum(owe) + "</b>" + inL.length + ' 筆有份</div><div>差額<b>' + esc(dTxt) + (dv.length === 1 ? twdSum(dTw) : "") + "</b>" + (dv.length ? (diff[dv[0]] > 0 ? "別人該補" : "該補給別人") : stlDone ? "已結清" : "不用補") + "</div></div>"
         + '<div class="seg" role="group" aria-label="列出哪些"><button type="button" data-fmode="paid" aria-pressed="' + (fMode === "paid") + '">' + esc(fWho) + " 付的 " + paidL.length + '</button><button type="button" data-fmode="in" aria-pressed="' + (fMode === "in") + '">有' + esc(fWho) + "的份 " + inL.length + "</button></div>";
     }
     /* 分類小計：跟著上面選的哪天、誰走；看「有X的份」時算他分到的錢 */
@@ -449,7 +468,15 @@
     var today = fxPick(fxCache, localDate());
     $("fxNow").innerHTML = today ? "1 日圓 ≈ <b>" + today.JPY.toFixed(4) + "</b> 台幣　1 美元 ≈ <b>" + today.USD.toFixed(2) + "</b> 台幣<br><small>" + esc(dayLabel(today.d)) + " 的匯率</small>"
       : (fxLoading ? "抓匯率中…" : "還沒抓到匯率，連上網路就會自動抓。");
+    var mr = myRate();
+    if (document.activeElement !== $("myRate")) $("myRate").value = mr ? String(mr) : "";
+    $("myRateClr").hidden = !mr;
   }
+  $("myRate").addEventListener("change", function () {
+    var v = parseFloat(this.value);
+    save(LS_TWD, v > 0 && v < 10 ? String(v) : ""); render();
+  });
+  $("myRateClr").onclick = function () { save(LS_TWD, ""); $("myRate").value = ""; render(); };
   function dayLabel(d) {
     if (!d) return "沒填日期";
     var p = d.split("-"), w = "日一二三四五六"[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
