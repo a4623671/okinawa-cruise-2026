@@ -670,6 +670,7 @@ body:not(.printing) .stop.now{outline:2px solid var(--accent);outline-offset:-1p
 body:not(.printing) .stop.now .stopnum{background:var(--accent);color:#fff}
 body:not(.printing) .stoptime{color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;min-height:30px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding-right:104px}
 body:not(.printing) .stop.now .stoptime{color:var(--accent)}
+body:not(.printing) .stoptime .arrv{flex-basis:100%;margin-top:0}
 body:not(.printing) .stop h3{color:var(--ink);font-size:16.5px;font-weight:800;line-height:1.4;margin:4px 0 2px}
 body:not(.printing) .stop .sub{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 body:not(.printing) .tag-ok,body:not(.printing) .tag-warn,body:not(.printing) .tag-skip{background:none;border:1px solid currentColor;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;line-height:1.6}
@@ -1963,7 +1964,7 @@ function paintNow(){
  el.classList.add('now');
  var left=Math.max(0,Math.round((NOWR.ts-NOW())/60000));
  var sp=document.createElement('span');sp.className='nowbadge';
- sp.textContent=NOWR.hs>0?'現在・你在這裡':((NOWR.kind==='cur'?'現在・剩 ':'等 ')+fmtMin(left));
+ sp.textContent=NOWR.hs>0?'你在這裡':((NOWR.kind==='cur'?'現在・剩 ':'等 ')+fmtMin(left));
  var sr=el.querySelector('.stopright');if(sr)sr.appendChild(sp);
  var fp=document.getElementById('fabPress');if(fp){var ph=pressHTML(DAYS[NOWR.di]);fp.innerHTML=ph;fp.hidden=!ph;}
 }
