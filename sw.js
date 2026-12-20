@@ -8,10 +8,12 @@
  * 天氣、路線、地圖圖磚不經過這裡，由頁面自己逾時並用手機裡存的資料。
  * 首頁「下載整個網站」把清單 offline-manifest.json 裡的檔案存進 PACK（offline-pack.js），
  * PACK 不跟版本號一起清掉；上網拿到新版時，PACK 裡有的檔案也一起換新。
+ * 等網路超過 6 秒先給了存下的舊檔時，網路拿到的內容若不一樣，通知那個頁面（okc-stale），
+ * site-update.js 收到後重新整理或提示「網站有新版本」。
  * 改了核心檔案清單或策略時，把 CACHE 版本號加一。
  */
-const CACHE = "okc-v29"; // v29：行程頁加「我在這裡」、浮動倒數框不蓋卡片
-// 舊註記 // v28：接駁車上車處加編號；v19：頁面和程式上網時一律跟伺服器確認新舊，不吃瀏覽器 10 分鐘快取
+const CACHE = "okc-v30"; // v30：慢網路先給舊檔後，拿到新版會通知頁面換新（site-update.js）
+// 舊註記 // v29：行程頁加「我在這裡」、浮動倒數框不蓋卡片；v28：接駁車上車處加編號；v19：頁面和程式上網時一律跟伺服器確認新舊，不吃瀏覽器 10 分鐘快取
 const IMG_CACHE = "okc-img-v2"; // v2：不再存看不出成敗的不透明圖片
 const PACK = "okc-pack-v1"; // 和 offline-pack.js 同名
 const DATA = "okc-data-v1"; // 和 offline-pack.js 同名
@@ -40,6 +42,7 @@ const CORE = [
   "offline-pack.js",
   "prep.html",
   "img-zoom.js",
+  "site-update.js",
 ];
 const VENDOR = [
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
@@ -101,7 +104,7 @@ self.addEventListener("fetch", event => {
   if (sameOrigin(url)) {
     if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
     if (isImage(request, url)) event.respondWith(staleWhileRevalidate(event, request, keyOf(url)));
-    else event.respondWith(networkFirst(request, keyOf(url)));
+    else event.respondWith(networkFirst(event, request, keyOf(url)));
     return;
   }
   if (request.url.startsWith(DATA_PREFIX) && url.pathname.endsWith(".json")) {
@@ -127,24 +130,57 @@ function fetchFresh(request) {
   return fetch(new Request(request, opts));
 }
 
-async function networkFirst(request, key) {
+async function networkFirst(event, request, key) {
   const cache = await caches.open(CACHE);
   const network = fetchFresh(request).then(async res => {
     if (res.ok && res.type === "basic") await saveBoth(cache, key, res);
     return res;
   });
   network.catch(() => {});
+  event.waitUntil(network.catch(() => {})); // 先給了舊檔時，網路那份照樣存完
   const cached = await matchBoth(cache, key);
   if (!cached) {
     try { return await network; }
     catch { return offlineFallback(request, cache); }
   }
-  let timer;
-  const slow = new Promise(resolve => { timer = setTimeout(() => resolve(cached), NET_WAIT); });
+  let timer, timedOut = false;
+  const slow = new Promise(resolve => {
+    timer = setTimeout(() => { timedOut = true; resolve(cached); }, NET_WAIT);
+  });
+  let result;
   try {
-    return await Promise.race([network.catch(() => cached), slow]);
+    result = await Promise.race([network.catch(() => cached), slow]);
   } finally {
     clearTimeout(timer);
+  }
+  // 網路太慢先給了舊檔：等網路那份到了比一比，不一樣就通知頁面
+  if (result === cached && timedOut) {
+    const shown = cached.clone();
+    event.waitUntil(network.then(async res => {
+      if (res.ok && res.type === "basic" && await differs(shown, res)) await tellStale(event, key);
+    }).catch(() => {}));
+  }
+  return result;
+}
+
+async function differs(a, b) {
+  try {
+    const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]);
+    if (x.byteLength !== y.byteLength) return true;
+    const u = new Uint8Array(x), v = new Uint8Array(y);
+    for (let i = 0; i < u.length; i++) if (u[i] !== v[i]) return true;
+    return false;
+  } catch { return false; }
+}
+
+// 通知用到這個檔案的頁面；剛開的頁面可能還沒建好，等一下再試
+async function tellStale(event, key) {
+  const id = event.resultingClientId || event.clientId;
+  if (!id) return;
+  for (let i = 0; i < 20; i++) {
+    const client = await self.clients.get(id);
+    if (client) { client.postMessage({ type: "okc-stale", file: key }); return; }
+    await new Promise(resolve => setTimeout(resolve, 500));
   }
 }
 
