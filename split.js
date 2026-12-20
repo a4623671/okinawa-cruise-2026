@@ -121,7 +121,21 @@
     var c = e && e.cat;
     return CATS.some(function (x) { return x[0] === c; }) ? c : guessCat(e && e.title);
   }
-  var core = { CATS: CATS, guessCat: guessCat, catOf: catOf, fxPick: fxPick, fxFromTwd: fxFromTwd, empty: empty, merge: merge, shares: shares, convert: convert, balances: balances, settle: settle, liveMembers: liveMembers, liveEntries: liveEntries };
+  /* 全部結清：把結算算出的每筆「誰給誰」記成一筆還款帳（付的人＝還錢的人，只算收錢的人的份），
+     同一次結清共用一個 stl 編號，復原時整批標成刪除。原本的帳目一筆都不動。 */
+  function settleEntries(pays, cur, batch, by, date) {
+    return pays.map(function (p, i) {
+      var parts = {}; parts[p.to] = p.amt;
+      return { id: "s" + batch.replace(/\D/g, "") + i, ts: batch, created: batch, by: by || "", title: p.from + " 還給 " + p.to, amt: p.amt, cur: cur, date: date, payer: p.from, mode: "amt", parts: parts, stl: batch };
+    });
+  }
+  /* 還款帳依結清批次分組，新的在前 */
+  function stlBatches(ents) {
+    var g = {};
+    ents.forEach(function (e) { if (e.stl) (g[e.stl] = g[e.stl] || []).push(e); });
+    return Object.keys(g).sort().reverse().map(function (k) { return { id: k, list: g[k] }; });
+  }
+  var core = { settleEntries: settleEntries, stlBatches: stlBatches, CATS: CATS, guessCat: guessCat, catOf: catOf, fxPick: fxPick, fxFromTwd: fxFromTwd, empty: empty, merge: merge, shares: shares, convert: convert, balances: balances, settle: settle, liveMembers: liveMembers, liveEntries: liveEntries };
   if (typeof module !== "undefined") { module.exports = core; return; }
   window.SplitCore = core;
 
@@ -278,6 +292,27 @@
     var b = ev.target.closest("[data-fmode]"); if (!b) return;
     filt.mode = b.dataset.fmode; save(LS_FILT, filt); render();
   };
+  var askSettle = false;
+  $("settleAct").onclick = function (ev) {
+    var b = ev.target.closest("[data-sa]"); if (!b) return;
+    var a = b.dataset.sa;
+    if (a === "ask") { askSettle = true; render(); return; }
+    if (a === "no") { askSettle = false; render(); return; }
+    if (a === "go") {
+      askSettle = false;
+      var doc = view(), cur = doc.settle.cur || "JPY", r = balances(doc, cur, rateFor), pays = settle(r.bal, cur === "USD" ? 0.01 : 1);
+      if (!pays.length || r.missing.length) { render(); return; }
+      var list = settleEntries(pays, cur, now(), me(), localDate());
+      change(function (p) { list.forEach(function (e) { p.entries[e.id] = e; }); });
+      return;
+    }
+    if (a === "undo") {
+      var bid = b.dataset.batch, t = now();
+      var batch = stlBatches(liveEntries(view())).filter(function (x) { return x.id === bid; })[0];
+      if (!batch) return;
+      change(function (p) { batch.list.forEach(function (e) { p.entries[e.id] = Object.assign({}, e, { del: true, ts: t }); }); });
+    }
+  };
   $("cats").onclick = function (ev) {
     var b = ev.target.closest("[data-fcat]"); if (!b) return;
     filt.cat = filt.cat === b.dataset.fcat ? "" : b.dataset.fcat; save(LS_FILT, filt); render();
@@ -303,6 +338,20 @@
       return '<div class="bal"><span class="pn">' + av(n) + esc(n) + '</span><span class="' + (rv > 0 ? "pos" : rv < 0 ? "neg" : "") + '">' + (rv > 0 ? "該收 " : rv < 0 ? "該付 " : "") + fmt(v, cur) + "</span></div>";
     }).join("") || '<p class="empty">還沒有成員。</p>';
     /* 帳目，新的在上面，依日期分組 */
+    /* 結清按鈕與還款紀錄（還款帳不列在下面的帳目、篩選和小計裡） */
+    var batches = stlBatches(ents);
+    ents = ents.filter(function (e) { return !e.stl; });
+    var canSettle = pays.length && !r.missing.length;
+    if (!canSettle) askSettle = false;
+    $("settleAct").innerHTML = (canSettle ? (askSettle
+        ? '<div class="sask"><p>把上面 ' + pays.length + ' 筆「誰給誰」都記成已還，結算會歸零。帳目不會刪，之後按「復原」就回來。</p><div class="srow"><button type="button" class="btn pri" data-sa="go">確定結清</button><button type="button" class="btn" data-sa="no">取消</button></div></div>'
+        : '<button type="button" class="btn pri wide" data-sa="ask">全部結清</button>') : "")
+      + batches.map(function (bt) {
+        var t = new Date(bt.id), when = isNaN(t) ? "" : (t.getMonth() + 1) + "/" + t.getDate() + " " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+        var who = bt.list[0].by;
+        return '<div class="sdone"><div class="sh"><span>✓ ' + esc(when) + " 已結清" + (who ? "・" + esc(who) + " 按的" : "") + '</span><button type="button" class="btn sm" data-sa="undo" data-batch="' + esc(bt.id) + '">復原</button></div>'
+          + bt.list.map(function (e) { var to = Object.keys(e.parts || {})[0]; return '<div class="sl">' + av(e.payer) + esc(e.payer) + ' <span class="arw">→</span> ' + av(to) + esc(to) + '<b>' + fmt(e.amt, e.cur) + "</b></div>"; }).join("") + "</div>";
+      }).join("");
     ents.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created || b.ts).localeCompare(String(a.created || a.ts)); });
     var tot = {}; ents.forEach(function (e) { tot[e.cur] = (tot[e.cur] || 0) + e.amt; });
     $("cnt").textContent = ents.length ? ents.length + " 筆，共 " + Object.keys(tot).map(function (c) { return fmt(tot[c], c); }).join("＋") : "";
@@ -327,11 +376,18 @@
     if (fWho) {
       var paid = sumBy(paidL, function (e) { return e.amt; }), owe = sumBy(inL, function (e) { return shares(e)[fWho]; }), diff = {};
       Object.keys(paid).concat(Object.keys(owe)).forEach(function (c) { diff[c] = (paid[c] || 0) - (owe[c] || 0); });
+      /* 看整趟時，已結清的還款也算進差額 */
+      var stlDone = 0;
+      if (!fDay) batches.forEach(function (bt) { bt.list.forEach(function (e) {
+        var to = Object.keys(e.parts || {})[0];
+        if (e.payer === fWho) { diff[e.cur] = (diff[e.cur] || 0) + e.amt; stlDone++; }
+        if (to === fWho) { diff[e.cur] = (diff[e.cur] || 0) - e.amt; stlDone++; }
+      }); });
       var dv = Object.keys(diff).filter(function (c) { return Math.abs(diff[c]) >= 0.5; });
       var dTxt = !dv.length ? "剛好" : dv.map(function (c) { return (diff[c] > 0 ? "多付 " : "少付 ") + fmt(diff[c], c); }).join("、");
       whoBox.style.setProperty("--c", colorOf(fWho));
       whoBox.innerHTML = '<div class="wh">' + av(fWho, "lg") + "<b>" + esc(fWho) + "</b><span class=\"note\">" + (fDay ? esc(dayLabel(fDay)) : "整趟") + "</span></div>"
-        + '<div class="nums"><div>自己掏錢<b>' + fmtSum(paid) + "</b>" + paidL.length + ' 筆</div><div>自己該分<b>' + fmtSum(owe) + "</b>" + inL.length + ' 筆有份</div><div>差額<b>' + esc(dTxt) + "</b>" + (dv.length ? (diff[dv[0]] > 0 ? "別人該補" : "該補給別人") : "不用補") + "</div></div>"
+        + '<div class="nums"><div>自己掏錢<b>' + fmtSum(paid) + "</b>" + paidL.length + ' 筆</div><div>自己該分<b>' + fmtSum(owe) + "</b>" + inL.length + ' 筆有份</div><div>差額<b>' + esc(dTxt) + "</b>" + (dv.length ? (diff[dv[0]] > 0 ? "別人該補" : "該補給別人") : stlDone ? "已結清" : "不用補") + "</div></div>"
         + '<div class="seg" role="group" aria-label="列出哪些"><button type="button" data-fmode="paid" aria-pressed="' + (fMode === "paid") + '">' + esc(fWho) + " 付的 " + paidL.length + '</button><button type="button" data-fmode="in" aria-pressed="' + (fMode === "in") + '">有' + esc(fWho) + "的份 " + inL.length + "</button></div>";
     }
     /* 分類小計：跟著上面選的哪天、誰走；看「有X的份」時算他分到的錢 */

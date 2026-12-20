@@ -64,3 +64,18 @@ test('guess category from title, own pick wins',()=>{
   assert.equal(C.catOf({title:'計程車',cat:'shop'}),'shop');
   assert.equal(C.catOf({title:'計程車',cat:'bogus'}),'move');
 });
+test('settle all records repayments that zero balances, undo restores',()=>{
+  const d=C.empty(); d.members.a={ts:'1'}; d.members.b={ts:'2'}; d.members.c={ts:'3'};
+  d.entries.x={id:'x',ts:'1',amt:3000,cur:'JPY',payer:'a',mode:'eq',parts:{a:1,b:1,c:1}};
+  d.entries.y={id:'y',ts:'2',amt:600,cur:'JPY',payer:'b',mode:'eq',parts:{b:1,c:1}};
+  const pays=C.settle(C.balances(d,'JPY').bal,1);
+  const list=C.settleEntries(pays,'JPY','2026-12-20T01:02:03.004Z','a','2026-12-20');
+  assert.equal(list.length,pays.length);
+  list.forEach(e=>{ d.entries[e.id]=e; assert.equal(e.stl,'2026-12-20T01:02:03.004Z'); });
+  const after=C.balances(d,'JPY').bal; Object.values(after).forEach(v=>assert.ok(Math.abs(v)<1));
+  assert.equal(C.settle(after,1).length,0);
+  const bs=C.stlBatches(C.liveEntries(d)); assert.equal(bs.length,1); assert.equal(bs[0].list.length,pays.length);
+  bs[0].list.forEach(e=>{ d.entries[e.id]=Object.assign({},e,{del:true,ts:'9'}); });
+  assert.deepEqual(C.settle(C.balances(d,'JPY').bal,1),pays);
+  assert.equal(C.stlBatches(C.liveEntries(d)).length,0);
+});

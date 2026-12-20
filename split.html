@@ -46,6 +46,17 @@ input[type=text],input[type=number],input[type=date],select{width:100%;font-size
 .bal{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3e8ee;font-size:15px}
 .bal:last-child{border-bottom:0}
 .pos{color:#15803d;font-weight:700}.neg{color:#b91c1c;font-weight:700}
+.sact{margin-top:8px}
+.sact:empty{display:none}
+.btn.pri{background:#0e6e5a;border-color:#0e6e5a;color:#fff;font-weight:700}
+.btn.wide{width:100%;padding:10px 12px}
+.sask{border:1px solid #0e6e5a;border-radius:10px;padding:10px}
+.sask p{margin:0 0 8px;font-size:14px}
+.srow{display:flex;gap:8px}.srow .btn{flex:1}
+.sdone{margin-top:8px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.sdone .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#0e6e5a;margin-bottom:4px}
+.sdone .sl{display:flex;align-items:center;gap:5px;padding:3px 0;color:var(--mut)}
+.sdone .sl b{margin-left:auto;color:var(--fg)}
 .pay{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#f4f8f6;margin:6px 0;font-size:15.5px}
 .pay b{font-variant-numeric:tabular-nums}
 .ent{padding:9px 0;border-bottom:1px solid #eef2f5}
@@ -147,6 +158,7 @@ label.f{color:#c9d6e2}
 <div class="seg" role="group" aria-label="結算幣別"><button type="button" data-settle="JPY">用日圓算</button><button type="button" data-settle="TWD">換成台幣</button></div>
 <div id="rateMissing" class="err" hidden></div>
 <div id="pays" style="margin-top:8px"></div>
+<div id="settleAct" class="sact"></div>
 <details style="margin-top:8px"><summary class="muted">每個人的收支</summary><div id="bals" style="margin-top:6px"></div></details>
 </div>
 
@@ -204,8 +216,8 @@ label.f{color:#c9d6e2}
 </dialog>
 
 <script src="trip-data.js?v=20261215-cloud"></script>
-<script src="split.js?v=20261218-who4"></script>
-<script src="site-info.js?v=20261211-split" data-ver="20261218-who4" data-anchor=".topbar" defer></script>
+<script src="split.js?v=20261220-stl1"></script>
+<script src="site-info.js?v=20261211-split" data-ver="20261220-stl1" data-anchor=".topbar" defer></script>
 <script src="img-zoom.js?v=20261211-1" defer></script>
 </body>
 </html>
