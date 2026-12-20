@@ -61,25 +61,42 @@
     return out;
   }
 
-  /* 路線示意：依經緯度畫，跳過的點畫空心灰點 */
+  /* 路線示意：依經緯度排出相對位置。離得近的點會被拉開（距離開根號再微調），所以是示意圖、不照比例；
+     跳過的點畫成空心灰點，太遠的跳過點不畫，免得把走過的點擠成一團 */
   function sketch(stops, label) {
-    var pts = stops.filter(function (o) { return isFinite(+o.lat) && isFinite(+o.lng) && +o.lat && +o.lng; });
-    if (pts.length < 2) return "";
-    var la = pts.map(function (o) { return +o.lat; }), lo = pts.map(function (o) { return +o.lng; });
-    var lat0 = (Math.min.apply(null, la) + Math.max.apply(null, la)) / 2, kx = Math.cos(lat0 * Math.PI / 180);
-    var xs = lo.map(function (v) { return v * kx; }), ys = la.map(function (v) { return -v; });
+    var all = stops.filter(function (o) { return isFinite(+o.lat) && isFinite(+o.lng) && +o.lat && +o.lng; });
+    var went = all.filter(function (o) { return !o.skip; });
+    if (went.length < 2) return "";
+    var lat0 = went.reduce(function (s, o) { return s + +o.lat; }, 0) / went.length;
+    var lng0 = went.reduce(function (s, o) { return s + +o.lng; }, 0) / went.length, kx = Math.cos(lat0 * Math.PI / 180);
+    function raw(o) { var x = (+o.lng - lng0) * kx, y = -(+o.lat - lat0), r = Math.sqrt(x * x + y * y); var f = r ? Math.sqrt(r) / r : 0; return { x: x * f, y: y * f }; }
+    var rw = went.map(raw), maxR = Math.max.apply(null, rw.map(function (p) { return Math.max(Math.abs(p.x), Math.abs(p.y)); }));
+    var pts = all.map(function (o) { var q = raw(o); return { o: o, x: q.x, y: q.y }; })
+      .filter(function (p) { return !p.o.skip || (Math.abs(p.x) <= maxR * 1.15 && Math.abs(p.y) <= maxR * 1.15); });
+    var W = 320, H = 130, P = 18;
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
     var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
-    var W = 320, H = 120, P = 16, span = Math.max(maxX - minX, (maxY - minY) * (W - 2 * P) / (H - 2 * P), 1e-4);
-    var sc = (W - 2 * P) / span, offX = (W - (maxX - minX) * sc) / 2, offY = (H - (maxY - minY) * sc) / 2;
-    var XY = pts.map(function (o, i) { return { o: o, x: offX + (xs[i] - minX) * sc, y: offY + (ys[i] - minY) * sc }; });
-    var went = XY.filter(function (p) { return !p.o.skip; });
-    var line = went.map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ");
-    var n = 0, dots = XY.map(function (p) {
-      if (p.o.skip) return '<circle class="sk" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5"/>';
+    var sc = Math.min((W - 2 * P) / Math.max(maxX - minX, 1e-6), (H - 2 * P) / Math.max(maxY - minY, 1e-6));
+    var offX = (W - (maxX - minX) * sc) / 2, offY = (H - (maxY - minY) * sc) / 2;
+    pts.forEach(function (p) { p.x = offX + (p.x - minX) * sc; p.y = offY + (p.y - minY) * sc; });
+    /* 互相推開，號碼圈不重疊 */
+    for (var it = 0; it < 60; it++) {
+      for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+        var a = pts[i], b = pts[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy), need = 22;
+        if (d >= need) continue;
+        if (d < 0.01) { dx = 1; dy = 0.3; d = 1.04; }
+        var m = (need - d) / 2, ux = dx / d, uy = dy / d;
+        a.x -= ux * m; a.y -= uy * m; b.x += ux * m; b.y += uy * m;
+      }
+      pts.forEach(function (p) { p.x = Math.min(W - 11, Math.max(11, p.x)); p.y = Math.min(H - 11, Math.max(11, p.y)); });
+    }
+    var line = pts.filter(function (p) { return !p.o.skip; }).map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ");
+    var n = 0, dots = pts.map(function (p) {
+      if (p.o.skip) return '<circle class="sk" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5"/>';
       n++;
-      return '<g class="pt"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="8.5"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 3.6).toFixed(1) + '">' + n + "</text></g>";
+      return '<g class="pt"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="9"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 3.6).toFixed(1) + '">' + n + "</text></g>";
     });
-    /* 號碼晚畫的蓋在上面，所以照順序反過來畫，第 1 站在最上層 */
+    /* 第 1 站畫在最上層 */
     return '<svg class="map" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(label) + '"><path class="rt" d="' + line + '"/>' + dots.reverse().join("") + "</svg>";
   }
 
@@ -100,7 +117,7 @@
       var skipNote = stops.length > went.length ? '<p class="skn">排程上有 ' + (stops.length - went.length) + " 個點標了跳過，灰色那幾個。</p>" : "";
       return '<article class="day" id="d' + D.d.slice(-2) + '"><header class="dh"><div class="dd"><b>' + md(D.d) + "</b><span>" + wk(D.d) + "</span></div><div><h3>" + esc(D.name) + "</h3>"
         + '<p class="dm">' + (D.jp ? "走了 " + went.length + " 個點" : esc(D.note || "")) + "</p></div></header>"
-        + (D.jp ? sketch(stops, D.name + "走過的路線示意，" + went.length + " 個點") : "")
+        + (D.jp ? (function (svg) { return svg ? svg + '<p class="mcap">路線示意，不照比例' + (stops.length > went.length ? "；灰圈是跳過的點" : "") + "</p>" : ""; })(sketch(stops, D.name + "走過的路線示意，" + went.length + " 個點")) : "")
         + (items ? '<ol class="stops">' + items + "</ol>" : "")
         + skipNote + spend + "</article>";
     }).join("");
@@ -218,7 +235,7 @@
   }
 
   /* ---------- 組起來 ---------- */
-  var state = { plan: null, bill: null, ts: 0, live: false };
+  var state = { plan: null, bill: null, ts: 0, live: false, loading: true };
   function localBill() {
     return S.merge(load("ok_split_doc_v1"), load("ok_split_pending_v1"));
   }
@@ -231,7 +248,7 @@
     $("stSkip").textContent = dv.skipped ? "另有 " + dv.skipped + " 個跳過" : "";
     $("stSpend").textContent = sp.tot ? fmtY(sp.tot) : "–";
     var when = state.ts ? new Date(state.ts) : null;
-    $("src").textContent = state.live ? "資料剛剛從共用排程和分帳本抓的，之後有人補帳，重新打開就會更新。"
+    $("src").textContent = state.loading ? "正在抓最新的排程和帳本…" : state.live ? "資料剛剛從共用排程和分帳本抓的，之後有人補帳，重新打開就會更新。"
       : when ? "現在連不上網路，先顯示 " + (when.getMonth() + 1) + "/" + when.getDate() + " " + String(when.getHours()).padStart(2, "0") + ":" + String(when.getMinutes()).padStart(2, "0") + " 存在這支手機的資料。"
       : "現在讀不到共用資料，連上網路後再打開一次。";
     return L;
@@ -249,6 +266,7 @@
     Promise.all([readShared("plan.json"), readShared("images.json")]).then(function (r) {
       var plan = r[0] && r[0].items ? r[0] : null, img = r[1];
       var bill = img && typeof img === "object" && img.splitbill ? S.merge(img.splitbill, null) : null;
+      state.loading = false;
       if (plan) state.plan = plan;
       if (bill) state.bill = bill;
       if (plan && bill) { state.live = true; state.ts = Date.now(); save(LS, { ts: state.ts, plan: plan, bill: bill }); }
@@ -256,7 +274,7 @@
       var L = paint();
       var dates = []; L.ents.forEach(function (e) { if (e.date && dates.indexOf(e.date) < 0) dates.push(e.date); });
       return fxEnsure(dates).then(function (fx) { paint(fx); });
-    }).catch(function () { paint(); });
+    }).catch(function () { state.loading = false; paint(); });
   }
   start();
 })();
