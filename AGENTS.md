@@ -12,7 +12,7 @@
 ## 文字版行程樣板
 
 - `itinerary.html` 的文字版（`#txtpre`、`renderTripText()`、`TXT_RAW`、精簡／完整切換）借用 `itinerary-text-mode` skill 的樣板；日後本站或同類旅游／行程專案的文字版直接引用該 skill，不要另立一套。
-- skill 位置：`/Volumes/2TB/Projects/ai-workbench/shared/skills/itinerary-text-mode/SKILL.md`（已於 `.agents`、`.config/opencode`、`.claude` 建立共用連結）。
+- skill 位置：全域規則「skill 來源」資料夾裡的 `itinerary-text-mode/SKILL.md`（Codex、opencode 已連結；Claude 沒連結，需要時直接讀那個檔）。
 - 部署 repo 為真相；`travel-plan/web/trips/*` 為唯讀快照，不要用快照覆蓋本站。
 
 ## 整站離線下載
